@@ -316,7 +316,7 @@ async function commandSolve(dbs: LearnDbs, argv: string[], deps: LearnCliDeps): 
           maxCalls: error.max,
         });
         deps.stderr(
-          `episodic-memory learn: call budget exhausted after ${error.max} subprocess calls; ` +
+          `episodic-memory learn: ${error.message} ` +
             `stopped run ${runId} and kept ${kept.length} validated attempt(s)\n`
         );
         return 0;
@@ -393,7 +393,7 @@ async function commandBootstrap(dbs: LearnDbs, argv: string[], deps: LearnCliDep
     } catch (error) {
       if (error instanceof BudgetExhausted) {
         deps.stderr(
-          `episodic-memory learn: call budget exhausted after ${error.max} subprocess calls\n`
+          `episodic-memory learn: ${error.message}\n`
         );
         return 0;
       }
@@ -467,7 +467,7 @@ async function commandImprove(dbs: LearnDbs, argv: string[], deps: LearnCliDeps)
     } catch (error) {
       if (error instanceof BudgetExhausted) {
         deps.stderr(
-          `episodic-memory learn: call budget exhausted after ${error.max} subprocess calls; stopped\n`
+          `episodic-memory learn: ${error.message} Stopped.\n`
         );
         return 0;
       }

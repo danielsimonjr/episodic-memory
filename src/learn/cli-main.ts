@@ -292,7 +292,7 @@ async function commandSolve(dbs: LearnDbs, argv: string[], deps: LearnCliDeps): 
         pids,
         runAgent: deps.runAgent,
         judge: deps.judge,
-        budget: new CallBudget(config.maxCalls),
+        budget: new CallBudget(config.maxCalls, config.maxUsd),
       });
 
       const passed = attempts.filter(attempt => attempt.passed).length;
@@ -376,7 +376,7 @@ async function commandBootstrap(dbs: LearnDbs, argv: string[], deps: LearnCliDep
     );
 
     const { runBootstrap } = await import('./bootstrap.js');
-    const budget = new CallBudget(config.maxCalls);
+    const budget = new CallBudget(config.maxCalls, config.maxUsd);
     let result: Awaited<ReturnType<typeof runBootstrap>>;
     try {
       result = await runBootstrap(dbs, {
@@ -448,7 +448,7 @@ async function commandImprove(dbs: LearnDbs, argv: string[], deps: LearnCliDeps)
         `${dryRun ? ', dry run (no learners)' : ''}\n`
     );
 
-    const budget = new CallBudget(config.maxCalls);
+    const budget = new CallBudget(config.maxCalls, config.maxUsd);
     let result: Awaited<ReturnType<typeof runLearn>>;
     try {
       result = await runLearn(dbs, {

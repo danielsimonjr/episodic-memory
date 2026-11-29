@@ -165,10 +165,10 @@ ${read}
 
 No tool is available now. Reply with your final answer in the answer format of the system prompt. The answer must cite a path that you read.`;
 }
-/** The paths that the read calls of a trace opened, in call order, without repeats. */
+/** The paths that the successful read calls of a trace opened, in call order, without repeats. A refused read does not count. */
 export function readPathsOf(trace) {
     const paths = trace
-        .filter(step => step.tool.endsWith('__read') && typeof step.args?.path === 'string')
+        .filter(step => step.tool.endsWith('__read') && step.ok === true && typeof step.args?.path === 'string')
         .map(step => String(step.args.path));
     return [...new Set(paths)];
 }

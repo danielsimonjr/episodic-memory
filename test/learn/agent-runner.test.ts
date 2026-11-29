@@ -227,6 +227,38 @@ describe('runAgent', () => {
     expect(result.trace[0].resultAddress).toBe('/archive/proj/s1.jsonl');
     expect(result.trace[0].resultChars).toBeGreaterThan(0);
     expect(JSON.stringify(result.trace)).not.toContain('Some long result text');
+    expect(result.trace[0].ok).toBe(true);
+  });
+
+  it('records a tool result that is an error as a step that did not succeed', async () => {
+    const result = await runAgent({
+      ...baseOptions,
+      server: server(),
+      queryFn: () =>
+        (async function* () {
+          yield { type: 'system', subtype: 'init', tools: [] };
+          yield {
+            type: 'assistant',
+            message: { id: 'm1', content: [{ type: 'tool_use', id: 't1', name: 'mcp__episodic-learn__read', input: { path: '/outside.jsonl' } }] },
+          };
+          yield {
+            type: 'user',
+            message: {
+              content: [
+                {
+                  type: 'tool_result',
+                  tool_use_id: 't1',
+                  is_error: true,
+                  content: [{ type: 'text', text: 'Error: Path is outside the conversation archive: /outside.jsonl' }],
+                },
+              ],
+            },
+          };
+          yield { type: 'result', subtype: 'success', is_error: false, result: 'done', num_turns: 2 };
+        })(),
+    });
+    expect(result.trace).toHaveLength(1);
+    expect(result.trace[0].ok).toBe(false);
   });
 
   it('passes the executable option to the SDK, and a ClaudeBinError of the default stops the run before any call', async () => {

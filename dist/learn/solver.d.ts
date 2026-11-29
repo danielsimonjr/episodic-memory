@@ -104,7 +104,7 @@ export declare function promptInputsForSnapshot(dbs: LearnDbs, snapshotId: numbe
  * and the request for the final answer.
  */
 export declare function finalAnswerPrompt(taskPrompt: string, evidence: string, readPaths?: string[]): string;
-/** The paths that the read calls of a trace opened, in call order, without repeats. */
+/** The paths that the successful read calls of a trace opened, in call order, without repeats. A refused read does not count. */
 export declare function readPathsOf(trace: TraceStep[]): string[];
 /**
  * True when the answer of a path task cites a path that a read call opened. A `when` answer names a date and

@@ -612,6 +612,7 @@ export async function runAgent(options: AgentRunOptions): Promise<AgentRunResult
             const resultText = resultTextOf(block);
             step.resultAddress = addressFromResultText(resultText);
             step.resultChars = resultText.length;
+            step.ok = block.is_error !== true;
             evidenceParts.push(resultText);
           }
         }

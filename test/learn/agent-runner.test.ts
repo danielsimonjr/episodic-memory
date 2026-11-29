@@ -6,6 +6,7 @@ import {
   buildAgentQueryOptions,
   listAgentProcesses,
   runAgent,
+  READ_TURNS_HINT,
   type ProcSnapshot,
 } from '../../src/learn/agent-runner.js';
 import {
@@ -378,6 +379,36 @@ describe('runAgent', () => {
     });
     expect(hints[0]).toBeUndefined();
     expect(hints[1]).toBe('This is your last turn. Do not call a tool. Reply now with your final answer.');
+  });
+
+  it('reports each new turn once, and tells the model to read after the last search turn', async () => {
+    const hints: Array<string | undefined> = [];
+    const turns: number[] = [];
+    await runAgent({
+      ...baseOptions,
+      maxTurns: 8,
+      readHintTurn: 2,
+      onTurn: n => turns.push(n),
+      server: server(),
+      queryFn: ({ options }) =>
+        (async function* () {
+          const hook = (options as any).hooks.PostToolUse[0].hooks[0];
+          yield { type: 'system', subtype: 'init', tools: [] };
+          for (let turn = 1; turn <= 3; turn++) {
+            const message = { id: `m${turn}`, content: [{ type: 'tool_use', id: `t${turn}`, name: 'mcp__episodic-learn__search', input: {} }] };
+            // One reply can arrive as two assistant messages with one id: one turn, not two.
+            yield { type: 'assistant', message };
+            yield { type: 'assistant', message };
+            const out = await hook({ hook_event_name: 'PostToolUse' }, `t${turn}`, { signal: new AbortController().signal });
+            hints.push(out?.hookSpecificOutput?.additionalContext);
+          }
+          yield { type: 'result', subtype: 'success', is_error: false, result: 'done', num_turns: 3 };
+        })(),
+    });
+    expect(turns).toEqual([1, 2, 3]);
+    expect(hints[0]).toBeUndefined();
+    expect(hints[1]).toBe(READ_TURNS_HINT);
+    expect(hints[2]).toBeUndefined();
   });
 
   it('takes the timeout from EPISODIC_MEMORY_LEARN_AGENT_TIMEOUT_MS when the caller gives none', async () => {

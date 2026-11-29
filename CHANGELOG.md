@@ -2,6 +2,7 @@
 
 ### Fixed
 
+- **topics: the prompt states the per-document character limit.** Check 10 rejects a session when one document is longer than `EPISODIC_MEMORY_TOPICS_MAX_DOC_CHARS` (default 8000), but the rules never named the limit. On this machine 14 of 15 rejected sessions (of 108 processed) failed check 10 on a document of 8344 to 8651 characters. The rules now give the limit and tell the model to start a new, linked document instead.
 - An Ollama endpoint that answers with HTTP 502, 503 or 504 defers the summaries, the digest and the topic job, and counts no attempt. An HTTP 500 defers only when its body reports that the server could not start the model (`error starting llama-server`, matched without regard to case). Every other HTTP status and a timeout still count as failed attempts.
 - The deferral message names the status and a body excerpt of at most 200 characters. The endpoint prefix is unchanged, so the sync warn line still names the host.
 - A fetch rejection with no outage code names the cause code and message in the error (`Ollama call failed: fetch failed (cause UND_ERR_SOCKET: ...)`). The original error stays as `cause`. Whether the attempt counts does not change.

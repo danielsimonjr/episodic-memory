@@ -260,7 +260,6 @@ async function joinTracker(registry, lister, pollMs) {
         joined.registered.clear();
     };
 }
-const DEFAULT_TIMEOUT_MS = 300_000;
 function emptyCost() {
     return { turns: 0, inputTokens: 0, outputTokens: 0, usd: null };
 }
@@ -339,11 +338,11 @@ export function looksKilled(error) {
  */
 export async function runAgent(options) {
     const queryFn = options.queryFn ?? sdkQuery;
-    const timeoutMs = options.timeoutMs > 0 ? options.timeoutMs : DEFAULT_TIMEOUT_MS;
     // Resolve the executable before the tracker starts, so a ClaudeBinError leaves nothing running.
     const executable = options.executable ?? claudeExecutableOption();
     const config = learnConfig();
     const backend = config.backend;
+    const timeoutMs = options.timeoutMs !== undefined && options.timeoutMs > 0 ? options.timeoutMs : config.agentTimeoutMs;
     // A missing local model or a held GPU reservation stops the run before any call is sent.
     const model = learnAgentModel(backend, config.ollamaModel, options.model);
     assertGpuFree(backend);

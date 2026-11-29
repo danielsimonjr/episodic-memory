@@ -209,7 +209,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 100
+      "loc": 142
     },
     {
       "file": "src/digest-compress.ts",
@@ -811,14 +811,14 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 462
+      "loc": 514
     },
     {
       "file": "src/topic-job.ts",
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 309
+      "loc": 310
     },
     {
       "file": "src/topic-phase.ts",
@@ -832,7 +832,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 291
+      "loc": 306
     },
     {
       "file": "src/topic-time.ts",
@@ -1098,7 +1098,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 124
+      "loc": 164
     },
     {
       "file": "test/digest-compress.test.ts",
@@ -2274,7 +2274,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 663
+      "loc": 670
     },
     {
       "file": "test/topic-tool.test.ts",

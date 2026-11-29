@@ -71,7 +71,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/db.ts` | episodic-memory | src | reachable | 735 |
 | `src/deferral.ts` | episodic-memory | src | reachable | 66 |
 | `src/deps-health.ts` | episodic-memory | src | test-only | 109 |
-| `src/derived-text.ts` | episodic-memory | src | reachable | 100 |
+| `src/derived-text.ts` | episodic-memory | src | reachable | 142 |
 | `src/digest-compress.ts` | episodic-memory | src | test-only | 137 |
 | `src/digest-db.ts` | episodic-memory | src | reachable | 259 |
 | `src/digest-inject.ts` | episodic-memory | src | reachable | 62 |
@@ -159,10 +159,10 @@ This report lists each source file that the map census finds, with a disposition
 | `src/sync-cli.ts` | episodic-memory | src | orphan | 295 |
 | `src/sync.ts` | episodic-memory | src | test-only | 590 |
 | `src/topic-db.ts` | episodic-memory | src | reachable | 521 |
-| `src/topic-format.ts` | episodic-memory | src | reachable | 462 |
-| `src/topic-job.ts` | episodic-memory | src | test-only | 309 |
+| `src/topic-format.ts` | episodic-memory | src | reachable | 514 |
+| `src/topic-job.ts` | episodic-memory | src | test-only | 310 |
 | `src/topic-phase.ts` | episodic-memory | src | test-only | 40 |
-| `src/topic-prompts.ts` | episodic-memory | src | test-only | 291 |
+| `src/topic-prompts.ts` | episodic-memory | src | test-only | 306 |
 | `src/topic-time.ts` | episodic-memory | src | reachable | 42 |
 | `src/topic-tool.ts` | episodic-memory | src | reachable | 149 |
 | `src/topic-validate.ts` | episodic-memory | src | test-only | 218 |
@@ -200,7 +200,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/db-helpers.test.ts` | (root) | tests | test | 102 |
 | `test/db.test.ts` | (root) | tests | test | 123 |
 | `test/deps-health.test.ts` | (root) | tests | test | 191 |
-| `test/derived-text.test.ts` | (root) | tests | test | 124 |
+| `test/derived-text.test.ts` | (root) | tests | test | 164 |
 | `test/digest-compress.test.ts` | (root) | tests | test | 142 |
 | `test/digest-db.test.ts` | (root) | tests | test | 153 |
 | `test/digest-gpu-reservation.test.ts` | (root) | tests | test | 247 |
@@ -368,7 +368,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/topic-format.test.ts` | (root) | tests | test | 379 |
 | `test/topic-job.test.ts` | (root) | tests | test | 570 |
 | `test/topic-phase.test.ts` | (root) | tests | test | 102 |
-| `test/topic-prompts.test.ts` | (root) | tests | test | 663 |
+| `test/topic-prompts.test.ts` | (root) | tests | test | 670 |
 | `test/topic-tool.test.ts` | (root) | tests | test | 492 |
 | `test/topic-validate.test.ts` | (root) | tests | test | 371 |
 | `test/vanished-transcript.test.ts` | (root) | tests | test | 119 |

@@ -23,7 +23,7 @@ import { insertAttempt } from './learning-db.js';
 import { globalAgentSemaphore } from './semaphore.js';
 import { buildLearnToolServer } from './sdk-tools.js';
 import { runAgent } from './agent-runner.js';
-import { LearnStop } from './agent-backend.js';
+import { callEstimateUsd, LearnStop } from './agent-backend.js';
 import { solverSystemPrompt } from './prompts.js';
 /** The call budget or the USD budget is spent: the run stops and keeps everything validated so far. */
 export class BudgetExhausted extends Error {
@@ -168,7 +168,8 @@ export async function solveTask(dbs, task, options) {
     let trace = [];
     let cost = { turns: 0, inputTokens: 0, outputTokens: 0, usd: null };
     let outcome = 'error';
-    const estimateUsd = options.maxBudgetUsd ?? 1;
+    const perCallCapUsd = options.maxBudgetUsd ?? 1;
+    const estimateUsd = callEstimateUsd(perCallCapUsd);
     let settled = false;
     try {
         options.budget?.spend(estimateUsd);
@@ -178,7 +179,7 @@ export async function solveTask(dbs, task, options) {
             server,
             allowPropose: false,
             maxTurns: options.maxTurns ?? 12,
-            maxBudgetUsd: options.maxBudgetUsd ?? 1,
+            maxBudgetUsd: perCallCapUsd,
             timeoutMs: options.timeoutMs ?? 300_000,
             model: options.model,
             pids: options.pids,

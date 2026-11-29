@@ -27,6 +27,8 @@ import { learnConfig, type LearnBackend } from './learn-config.js';
 import {
   announceBackend,
   assertGpuFree,
+  assertNotRefused,
+  recordRefusal,
   isApiKeySource,
   learnAgentEnv,
   learnAgentModel,
@@ -474,6 +476,7 @@ export async function runAgent(options: AgentRunOptions): Promise<AgentRunResult
   // A missing local model or a held GPU reservation stops the run before any call is sent.
   const model = learnAgentModel(backend, config.ollamaModel, options.model);
   assertGpuFree(backend);
+  assertNotRefused();
 
   // A poll that every concurrent run shares tracks the spawn tree. The SDK exposes no PID accessor.
   // The tracker finds the direct `claude` child by its parent (the current process). The tracker
@@ -522,7 +525,7 @@ export async function runAgent(options: AgentRunOptions): Promise<AgentRunResult
         if (isApiKeySource(typed.apiKeySource)) {
           // The init message comes before the first model request, so aborting here sends nothing billable.
           controller.abort();
-          throw new LearnStop(
+          throw recordRefusal(
             `the agent subprocess reported apiKeySource=${String(typed.apiKeySource)}; ` +
               'learn never bills an API key, so the run stops'
           );

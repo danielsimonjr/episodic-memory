@@ -30,8 +30,8 @@ describe('getApiEnv', () => {
     const env = getApiEnv();
     expect(env?.[SUMMARIZER_GUARD_ENV]).toBe('1');
     expect(env?.ANTHROPIC_BASE_URL).toBe('https://api.example.com/v1');
-    // An explicit token is not passed on: no subprocess bills an API key.
-    expect(env?.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
+    // EPISODIC_MEMORY_API_TOKEN is the one explicit opt-in token.
+    expect(env?.ANTHROPIC_AUTH_TOKEN).toBe('tok');
     expect(env?.API_TIMEOUT_MS).toBe('5000');
   });
 

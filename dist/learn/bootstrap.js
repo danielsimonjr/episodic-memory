@@ -38,7 +38,7 @@ import { activate, createSnapshot, insertKnowledgeEntry, DuplicateEntry, } from 
 import { gateEntry } from './knowledge-gate.js';
 import { createSemaphore, globalAgentSemaphore } from './semaphore.js';
 import { BudgetExhausted, callCostUsd, solveMany } from './solver.js';
-import { LearnStop } from './agent-backend.js';
+import { callEstimateUsd, LearnStop } from './agent-backend.js';
 import { buildLearnToolServer } from './sdk-tools.js';
 import { runAgent } from './agent-runner.js';
 import { BOOTSTRAP_SKILL_SLUGS, bootstrapperBrief, bootstrapperSystemPrompt, mergeInstructionPrompt, reflectPrompt, } from './prompts.js';
@@ -263,7 +263,8 @@ export async function runBootstrap(dbs, options) {
         const perProjectResults = await mapBounded(projects, concurrency, async (stats) => {
             const proposals = [];
             // The most one bootstrapper call can cost: its per-call SDK cap, reserved before the call.
-            const estimateUsd = 1;
+            const perCallCapUsd = 1;
+            const estimateUsd = callEstimateUsd(perCallCapUsd);
             try {
                 budget.spend(estimateUsd);
             }
@@ -293,7 +294,7 @@ export async function runBootstrap(dbs, options) {
                     server,
                     allowPropose: true,
                     maxTurns: config.learnerMaxTurns,
-                    maxBudgetUsd: estimateUsd,
+                    maxBudgetUsd: perCallCapUsd,
                     timeoutMs: 300_000,
                     model,
                     pids: options.pids,

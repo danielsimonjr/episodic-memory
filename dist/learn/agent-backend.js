@@ -16,6 +16,7 @@
 import { validateApiBaseUrl } from '../api-endpoint.js';
 import { gpuReservationBlock } from '../gpu-reservation.js';
 import { isApiKeySource, STRIPPED_CREDENTIAL_ENV, withoutCredentials } from '../credential-env.js';
+import { learnConfig } from './learn-config.js';
 export { isApiKeySource, STRIPPED_CREDENTIAL_ENV };
 /**
  * The bearer value that the ollama backend sends to the local server.
@@ -70,6 +71,27 @@ export function assertGpuFree(backend, block = gpuReservationBlock) {
     if (held)
         throw new LearnStop(`${held}; the local model call was not sent`);
 }
+/**
+ * The most one agent call can cost, reserved from the USD budget before the call.
+ * A local call costs no money, so the ollama backend reserves $0. The claude backend reserves the per-call SDK cap.
+ */
+export function callEstimateUsd(perCallCapUsd, backend = learnConfig().backend) {
+    return backend === 'ollama' ? 0 : perCallCapUsd;
+}
+let refusal = null;
+/**
+ * Remember the billing refusal for the rest of the process.
+ * Every later `runAgent` call then stops before it starts a subprocess.
+ */
+export function recordRefusal(message) {
+    refusal = message;
+    return new LearnStop(message);
+}
+/** Throws the remembered billing refusal, if any. */
+export function assertNotRefused() {
+    if (refusal !== null)
+        throw new LearnStop(refusal);
+}
 let announced = false;
 /**
  * Write the backend, the model and the credential source once per process, to stderr.
@@ -84,4 +106,5 @@ export function announceBackend(backend, model, apiKeySource, write = line => pr
 /** Test seam: forget that the line was written. */
 export function resetAnnounceForTest() {
     announced = false;
+    refusal = null;
 }

@@ -58,7 +58,7 @@ import { gateEntry } from './knowledge-gate.js';
 import type { IdCitationResolver, ResolvedExchange } from './cited-ids.js';
 import { createSemaphore, globalAgentSemaphore } from './semaphore.js';
 import { BudgetExhausted, CallBudget, callCostUsd, solveMany } from './solver.js';
-import { LearnStop } from './agent-backend.js';
+import { callEstimateUsd, LearnStop } from './agent-backend.js';
 import { buildLearnToolServer } from './sdk-tools.js';
 import { runAgent, type PidRegistry } from './agent-runner.js';
 import {
@@ -431,7 +431,8 @@ export async function runBootstrap(
       async stats => {
         const proposals: ProposedEntry[] = [];
         // The most one bootstrapper call can cost: its per-call SDK cap, reserved before the call.
-        const estimateUsd = 1;
+        const perCallCapUsd = 1;
+        const estimateUsd = callEstimateUsd(perCallCapUsd);
         try {
           budget.spend(estimateUsd);
         } catch (error) {
@@ -460,7 +461,7 @@ export async function runBootstrap(
               server,
               allowPropose: true,
               maxTurns: config.learnerMaxTurns,
-              maxBudgetUsd: estimateUsd,
+              maxBudgetUsd: perCallCapUsd,
               timeoutMs: 300_000,
               model,
               pids: options.pids,

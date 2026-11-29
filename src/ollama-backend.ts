@@ -21,6 +21,24 @@ import { gpuReservationBlock } from './gpu-reservation.js';
 import { envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT } from './constants.js';
 
 /**
+ * The ollama backend has no model: `EPISODIC_MEMORY_OLLAMA_MODEL` is unset or blank.
+ * The ollama backend is the default, so an unconfigured install defers its summaries and counts no attempt.
+ */
+export class OllamaModelMissingError extends Error {
+  /** The one-line reason for the logs and the sync report. */
+  readonly detail: string;
+
+  constructor() {
+    const detail =
+      'EPISODIC_MEMORY_OLLAMA_MODEL is required for the ollama summarizer backend (the default); ' +
+      'set a local model, or set EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude';
+    super(detail);
+    this.name = 'OllamaModelMissingError';
+    this.detail = detail;
+  }
+}
+
+/**
  * Another agent reserves the shared GPU.
  * `callOllama` therefore does not load a model now.
  * A reservation is not a summary failure: callers leave the work queued and do not count an attempt.
@@ -189,9 +207,7 @@ export async function callOllama(prompt: string, opts: OllamaCallOptions = {}): 
   const reserved = gpuReservationBlock();
   if (reserved) throw new GpuReservedError(reserved);
   const model = ollamaModelName();
-  if (!model) {
-    throw new Error('EPISODIC_MEMORY_OLLAMA_MODEL is required for the ollama summarizer backend');
-  }
+  if (!model) throw new OllamaModelMissingError();
   const check = validateApiBaseUrl(process.env.EPISODIC_MEMORY_OLLAMA_URL || 'http://localhost:11434');
   if (!check.ok) {
     throw new Error(`EPISODIC_MEMORY_OLLAMA_URL rejected: ${check.reason}`);

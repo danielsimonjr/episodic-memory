@@ -32,7 +32,7 @@ import type {
 } from './types.js';
 import { buildLearnToolServer } from './sdk-tools.js';
 import { runAgent, type PidRegistry } from './agent-runner.js';
-import { LearnStop } from './agent-backend.js';
+import { callEstimateUsd, LearnStop } from './agent-backend.js';
 import { solverSystemPrompt } from './prompts.js';
 
 /**
@@ -230,7 +230,8 @@ export async function solveTask(
   let cost: Cost = { turns: 0, inputTokens: 0, outputTokens: 0, usd: null };
   let outcome: AttemptOutcome = 'error';
 
-  const estimateUsd = options.maxBudgetUsd ?? 1;
+  const perCallCapUsd = options.maxBudgetUsd ?? 1;
+  const estimateUsd = callEstimateUsd(perCallCapUsd);
   let settled = false;
   try {
     options.budget?.spend(estimateUsd);
@@ -241,7 +242,7 @@ export async function solveTask(
         server,
         allowPropose: false,
         maxTurns: options.maxTurns ?? 12,
-        maxBudgetUsd: options.maxBudgetUsd ?? 1,
+        maxBudgetUsd: perCallCapUsd,
         timeoutMs: options.timeoutMs ?? 300_000,
         model: options.model,
         pids: options.pids,

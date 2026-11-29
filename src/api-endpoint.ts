@@ -27,7 +27,7 @@ export function validateApiBaseUrl(raw: string): ApiBaseUrlValidation {
   if (parsed.username || parsed.password) {
     return {
       ok: false,
-      reason: 'API base URL must not embed credentials',
+      reason: 'API base URL must not embed credentials; use EPISODIC_MEMORY_API_TOKEN',
     };
   }
 

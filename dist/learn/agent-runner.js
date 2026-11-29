@@ -19,7 +19,7 @@ import { query as sdkQuery, } from '@anthropic-ai/claude-agent-sdk';
 import { getApiEnv } from '../summarizer.js';
 import { claudeExecutableOption } from '../claude-bin.js';
 import { learnConfig } from './learn-config.js';
-import { announceBackend, assertGpuFree, isApiKeySource, learnAgentEnv, learnAgentModel, LearnStop, } from './agent-backend.js';
+import { announceBackend, assertGpuFree, assertNotRefused, recordRefusal, isApiKeySource, learnAgentEnv, learnAgentModel, LearnStop, } from './agent-backend.js';
 import { servedToolNames } from './sdk-tools.js';
 /** The tool names an isolated agent may never reach. */
 export const DISALLOWED_TOOLS = [
@@ -347,6 +347,7 @@ export async function runAgent(options) {
     // A missing local model or a held GPU reservation stops the run before any call is sent.
     const model = learnAgentModel(backend, config.ollamaModel, options.model);
     assertGpuFree(backend);
+    assertNotRefused();
     // A poll that every concurrent run shares tracks the spawn tree. The SDK exposes no PID accessor.
     // The tracker finds the direct `claude` child by its parent (the current process). The tracker
     // finds the plumbing below that child by its command line. A run with no `pids` option lists nothing.
@@ -387,7 +388,7 @@ export async function runAgent(options) {
                 if (isApiKeySource(typed.apiKeySource)) {
                     // The init message comes before the first model request, so aborting here sends nothing billable.
                     controller.abort();
-                    throw new LearnStop(`the agent subprocess reported apiKeySource=${String(typed.apiKeySource)}; ` +
+                    throw recordRefusal(`the agent subprocess reported apiKeySource=${String(typed.apiKeySource)}; ` +
                         'learn never bills an API key, so the run stops');
                 }
                 continue;

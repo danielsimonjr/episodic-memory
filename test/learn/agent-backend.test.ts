@@ -5,6 +5,7 @@ import path from 'path';
 import {
   announceBackend,
   assertGpuFree,
+  callEstimateUsd,
   isApiKeySource,
   learnAgentEnv,
   learnAgentModel,
@@ -153,6 +154,23 @@ describe('billing guard', () => {
       expect(seen.results).toBe(0);
     });
   }
+
+  it('remembers a refusal: a later call starts no subprocess', async () => {
+    process.env.EPISODIC_MEMORY_LEARN_BACKEND = 'claude';
+    await expect(
+      runAgent({ ...base, server: server(), queryFn: () => stream('ANTHROPIC_API_KEY', { results: 0 }) })
+    ).rejects.toBeInstanceOf(LearnStop);
+    let calls = 0;
+    await expect(
+      runAgent({ ...base, server: server(), queryFn: () => { calls += 1; return stream('oauth', { results: 0 }); } })
+    ).rejects.toBeInstanceOf(LearnStop);
+    expect(calls).toBe(0);
+  });
+
+  it('reserves $0 for a local call and the per-call cap for a claude call', () => {
+    expect(callEstimateUsd(1, 'ollama')).toBe(0);
+    expect(callEstimateUsd(1, 'claude')).toBe(1);
+  });
 
   it('runs the claude backend on the subscription login (oauth)', async () => {
     process.env.EPISODIC_MEMORY_LEARN_BACKEND = 'claude';

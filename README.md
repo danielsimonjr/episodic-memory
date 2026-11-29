@@ -191,8 +191,9 @@ export EPISODIC_MEMORY_API_MODEL=opus
 # Override fallback model on error (default: sonnet)
 export EPISODIC_MEMORY_API_MODEL_FALLBACK=sonnet
 
-# Route through custom endpoint (no API key or token is passed on; the subprocess uses the Claude login)
+# Route through custom endpoint (the token is the only explicit opt-in; an inherited Anthropic key is never passed on)
 export EPISODIC_MEMORY_API_BASE_URL=https://your-endpoint.com/api/anthropic
+export EPISODIC_MEMORY_API_TOKEN=your-token
 
 # Increase timeout for slow endpoints (milliseconds)
 export EPISODIC_MEMORY_API_TIMEOUT_MS=3000000
@@ -206,7 +207,7 @@ export EPISODIC_MEMORY_CODEX_MODEL=gpt-5.5
 
 These settings only affect episodic-memory's summarization calls, not your interactive Claude Code or Codex sessions.
 
-No Claude Agent SDK subprocess of this plugin bills an API key. The child environment never carries `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`, and a call stops when the SDK init message reports an API key as its credential source. The Claude backend therefore runs on the Claude subscription login (`claude auth login`).
+No Claude Agent SDK subprocess of this plugin inherits an Anthropic API key. The child environment never carries the `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` of the parent. The learn agent and the summary call stop when the SDK init message reports an API key as its credential source. The Claude backend therefore runs on the Claude subscription login (`claude auth login`).
 
 When a Claude summary call fails, the failure record keeps the status and the first 300 characters of the error text. Secrets in the text are redacted. A failed Claude Code login (HTTP 401, for example an expired OAuth token) defers the summaries, the digest, the topic job and the backfill. These steps stop at the first failed call and count no attempt, so the queue waits for the next run. Run `claude auth login` to sign in again. On the Ollama backend, a failed login of the Claude fallback counts as no fallback, and the Ollama error stands.
 

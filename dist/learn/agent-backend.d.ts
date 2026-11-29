@@ -14,7 +14,7 @@
  * A run refuses to continue when that source is an API key.
  */
 import { isApiKeySource, STRIPPED_CREDENTIAL_ENV } from '../credential-env.js';
-import type { LearnBackend } from './learn-config.js';
+import { type LearnBackend } from './learn-config.js';
 export { isApiKeySource, STRIPPED_CREDENTIAL_ENV };
 /**
  * The bearer value that the ollama backend sends to the local server.
@@ -39,6 +39,18 @@ export declare function learnAgentEnv(base: Record<string, string | undefined>, 
 export declare function learnAgentModel(backend: LearnBackend, ollamaModel: string, requested: string): string;
 /** Throws `LearnStop` when the ollama backend would compete with a fleet GPU reservation. */
 export declare function assertGpuFree(backend: LearnBackend, block?: () => string | null): void;
+/**
+ * The most one agent call can cost, reserved from the USD budget before the call.
+ * A local call costs no money, so the ollama backend reserves $0. The claude backend reserves the per-call SDK cap.
+ */
+export declare function callEstimateUsd(perCallCapUsd: number, backend?: LearnBackend): number;
+/**
+ * Remember the billing refusal for the rest of the process.
+ * Every later `runAgent` call then stops before it starts a subprocess.
+ */
+export declare function recordRefusal(message: string): LearnStop;
+/** Throws the remembered billing refusal, if any. */
+export declare function assertNotRefused(): void;
 /**
  * Write the backend, the model and the credential source once per process, to stderr.
  * The learn log copies stderr, so the line proves the billing path of each run.

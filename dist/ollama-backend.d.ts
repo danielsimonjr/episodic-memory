@@ -16,6 +16,15 @@
  * - EPISODIC_MEMORY_API_TIMEOUT_MS  per-call timeout, shared with the Claude backend (default 120 s).
  */
 /**
+ * The ollama backend has no model: `EPISODIC_MEMORY_OLLAMA_MODEL` is unset or blank.
+ * The ollama backend is the default, so an unconfigured install defers its summaries and counts no attempt.
+ */
+export declare class OllamaModelMissingError extends Error {
+    /** The one-line reason for the logs and the sync report. */
+    readonly detail: string;
+    constructor();
+}
+/**
  * Another agent reserves the shared GPU.
  * `callOllama` therefore does not load a model now.
  * A reservation is not a summary failure: callers leave the work queued and do not count an attempt.

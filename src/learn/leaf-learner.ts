@@ -47,7 +47,7 @@ import { buildLearnToolServer } from './sdk-tools.js';
 import { globalAgentSemaphore } from './semaphore.js';
 import { runAgent } from './agent-runner.js';
 import { BudgetExhausted, CallBudget, callCostUsd, solveMany, solveTask, type PidRegistry } from './solver.js';
-import { LearnStop } from './agent-backend.js';
+import { callEstimateUsd, LearnStop } from './agent-backend.js';
 import { parseSolverAnswer, samePath } from './grade.js';
 import { validateCandidate } from './validate.js';
 import type {
@@ -397,7 +397,8 @@ export async function runLeafLearner(
     });
 
     // The most one learner call can cost: its per-call SDK cap, reserved before the call.
-    const estimateUsd = 1;
+    const perCallCapUsd = 1;
+    const estimateUsd = callEstimateUsd(perCallCapUsd);
     let settled = false;
     try {
       options.budget.spend(estimateUsd);
@@ -408,7 +409,7 @@ export async function runLeafLearner(
           server,
           allowPropose: true,
           maxTurns: config.learnerMaxTurns,
-          maxBudgetUsd: estimateUsd,
+          maxBudgetUsd: perCallCapUsd,
           timeoutMs: 300_000,
           model,
           pids,

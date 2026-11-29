@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+- **A run that uses `EPISODIC_MEMORY_API_TOKEN` says so.** The token stays the only explicit opt-in. `getApiEnv` writes one line per process to stderr: `episodic-memory: WARN: EPISODIC_MEMORY_API_TOKEN is set, so this run bills the Anthropic API key`. The sync report prints the same warn line, and sync-errors.log records it. The line names the variable and never its value. A run that skips the summaries reports nothing.
+
 ### Changed
 
 - **Behaviour change: the learn agent runs on a local model by default.** `EPISODIC_MEMORY_LEARN_BACKEND` selects the backend: `ollama` (the new default) or `claude` (opt-in). The ollama backend points the Claude Agent SDK subprocess at the Anthropic Messages endpoint of `EPISODIC_MEMORY_OLLAMA_URL`. The model is `EPISODIC_MEMORY_LEARN_OLLAMA_MODEL`, else `EPISODIC_MEMORY_OLLAMA_MODEL`. Without a model, the learn agent call refuses to start. A local call is charged as $0. A held fleet GPU reservation stops the run before the call. To keep the earlier behaviour, set `EPISODIC_MEMORY_LEARN_BACKEND=claude`.

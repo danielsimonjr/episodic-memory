@@ -11,6 +11,7 @@ import { summarizerBackend, callOllama, GpuReservedError, ollamaModelName, ollam
 import { ClaudeBinError, claudeExecutableOption } from './claude-bin.js';
 import { ClaudeAuthError, deferralDetail, isClaudeAuthFailure } from './deferral.js';
 import { redactSecrets } from './redact.js';
+import { isApiKeySource, withoutCredentials } from './credential-env.js';
 /**
  * Build the environment for a summarization subprocess.
  *
@@ -19,14 +20,14 @@ import { redactSecrets } from './redact.js';
  *
  * The function reads these variables:
  * - EPISODIC_MEMORY_API_BASE_URL: when the variable has a non-empty value, the function validates it. A valid endpoint sets ANTHROPIC_BASE_URL to the validated URL. For an unsafe endpoint, the function ignores the value and writes a message to stderr.
- * - EPISODIC_MEMORY_API_TOKEN: when the variable has a non-empty value, the function sets ANTHROPIC_AUTH_TOKEN to that value.
+ * The result never holds ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN (`withoutCredentials`), so the subprocess runs on the
+ * Claude subscription login and never bills an API key.
  * - EPISODIC_MEMORY_API_TIMEOUT_MS: when the variable has a non-empty value, the function sets API_TIMEOUT_MS to that value. callClaude also reads the variable for its own abort timer.
  *
  * callClaude and callModel read EPISODIC_MEMORY_API_MODEL and EPISODIC_MEMORY_API_MODEL_FALLBACK. The function getApiEnv does not read them.
  */
 export function getApiEnv() {
     const baseUrlRaw = process.env.EPISODIC_MEMORY_API_BASE_URL;
-    const token = process.env.EPISODIC_MEMORY_API_TOKEN;
     const timeoutMs = process.env.EPISODIC_MEMORY_API_TIMEOUT_MS;
     let safeBaseUrl;
     if (baseUrlRaw) {
@@ -46,10 +47,9 @@ export function getApiEnv() {
     // shouldSkipReentrantSync() and exits before it syncs. The check stops a
     // recursive cascade of sync processes.
     return {
-        ...process.env,
+        ...withoutCredentials(process.env),
         [SUMMARIZER_GUARD_ENV]: '1',
         ...(safeBaseUrl && { ANTHROPIC_BASE_URL: safeBaseUrl }),
-        ...(token && { ANTHROPIC_AUTH_TOKEN: token }),
         ...(timeoutMs && { API_TIMEOUT_MS: timeoutMs }),
     };
 }
@@ -244,6 +244,16 @@ async function callClaude(prompt, opts = {}) {
             prompt,
             options: { ...buildSummarizerQueryOptions({ model, executable }), abortController: controller },
         })) {
+            if (message && typeof message === 'object' && message.type === 'system' && message.subtype === 'init') {
+                const source = message.apiKeySource;
+                if (isApiKeySource(source)) {
+                    // The init message comes before the first model request. Leaving the loop closes the
+                    // subprocess, so nothing billable is sent.
+                    throw new ClaudeAuthError(`the Claude Code subprocess reported apiKeySource=${String(source)}; the summarizer never bills an API key. ` +
+                        'Remove the key and run `claude auth login` for the subscription');
+                }
+                continue;
+            }
             if (message && typeof message === 'object' && 'type' in message && message.type === 'result') {
                 const m = message;
                 const result = m.result;

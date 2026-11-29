@@ -71,7 +71,7 @@ export const ENV_VARS: readonly string[] = [
   'EPISODIC_MEMORY_MIGRATION_BATCH', 'EPISODIC_MEMORY_REDACT_SECRETS', 'EPISODIC_MEMORY_MCP_TOKEN',
   'EPISODIC_MEMORY_DISABLE_AUTO_SYNC', 'EPISODIC_MEMORY_PROC_LISTER', 'EPISODIC_MEMORY_OLLAMA_URL',
   'EPISODIC_MEMORY_OLLAMA_MODEL', 'EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL',
-  'EPISODIC_MEMORY_OLLAMA_MAX_PROMPT_CHARS', 'EPISODIC_MEMORY_API_BASE_URL', 'EPISODIC_MEMORY_API_TOKEN',
+  'EPISODIC_MEMORY_OLLAMA_MAX_PROMPT_CHARS', 'EPISODIC_MEMORY_API_BASE_URL',
   'EPISODIC_MEMORY_API_TIMEOUT_MS', 'EPISODIC_MEMORY_API_MODEL', 'EPISODIC_MEMORY_API_MODEL_FALLBACK',
   'EPISODIC_MEMORY_CODEX_BIN', 'EPISODIC_MEMORY_CODEX_MODEL', 'EPISODIC_MEMORY_CODEX_SUMMARY_TIMEOUT_MS',
   'EPISODIC_MEMORY_LEARN', 'EPISODIC_MEMORY_LEARN_MODEL',
@@ -84,6 +84,7 @@ export const ENV_VARS: readonly string[] = [
   'EPISODIC_MEMORY_LEARN_SOLVER_MAX_TURNS', 'EPISODIC_MEMORY_LEARN_LEARNER_MAX_TURNS',
   'EPISODIC_MEMORY_LEARN_MAX_CHARS', 'EPISODIC_MEMORY_LEARN_LEAF_MAX', 'EPISODIC_MEMORY_LEARN_EDITS_PER_ROUND',
   'EPISODIC_MEMORY_LEARN_VALIDATE_SAMPLE', 'EPISODIC_MEMORY_LEARN_PID_POLL_MS',
+  'EPISODIC_MEMORY_LEARN_BACKEND', 'EPISODIC_MEMORY_LEARN_OLLAMA_MODEL', 'EPISODIC_MEMORY_LEARN_HELDOUT_MAX_USD',
 ];
 
 /**
@@ -103,7 +104,7 @@ const REFUSED = 'the harness refuses it, and a case asserts the refusal: it sele
 const IN_PROCESS = 'read only by learnConfig; its effect needs a learn agent run, which the harness refuses; a case reads the config in process';
 export const GUARD_ONLY_ENV: readonly GuardOnlyEnv[] = [
   ...['CLAUDE_PLUGIN_ROOT', 'PLUGIN_ROOT', 'TEST_DB_PATH', 'TEST_ARCHIVE_DIR', 'TEST_PROJECTS_DIR',
-    'EPISODIC_MEMORY_API_BASE_URL', 'EPISODIC_MEMORY_API_TOKEN', 'EPISODIC_MEMORY_API_TIMEOUT_MS',
+    'EPISODIC_MEMORY_API_BASE_URL', 'EPISODIC_MEMORY_API_TIMEOUT_MS',
     'EPISODIC_MEMORY_API_MODEL', 'EPISODIC_MEMORY_API_MODEL_FALLBACK',
     'EPISODIC_MEMORY_CODEX_BIN', 'EPISODIC_MEMORY_CODEX_MODEL', 'EPISODIC_MEMORY_CODEX_SUMMARY_TIMEOUT_MS',
   ].map((name) => ({ name, reason: REFUSED })),
@@ -113,6 +114,7 @@ export const GUARD_ONLY_ENV: readonly GuardOnlyEnv[] = [
     'EPISODIC_MEMORY_LEARN_LEARNER_MAX_TURNS', 'EPISODIC_MEMORY_LEARN_LEAF_MAX',
     'EPISODIC_MEMORY_LEARN_EDITS_PER_ROUND', 'EPISODIC_MEMORY_LEARN_VALIDATE_SAMPLE',
     'EPISODIC_MEMORY_LEARN_PID_POLL_MS',
+    'EPISODIC_MEMORY_LEARN_BACKEND', 'EPISODIC_MEMORY_LEARN_OLLAMA_MODEL', 'EPISODIC_MEMORY_LEARN_HELDOUT_MAX_USD',
   ].map((name) => ({ name, reason: IN_PROCESS })),
 ];
 
@@ -125,6 +127,10 @@ export const UNCOVERED: readonly UncoveredEntry[] = [
   // Plan exclusions: each needs a real Claude login, binary or TTY.
   { kind: 'env', name: 'EPISODIC_MEMORY_CLAUDE_BIN', reason: 'the probe of a real Claude Code binary needs a Claude login' },
   { kind: 'env', name: 'CLAUDE_CODE_MAX_OUTPUT_TOKENS', reason: 'SDK pass-through to the Claude Code binary' },
+  // Written into the child env of the ollama learn backend, not settings of this plugin.
+  { kind: 'env', name: 'ANTHROPIC_BASE_URL', reason: 'written into the SDK child env of the ollama learn backend' },
+  { kind: 'env', name: 'ANTHROPIC_AUTH_TOKEN', reason: 'written into the SDK child env of the ollama learn backend as a local placeholder' },
+  { kind: 'env', name: 'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', reason: 'written into the SDK child env of the ollama learn backend' },
   { kind: 'env', name: 'EPISODIC_MEMORY_RUN_CLAUDE_E2E', reason: 'read by scripts/, outside the suite' },
   { kind: 'env', name: 'EPISODIC_MEMORY_RUN_CODEX_E2E', reason: 'read by scripts/, outside the suite' },
   { kind: 'flag', name: 'learn --split', reason: 'a flag of learn solve, which runs an Agent SDK subprocess' },

@@ -318,11 +318,11 @@ describe('getApiEnv', () => {
     expect(env.ANTHROPIC_BASE_URL).toBe('https://example.invalid');
   });
 
-  it('routes auth token and timeout through to the SDK env', () => {
+  it('routes the timeout through to the SDK env and never an auth token', () => {
     process.env.EPISODIC_MEMORY_API_TOKEN = 'tok-test';
     process.env.EPISODIC_MEMORY_API_TIMEOUT_MS = '12345';
     const env = getApiEnv()!;
-    expect(env.ANTHROPIC_AUTH_TOKEN).toBe('tok-test');
+    expect(env.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
     expect(env.API_TIMEOUT_MS).toBe('12345');
   });
 });

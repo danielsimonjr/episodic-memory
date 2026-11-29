@@ -1,6 +1,16 @@
 ## [Unreleased]
 
+### Changed
+
+- **Behaviour change: the learn agent runs on a local model by default.** `EPISODIC_MEMORY_LEARN_BACKEND` selects the backend: `ollama` (the new default) or `claude` (opt-in). The ollama backend points the Claude Agent SDK subprocess at the Anthropic Messages endpoint of `EPISODIC_MEMORY_OLLAMA_URL`. The model is `EPISODIC_MEMORY_LEARN_OLLAMA_MODEL`, else `EPISODIC_MEMORY_OLLAMA_MODEL`. Without a model, the learn agent call refuses to start. A local call is charged as $0. A held fleet GPU reservation stops the run before the call. To keep the earlier behaviour, set `EPISODIC_MEMORY_LEARN_BACKEND=claude`.
+- **Behaviour change: the summarizer runs on a local model by default.** An unset `EPISODIC_MEMORY_SUMMARIZER_BACKEND` now selects `ollama`; before, it selected `claude`. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude` selects the Claude backend. The ollama backend still needs `EPISODIC_MEMORY_OLLAMA_MODEL`.
+- **Behaviour change: no Claude Agent SDK subprocess bills an API key.** `getApiEnv` (summaries, digest, topics, Codex children) removes `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` from the child environment through the shared `withoutCredentials` helper (`src/credential-env.ts`). `EPISODIC_MEMORY_API_TOKEN` is no longer passed on as `ANTHROPIC_AUTH_TOKEN`. When the SDK init message reports an API key as `apiKeySource`, the summary call stops with a login deferral before the first model request.
+- **The learn agent never bills an API key.** The child environment of every learn agent subprocess lacks `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` on both backends. This removal cannot be turned off. The parent environment and the user variables keep the values. The claude backend therefore runs on the Claude subscription login. When the SDK init message reports an API key as `apiKeySource`, the run stops before the first model request. Each process writes one stderr line `episodic-memory learn: backend=<b> model=<m> apiKeySource=<s>`.
+
 ### Fixed
+
+- **learn: the USD cap refuses a call before it is sent.** `CallBudget.spend(estimate)` reserves the most the call can cost (its per-call SDK cap). It refuses the call when the spent USD plus the reservations of the running calls plus the estimate would pass `EPISODIC_MEMORY_LEARN_MAX_USD`. Before, the cap checked only the cost of finished calls, so parallel calls passed it. A call that throws is charged its estimate.
+- **learn: the held-out evaluation has a USD cap.** It ran with no USD cap: on 2026-11-29 an improve run spent $5.41 on training and $28.56 on 204 held-out calls. The evaluation now has its own cap, `EPISODIC_MEMORY_LEARN_HELDOUT_MAX_USD` (default: the training cap). The report prints the held-out spend on its own `held-out budget:` line. The `budget:` line counts the training calls only.
 
 - An Ollama endpoint that answers with HTTP 502, 503 or 504 defers the summaries, the digest and the topic job, and counts no attempt. An HTTP 500 defers only when its body reports that the server could not start the model (`error starting llama-server`, matched without regard to case). Every other HTTP status and a timeout still count as failed attempts.
 - The deferral message names the status and a body excerpt of at most 200 characters. The endpoint prefix is unchanged, so the sync warn line still names the host.

@@ -12,11 +12,13 @@ const okFetch = (body: any, capture?: any[]) => (async (url: string, init: any) 
 }) as any;
 
 describe('summarizerBackend', () => {
-  it('defaults to claude and selects ollama only when asked', () => {
+  it('defaults to the local ollama backend and selects claude only when asked', () => {
     delete process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND;
-    expect(summarizerBackend()).toBe('claude');
-    process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = 'OLLAMA';
     expect(summarizerBackend()).toBe('ollama');
+    process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = 'something-else';
+    expect(summarizerBackend()).toBe('ollama');
+    process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = ' CLAUDE ';
+    expect(summarizerBackend()).toBe('claude');
   });
 });
 

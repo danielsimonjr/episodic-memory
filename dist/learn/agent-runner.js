@@ -44,12 +44,15 @@ export const DISALLOWED_TOOLS = [
  */
 export function buildAgentQueryOptions(args) {
     const allowed = new Set(servedToolNames(args.allowPropose));
+    const backend = args.backend ?? learnConfig().backend;
     return {
         ...(args.executable ?? {}),
         model: args.model,
         maxTurns: args.maxTurns,
-        maxBudgetUsd: args.maxBudgetUsd,
-        env: learnAgentEnv(getApiEnv() ?? {}, args.backend ?? learnConfig().backend),
+        // The SDK prices every token at the Claude list price. A local call costs $0, so a USD cap there
+        // only stops a long local call part-way (measured: "Reached maximum budget ($1)" at 18 turns).
+        ...(backend === 'ollama' ? {} : { maxBudgetUsd: args.maxBudgetUsd }),
+        env: learnAgentEnv(getApiEnv() ?? {}, backend),
         tools: [],
         disallowedTools: [...DISALLOWED_TOOLS],
         strictMcpConfig: true,

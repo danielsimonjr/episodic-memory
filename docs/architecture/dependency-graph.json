@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "name": "agent-ac36726adfa0e394f",
+    "name": "episodic-memory",
     "schemaVersion": "2.0.0",
     "language": "typescript",
     "totalFiles": 331,
@@ -12901,7 +12901,7 @@
     "totalTypeScriptFiles": 331,
     "totalSourceFiles": 331,
     "totalModules": 4,
-    "totalLinesOfCode": 69315,
+    "totalLinesOfCode": 69338,
     "totalExports": 766,
     "entryRoots": 6,
     "reachableFiles": 57,

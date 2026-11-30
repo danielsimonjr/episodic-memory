@@ -159,6 +159,7 @@ A `src` export that the barrel does not re-export is internal to the package, ev
 | `EPISODIC_MEMORY_MODEL_OFFLINE` | Set to `1` to turn off every download of the embedding model. |
 | `HF_ENDPOINT` | Selects a mirror of the Hugging Face hub for the model download. |
 | `EPISODIC_MEMORY_SUMMARIZER_GUARD` | Set by the plugin on child agent processes. Do not set it by hand. |
+| `EPISODIC_MEMORY_INSTALL_RETRY_HOURS` | Hours to wait after a failed `npm install` of a missing package before the next attempt (`cli/ensure-deps.js`). A whole number of 1 or more. The default is 24. A fraction or an invalid value gives the default. |
 | `EPISODIC_MEMORY_BACKGROUND_WORKER` | Marks the detached background worker. |
 | `EPISODIC_MEMORY_CLAUDE_BIN` | Absolute path of the Claude Code executable that the Agent SDK starts (`src/claude-bin.ts`). Unset or blank selects the bundled platform package. A set value must pass a bounded `--version` probe. When it passes, `cli/ensure-deps.js` removes the platform packages `@anthropic-ai/claude-agent-sdk-<platform>-<arch>`. |
 | `EPISODIC_MEMORY_DISABLE_AUTO_SYNC` | Set to `1` to stop the sync that the SessionStart hook starts. `sync --background` then exits 0 and starts no worker (`src/sync-cli.ts`). A foreground sync still runs. Only the value `1` turns it on. |

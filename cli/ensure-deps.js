@@ -72,6 +72,15 @@ const ONNX_FAILED_MARKER = '.episodic-memory-onnx-repair-failed';
  */
 const ONNX_RETRY_MS = 24 * 60 * 60 * 1000;
 
+/** A file in the plugin root. Its modification time records the last failed `npm install` of a missing package. */
+const INSTALL_FAILED_MARKER = '.episodic-memory-install-failed';
+
+/**
+ * The time after a failed install before the next attempt. Without the wait, a host with no network runs a
+ * failed `npm install` on every start.
+ */
+const INSTALL_RETRY_MS = 24 * 60 * 60 * 1000;
+
 /**
  * The name of an Agent SDK platform package: `claude-agent-sdk-<platform>-<arch>`, with an optional `-musl` or
  * `-android` suffix. The platform and arch values are those of Node. Another package with the same prefix stays.
@@ -193,8 +202,8 @@ function pruneSdkPlatformPackages(nodeModules, options) {
  * repairs without the lock.
  *
  * @param pluginRoot - The plugin root that holds `node_modules`.
- * @param options - `waitMs` (default `REPAIR_WAIT_MS`) and `onnxRetryMs` (default
- *   `ONNX_RETRY_MS`) set the two waits. Test seams: `prune` passes seams to `pruneOptionalWeight`,
+ * @param options - `waitMs` (default `REPAIR_WAIT_MS`), `onnxRetryMs` (default
+ *   `ONNX_RETRY_MS`) and `installRetryMs` (default `INSTALL_RETRY_MS`) set the three waits. Test seams: `prune` passes seams to `pruneOptionalWeight`,
  *   `npm` replaces the npm runner (called with the plugin root and the arguments), `rm` replaces
  *   `fs.rmSync`, `rename` replaces the rename, `sleep` replaces the wait between lock attempts, and
  *   `acquire` replaces `acquireLock`.
@@ -278,11 +287,43 @@ function lockedRepair(pluginRoot, nodeModules, plan, options) {
 function repair(pluginRoot, nodeModules, options) {
   const { npm = runNpm } = options;
   recoverOnnxBackup(pluginRoot, nodeModules, options);
-  if (repairPlan(nodeModules) === 'install') {
-    console.error('Installing episodic-memory dependencies (first run only, 30-60 s)...');
-    npm(pluginRoot, [...NPM_INSTALL_ARGS]);
-  }
+  if (repairPlan(nodeModules) === 'install') installMissing(pluginRoot, nodeModules, options);
   if (repairPlan(nodeModules) === 'reinstall-onnx') reinstallOnnx(pluginRoot, nodeModules, options);
+}
+
+/**
+ * Run `npm install` for a missing package. A failed install writes the failure marker. Within `installRetryMs` of
+ * the marker, the function runs no npm, so a host with no network does not run a failed install on every start.
+ * The caller then finds the tree unusable and throws, as after a failed install. A working install removes the marker.
+ * An npm failure is thrown again after the marker is written.
+ */
+function installMissing(pluginRoot, nodeModules, options) {
+  const { npm = runNpm, rm = rmSync, installRetryMs = INSTALL_RETRY_MS } = options;
+  const marker = join(pluginRoot, INSTALL_FAILED_MARKER);
+  const failedAt = mtimeMs(marker);
+  if (failedAt !== null && Date.now() - failedAt < installRetryMs) {
+    console.error(`episodic-memory: a package is missing; the last install failed (${marker}); delete that file to retry now`);
+    return;
+  }
+  console.error('Installing episodic-memory dependencies (first run only, 30-60 s)...');
+  try {
+    npm(pluginRoot, [...NPM_INSTALL_ARGS]);
+  } catch (e) {
+    writeInstallMarker(marker);
+    throw e;
+  }
+  if (repairPlan(nodeModules) === 'install') writeInstallMarker(marker);
+  else if (failedAt !== null) removeBestEffort(marker, rm);
+}
+
+/** Write the install failure marker. A failed write goes to stderr, and the next start tries the install again. */
+function writeInstallMarker(marker) {
+  try {
+    writeFileSync(marker, `${new Date().toISOString()}
+`);
+  } catch (e) {
+    console.error(`episodic-memory: could not write ${marker} (${e?.message ?? e}); the next start tries the install again`);
+  }
 }
 
 /**

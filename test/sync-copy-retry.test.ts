@@ -169,8 +169,11 @@ describe('syncConversations copy', () => {
     const { projects, archive, source } = setUp();
     await syncConversations(projects, archive, { skipIndex: true, skipSummaries: true });
     fs.appendFileSync(source, '{"type":"assistant"}\n');
-    const later = new Date(Date.now() + 1000);
-    fs.utimesSync(source, later, later);
+    // The archive copy is 20 s old and the source 10 s old, so the sync copies and the new copy is current.
+    const copyPath = join(archive, 'project-a', 'session-1.jsonl');
+    const old = (secondsAgo: number) => new Date(Date.now() - secondsAgo * 1000);
+    fs.utimesSync(copyPath, old(20), old(20));
+    fs.utimesSync(source, old(10), old(10));
 
     const copy = join(archive, 'project-a', 'session-1.jsonl');
     const holder: ChildProcess = spawn(process.execPath, [

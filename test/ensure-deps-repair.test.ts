@@ -292,6 +292,21 @@ describe('ensureDeps failure marker of the install step', () => {
     expect(good.calls).toHaveLength(1);
   });
 
+  it('reads the wait from EPISODIC_MEMORY_INSTALL_RETRY_HOURS', () => {
+    const root = rootNeedingInstall();
+    stderrOf(() => throwing(() => ensureDeps(root, { npm: fakeNpm({ fails: true }).npm })));
+    const aged = (Date.now() - 3 * 60 * 60 * 1000) / 1000;
+    utimesSync(join(root, INSTALL_MARKER), aged, aged);
+    const good = fakeNpm();
+    process.env.EPISODIC_MEMORY_INSTALL_RETRY_HOURS = '2';
+    try {
+      stderrOf(() => ensureDeps(root, { npm: good.npm }));
+    } finally {
+      delete process.env.EPISODIC_MEMORY_INSTALL_RETRY_HOURS;
+    }
+    expect(good.calls).toHaveLength(1);
+  });
+
   it('writes no marker when the install works', () => {
     const root = rootNeedingInstall();
     stderrOf(() => ensureDeps(root, { npm: fakeNpm().npm }));

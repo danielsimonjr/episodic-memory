@@ -11,6 +11,7 @@ import { join } from 'path';
 import { ONNX_BINDING, onnxBindingState, repairPlan } from '../dist/deps-health.js';
 import { acquireLock, releaseLock } from '../dist/lockfile.js';
 import { renameWithRetry, sleepSync } from '../dist/fs-retry.js';
+import { envPositiveInt } from '../dist/constants.js';
 import { CLAUDE_BIN_ENV, ClaudeBinError, claudeExecutableOption } from '../dist/claude-bin.js';
 
 /**
@@ -76,10 +77,15 @@ const ONNX_RETRY_MS = 24 * 60 * 60 * 1000;
 const INSTALL_FAILED_MARKER = '.episodic-memory-install-failed';
 
 /**
- * The time after a failed install before the next attempt. Without the wait, a host with no network runs a
- * failed `npm install` on every start.
+ * The hours after a failed install before the next attempt. Without the wait, a host with no network runs a
+ * failed `npm install` on every start. `EPISODIC_MEMORY_INSTALL_RETRY_HOURS` overrides the default.
  */
-const INSTALL_RETRY_MS = 24 * 60 * 60 * 1000;
+const INSTALL_RETRY_HOURS_DEFAULT = 24;
+
+/** The wait in milliseconds: the environment value (a whole number of hours, 1 or more), else the default. */
+function installRetryMs() {
+  return envPositiveInt('EPISODIC_MEMORY_INSTALL_RETRY_HOURS', INSTALL_RETRY_HOURS_DEFAULT, { integerOnly: true }) * 60 * 60 * 1000;
+}
 
 /**
  * The name of an Agent SDK platform package: `claude-agent-sdk-<platform>-<arch>`, with an optional `-musl` or
@@ -203,7 +209,7 @@ function pruneSdkPlatformPackages(nodeModules, options) {
  *
  * @param pluginRoot - The plugin root that holds `node_modules`.
  * @param options - `waitMs` (default `REPAIR_WAIT_MS`), `onnxRetryMs` (default
- *   `ONNX_RETRY_MS`) and `installRetryMs` (default `INSTALL_RETRY_MS`) set the three waits. Test seams: `prune` passes seams to `pruneOptionalWeight`,
+ *   `ONNX_RETRY_MS`) and `installRetryMs` (default `EPISODIC_MEMORY_INSTALL_RETRY_HOURS`, else 24 hours) set the three waits. Test seams: `prune` passes seams to `pruneOptionalWeight`,
  *   `npm` replaces the npm runner (called with the plugin root and the arguments), `rm` replaces
  *   `fs.rmSync`, `rename` replaces the rename, `sleep` replaces the wait between lock attempts, and
  *   `acquire` replaces `acquireLock`.
@@ -298,10 +304,10 @@ function repair(pluginRoot, nodeModules, options) {
  * An npm failure is thrown again after the marker is written.
  */
 function installMissing(pluginRoot, nodeModules, options) {
-  const { npm = runNpm, rm = rmSync, installRetryMs = INSTALL_RETRY_MS } = options;
+  const { npm = runNpm, rm = rmSync, installRetryMs: retryMs = installRetryMs() } = options;
   const marker = join(pluginRoot, INSTALL_FAILED_MARKER);
   const failedAt = mtimeMs(marker);
-  if (failedAt !== null && Date.now() - failedAt < installRetryMs) {
+  if (failedAt !== null && Date.now() - failedAt < retryMs) {
     console.error(`episodic-memory: a package is missing; the last install failed (${marker}); delete that file to retry now`);
     return;
   }

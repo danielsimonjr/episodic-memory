@@ -20,6 +20,8 @@
 
 ### Fixed
 
+- `docs/architecture/API.md` lists `EPISODIC_MEMORY_CLAUDE_BIN`, `EPISODIC_MEMORY_DISABLE_AUTO_SYNC`, `EPISODIC_MEMORY_SKIP_SUMMARIES` and `EPISODIC_MEMORY_PROC_LISTER` in its environment table.
+
 - **learn: the USD cap refuses a call before it is sent.** `CallBudget.spend(estimate)` reserves the most the call can cost (its per-call SDK cap). It refuses the call when the spent USD plus the reservations of the running calls plus the estimate would pass `EPISODIC_MEMORY_LEARN_MAX_USD`. Before, the cap checked only the cost of finished calls, so parallel calls passed it. A call that throws is charged its estimate.
 - **learn: the held-out evaluation has a USD cap.** It ran with no USD cap: on 2026-11-29 an improve run spent $5.41 on training and $28.56 on 204 held-out calls. The evaluation now has its own cap, `EPISODIC_MEMORY_LEARN_HELDOUT_MAX_USD` (default: the training cap). The report prints the held-out spend on its own `held-out budget:` line. The `budget:` line counts the training calls only.
 - The `sync-errors.log` warn line of an Ollama deferral says that the endpoint is unavailable. It said "unreachable" also for an endpoint that answered with HTTP 502, 503 or 504.

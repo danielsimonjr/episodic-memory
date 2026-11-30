@@ -426,7 +426,7 @@ export function scanEnvVars(files: readonly string[]): EnvScan {
     }
     for (const m of text.matchAll(/\b(?:envPositiveInt|envInt|envNumber)\(\s*['"]([A-Z][A-Z0-9_]*)['"]/g)) add(m[1], file);
     if (file.endsWith('learn-config.ts')) {
-      for (const m of text.matchAll(/\b(?:raw|count|amount)\(\s*['"]([A-Z0-9_]+)['"]/g)) {
+      for (const m of text.matchAll(/\b(?:raw|count|amount|hourOfDay)\(\s*['"]([A-Z0-9_]+)['"]/g)) {
         add(`EPISODIC_MEMORY_LEARN_${m[1]}`, file);
       }
     }

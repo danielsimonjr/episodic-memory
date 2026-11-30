@@ -36,6 +36,18 @@ export interface LearnConfig {
     maxUsd: number;
     /** The USD cap of the held-out evaluation, separate from the training cap `maxUsd`. */
     heldOutMaxUsd: number;
+    /**
+     * The USD cap of one whole night, shared by every learn step (solve, bootstrap, improve) of a
+     * `claude` backend run: `EPISODIC_MEMORY_LEARN_NIGHT_MAX_USD`. Each step still keeps its own `maxUsd`.
+     */
+    nightMaxUsd: number;
+    /** The spend ledger file: `EPISODIC_MEMORY_LEARN_NIGHT_LEDGER`. Empty means the default file in the index directory. */
+    nightLedgerPath: string;
+    /**
+     * The UTC hour (0 to 23) at which a new night starts: `EPISODIC_MEMORY_LEARN_NIGHT_ROLLOVER_UTC_HOUR`.
+     * Fixed in UTC, so a daylight-saving change never moves it.
+     */
+    nightRolloverUtcHour: number;
     maxMinutes: number;
     maxTasks: number;
     concurrency: number;
@@ -62,6 +74,12 @@ export interface LearnConfig {
      */
     pidPollMs: number;
 }
+/** The default night cap in USD. */
+export declare const DEFAULT_NIGHT_MAX_USD = 1;
+/** The default file name of the night spend ledger, in the index directory. */
+export declare const DEFAULT_NIGHT_LEDGER_NAME = "learn-spend.jsonl";
+/** The default UTC hour at which a new night starts. */
+export declare const DEFAULT_NIGHT_ROLLOVER_UTC_HOUR = 12;
 /**
  * True when `EPISODIC_MEMORY_LEARN` names an affirmative value.
  *

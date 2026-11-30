@@ -47,14 +47,24 @@ export type { PidRegistry };
 
 /** The call budget or the USD budget is spent: the run stops and keeps everything validated so far. */
 export class BudgetExhausted extends Error {
-  constructor(public readonly max: number, usd?: { used: number; max: number }) {
+  constructor(public readonly max: number, usd?: { used: number; max: number }, scope?: 'night') {
     super(
       usd
-        ? `USD budget exhausted: $${usd.used.toFixed(2)} spent of a $${usd.max} cap.`
+        ? scope === 'night'
+          ? `Night USD budget exhausted: $${usd.used.toFixed(2)} committed of a $${usd.max} night cap.`
+          : `USD budget exhausted: $${usd.used.toFixed(2)} spent of a $${usd.max} cap.`
         : `Call budget exhausted after ${max} subprocess calls.`
     );
     this.name = 'BudgetExhausted';
   }
+}
+
+/** The night-wide spend check that a `CallBudget` can carry. `NightLedger` implements it. */
+export interface NightSpend {
+  /** Reserve the estimate against the night cap. Throws `BudgetExhausted` when the cap would pass. */
+  reserve(estimateUsd: number): void;
+  /** Release the reservation and record the actual cost. */
+  settle(actualUsd: number, reservedUsd: number): void;
 }
 
 /**
@@ -77,7 +87,9 @@ export class CallBudget {
 
   constructor(
     public readonly max: number,
-    public readonly maxUsd: number = Number.POSITIVE_INFINITY
+    public readonly maxUsd: number = Number.POSITIVE_INFINITY,
+    /** The night ledger shared by every step of a night; absent means no night cap. */
+    public readonly night?: NightSpend
   ) {}
 
   /**
@@ -91,6 +103,7 @@ export class CallBudget {
       throw new BudgetExhausted(this.max, { used: this.usedUsd, max: this.maxUsd });
     }
     if (this.used >= this.max) throw new BudgetExhausted(this.max);
+    this.night?.reserve(estimate);
     this.used += 1;
     this.reservedUsd += estimate;
   }
@@ -101,6 +114,7 @@ export class CallBudget {
       this.reservedUsd = Math.max(0, this.reservedUsd - reservedUsd);
     }
     if (Number.isFinite(usd) && usd > 0) this.usedUsd += usd;
+    this.night?.settle(usd, reservedUsd);
   }
 
   /** True when the next `spend` would throw. */

@@ -29,9 +29,11 @@ import { solverSystemPrompt } from './prompts.js';
 /** The call budget or the USD budget is spent: the run stops and keeps everything validated so far. */
 export class BudgetExhausted extends Error {
     max;
-    constructor(max, usd) {
+    constructor(max, usd, scope) {
         super(usd
-            ? `USD budget exhausted: $${usd.used.toFixed(2)} spent of a $${usd.max} cap.`
+            ? scope === 'night'
+                ? `Night USD budget exhausted: $${usd.used.toFixed(2)} committed of a $${usd.max} night cap.`
+                : `USD budget exhausted: $${usd.used.toFixed(2)} spent of a $${usd.max} cap.`
             : `Call budget exhausted after ${max} subprocess calls.`);
         this.max = max;
         this.name = 'BudgetExhausted';
@@ -52,13 +54,17 @@ export class BudgetExhausted extends Error {
 export class CallBudget {
     max;
     maxUsd;
+    night;
     used = 0;
     usedUsd = 0;
     /** The estimates of the calls that `spend` admitted and `charge` has not settled yet. */
     reservedUsd = 0;
-    constructor(max, maxUsd = Number.POSITIVE_INFINITY) {
+    constructor(max, maxUsd = Number.POSITIVE_INFINITY, 
+    /** The night ledger shared by every step of a night; absent means no night cap. */
+    night) {
         this.max = max;
         this.maxUsd = maxUsd;
+        this.night = night;
     }
     /**
      * Take one call and reserve its estimated maximum cost.
@@ -72,6 +78,7 @@ export class CallBudget {
         }
         if (this.used >= this.max)
             throw new BudgetExhausted(this.max);
+        this.night?.reserve(estimate);
         this.used += 1;
         this.reservedUsd += estimate;
     }
@@ -82,6 +89,7 @@ export class CallBudget {
         }
         if (Number.isFinite(usd) && usd > 0)
             this.usedUsd += usd;
+        this.night?.settle(usd, reservedUsd);
     }
     /** True when the next `spend` would throw. */
     exhausted() {

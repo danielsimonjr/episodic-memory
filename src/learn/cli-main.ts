@@ -17,11 +17,12 @@
 
 import type { Database } from '../sqlite.js';
 import path from 'path';
-import { getSuperpowersDir } from '../paths.js';
+import { getIndexDir, getSuperpowersDir } from '../paths.js';
 import { ClaudeBinError, claudeExecutableOption } from '../claude-bin.js';
 import { summarizerBackend } from '../ollama-backend.js';
 import { LearnLockHeld, withLearnLock, type PidRegistry } from './learn-lock.js';
-import { learnConfig, learnEnabled, LEARN_OFF_MESSAGE } from './learn-config.js';
+import { DEFAULT_NIGHT_LEDGER_NAME, learnConfig, learnEnabled, LEARN_OFF_MESSAGE } from './learn-config.js';
+import { NightLedger, NightLedgerError } from './night-ledger.js';
 import { generateTasks, checkTasks } from './tasks.js';
 import {
   SIGNAL_KINDS,
@@ -212,6 +213,34 @@ function agentModelReady(deps: LearnCliDeps): boolean {
 }
 
 /** Run `fn` under the learn lock, turning a held lock into exit code 1. */
+/**
+ * The night spend ledger of a step, or `undefined` when the backend cannot spend money (ollama).
+ * Throws `NightLedgerError` when the ledger is unusable, so the step refuses before any call.
+ */
+function openNightLedger(config: ReturnType<typeof learnConfig>): NightLedger | undefined {
+  if (config.backend !== 'claude') return undefined;
+  return NightLedger.open({
+    path: config.nightLedgerPath || path.join(getIndexDir(), DEFAULT_NIGHT_LEDGER_NAME),
+    maxUsd: config.nightMaxUsd,
+    rolloverUtcHour: config.nightRolloverUtcHour,
+  });
+}
+
+/**
+ * One `CallBudget` for a step: the step caps plus the shared night ledger.
+ * Returns `null` after one stderr line when the ledger is unusable: the step then exits 1 before any call.
+ */
+function stepBudget(config: ReturnType<typeof learnConfig>, deps: LearnCliDeps): CallBudget | null {
+  try {
+    return new CallBudget(config.maxCalls, config.maxUsd, openNightLedger(config));
+  } catch (error) {
+    if (!(error instanceof NightLedgerError)) throw error;
+    deps.stderr(`episodic-memory learn: ${error.message}
+`);
+    return null;
+  }
+}
+
 async function underLock(
   deps: LearnCliDeps,
   fn: (pids: PidRegistry) => Promise<number>
@@ -270,6 +299,8 @@ async function commandSolve(dbs: LearnDbs, argv: string[], deps: LearnCliDeps): 
   if (!claudeReady(deps) || !agentModelReady(deps)) return 1;
 
   return underLock(deps, async pids => {
+    const budget = stepBudget(config, deps);
+    if (budget === null) return 1;
     const refusal = baselineRefusal(baselineCallCount(dbs.learning), config.maxCalls);
     if (refusal) {
       deps.stderr(`episodic-memory learn: ${refusal}\n`);
@@ -309,7 +340,7 @@ async function commandSolve(dbs: LearnDbs, argv: string[], deps: LearnCliDeps): 
         pids,
         runAgent: deps.runAgent,
         judge: deps.judge,
-        budget: new CallBudget(config.maxCalls, config.maxUsd),
+        budget,
       });
 
       const passed = attempts.filter(attempt => attempt.passed).length;
@@ -393,7 +424,8 @@ async function commandBootstrap(dbs: LearnDbs, argv: string[], deps: LearnCliDep
     );
 
     const { runBootstrap } = await import('./bootstrap.js');
-    const budget = new CallBudget(config.maxCalls, config.maxUsd);
+    const budget = stepBudget(config, deps);
+    if (budget === null) return 1;
     let result: Awaited<ReturnType<typeof runBootstrap>>;
     try {
       result = await runBootstrap(dbs, {
@@ -465,7 +497,8 @@ async function commandImprove(dbs: LearnDbs, argv: string[], deps: LearnCliDeps)
         `${dryRun ? ', dry run (no learners)' : ''}\n`
     );
 
-    const budget = new CallBudget(config.maxCalls, config.maxUsd);
+    const budget = stepBudget(config, deps);
+    if (budget === null) return 1;
     let result: Awaited<ReturnType<typeof runLearn>>;
     try {
       result = await runLearn(dbs, {

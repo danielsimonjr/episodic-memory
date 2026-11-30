@@ -441,6 +441,9 @@ Every setting is read at call time and ignored when absent, not a positive numbe
 | `EPISODIC_MEMORY_LEARN_OLLAMA_MODEL` | `EPISODIC_MEMORY_OLLAMA_MODEL` | Local model of the `ollama` backend. With no model, the learn agent call refuses to start |
 | `EPISODIC_MEMORY_LEARN_MAX_USD` | `5` | USD spent per run on training. Before each call, the run reserves the per-call cap ($1). The run refuses the call when the spent USD plus the reservations of the running calls plus the new reservation would pass the cap, and stops with status `stopped`. A call with no reported cost or a failed call counts as the per-call cap |
 | `EPISODIC_MEMORY_LEARN_HELDOUT_MAX_USD` | `EPISODIC_MEMORY_LEARN_MAX_USD` | USD cap of the final held-out measurement, enforced the same way. The report prints the held-out spend on its own line |
+| `EPISODIC_MEMORY_LEARN_NIGHT_MAX_USD` | `1` | USD cap of one whole night, shared by the solve, bootstrap and improve steps of the `claude` backend through a ledger file. A step stops before a call that would pass the cap. A missing, unreadable or corrupt ledger refuses the step |
+| `EPISODIC_MEMORY_LEARN_NIGHT_LEDGER` | `learn-spend.jsonl` in the index directory | Path of the night spend ledger |
+| `EPISODIC_MEMORY_LEARN_NIGHT_ROLLOVER_UTC_HOUR` | `12` | UTC hour (0 to 23) at which a new night starts. Fixed in UTC, so daylight saving never moves it |
 | `EPISODIC_MEMORY_LEARN_MAX_MINUTES` | `60` | Wall-clock a real run is expected to fit. Not a hard stop. A live run refreshes its lock, so the 2-hour stale timeout of the lock reclaims only the lock of a stopped run |
 | `EPISODIC_MEMORY_LEARN_MAX_TASKS` | `120` | Tasks kept when generating a practice set |
 | `EPISODIC_MEMORY_LEARN_CONCURRENCY` | `1` (ollama), `3` (claude) | One global subprocess semaphore shared by every level, so depth never multiplies processes. One local model serves one call at a time, so more slots only queue |

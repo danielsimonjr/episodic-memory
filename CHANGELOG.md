@@ -2,6 +2,8 @@
 
 ### Added
 
+- **learn: one USD cap for a whole night, shared by the solve, bootstrap and improve steps.** Each step is its own process with its own `CallBudget`, so a night of three steps spent about $43.69 on 2026-11-29 (three fresh $5 caps and an uncapped held-out run). The steps of the `claude` backend now also reserve each call against a shared append-only ledger (`learn-spend.jsonl` in the index directory, `EPISODIC_MEMORY_LEARN_NIGHT_LEDGER`). `EPISODIC_MEMORY_LEARN_NIGHT_MAX_USD` (default 1) caps the night. A night starts at `EPISODIC_MEMORY_LEARN_NIGHT_ROLLOVER_UTC_HOUR` (default 12, fixed in UTC, so daylight saving never moves it), and each ledger line carries a UTC timestamp. A reservation appends its line first and then sums the file up to its own line, so two overlapping steps cannot both pass the cap. A missing, unreadable or corrupt ledger refuses the spend, and a step exits 1 at its start. The held-out evaluation of `improve` shares the same ledger. The ollama backend spends no money and does not use the ledger.
+
 - **A run that uses `EPISODIC_MEMORY_API_TOKEN` says so.** The token stays the only explicit opt-in. `getApiEnv` writes one line per process to stderr: `episodic-memory: WARN: EPISODIC_MEMORY_API_TOKEN is set, so this run bills the Anthropic API key`. The sync report prints the same warn line, and sync-errors.log records it. The line names the variable and never its value. A run that skips the summaries reports nothing.
 
 ### Changed

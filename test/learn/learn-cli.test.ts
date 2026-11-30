@@ -286,6 +286,64 @@ describe('runLearnCli', () => {
     }
   });
 
+  describe('night spend cap', () => {
+    const KEYS = [
+      'EPISODIC_MEMORY_LEARN_NIGHT_MAX_USD',
+      'EPISODIC_MEMORY_LEARN_NIGHT_LEDGER',
+      'EPISODIC_MEMORY_LEARN_BACKEND',
+    ] as const;
+    const saved: Record<string, string | undefined> = {};
+    beforeEach(() => {
+      for (const key of KEYS) saved[key] = process.env[key];
+      process.env.EPISODIC_MEMORY_LEARN_BACKEND = 'claude';
+      process.env.EPISODIC_MEMORY_LEARN_NIGHT_LEDGER = path.join(dir, 'night-spend.jsonl');
+      const runId = createRun(learning, { phase: 'improve', seed: 1, budget: {} });
+      for (let i = 0; i < 8; i += 1) {
+        learning
+          .prepare(
+            `INSERT INTO learning_task (run_id, kind, tier, split, project, prompt, truth, status)
+             VALUES (?, 'locate', 2, 'train', 'proj-a', ?, ?, 'ok')`
+          )
+          .run(
+            runId,
+            `prompt ${i}`,
+            JSON.stringify({
+              exchanges: [{ id: HEX, path: '/archive/proj-a/s-0.jsonl', lineStart: 1, lineEnd: 9, sessionId: 's0' }],
+              sessionDateRange: ['2026-03-01', '2026-03-01'],
+              project: 'proj-a',
+              assistantMessage: 'x',
+            })
+          );
+      }
+    });
+    afterEach(() => {
+      for (const key of KEYS) {
+        if (saved[key] === undefined) delete process.env[key];
+        else process.env[key] = saved[key];
+      }
+    });
+
+    it('a solve stops at the night cap and names it, with no model call past the cap', async () => {
+      process.env.EPISODIC_MEMORY_LEARN_NIGHT_MAX_USD = '0.0001';
+      const agent = fakeRunAgent();
+      const cap = capture();
+      const code = await runLearnCli(['solve', '--split', 'train'], { ...cap.deps, dbs, runAgent: agent.fn });
+      expect(code).toBe(0);
+      expect(cap.stderr()).toMatch(/Night USD budget exhausted/);
+      expect(agent.calls.length).toBe(0);
+    });
+
+    it('a corrupt ledger refuses the step with exit 1 and no model call', async () => {
+      fs.writeFileSync(process.env.EPISODIC_MEMORY_LEARN_NIGHT_LEDGER!, 'garbage\n');
+      const agent = fakeRunAgent();
+      const cap = capture();
+      const code = await runLearnCli(['solve', '--split', 'train'], { ...cap.deps, dbs, runAgent: agent.fn });
+      expect(code).toBe(1);
+      expect(cap.stderr()).toMatch(/ledger/i);
+      expect(agent.calls.length).toBe(0);
+    });
+  });
+
   it('refuses to start a bootstrap whose doubled baseline exceeds the call budget', async () => {
     const previous = process.env.EPISODIC_MEMORY_LEARN_MAX_CALLS;
     process.env.EPISODIC_MEMORY_LEARN_MAX_CALLS = '3';

@@ -41,6 +41,18 @@ export interface LearnConfig {
   maxUsd: number;
   /** The USD cap of the held-out evaluation, separate from the training cap `maxUsd`. */
   heldOutMaxUsd: number;
+  /**
+   * The USD cap of one whole night, shared by every learn step (solve, bootstrap, improve) of a
+   * `claude` backend run: `EPISODIC_MEMORY_LEARN_NIGHT_MAX_USD`. Each step still keeps its own `maxUsd`.
+   */
+  nightMaxUsd: number;
+  /** The spend ledger file: `EPISODIC_MEMORY_LEARN_NIGHT_LEDGER`. Empty means the default file in the index directory. */
+  nightLedgerPath: string;
+  /**
+   * The UTC hour (0 to 23) at which a new night starts: `EPISODIC_MEMORY_LEARN_NIGHT_ROLLOVER_UTC_HOUR`.
+   * Fixed in UTC, so a daylight-saving change never moves it.
+   */
+  nightRolloverUtcHour: number;
   maxMinutes: number;
   maxTasks: number;
   concurrency: number;
@@ -70,6 +82,13 @@ export interface LearnConfig {
 
 const PREFIX = 'EPISODIC_MEMORY_LEARN_';
 
+/** The default night cap in USD. */
+export const DEFAULT_NIGHT_MAX_USD = 1;
+/** The default file name of the night spend ledger, in the index directory. */
+export const DEFAULT_NIGHT_LEDGER_NAME = 'learn-spend.jsonl';
+/** The default UTC hour at which a new night starts. */
+export const DEFAULT_NIGHT_ROLLOVER_UTC_HOUR = 12;
+
 const APPROVE_MODES: readonly LearnApproveMode[] = ['instructions', 'all', 'none'];
 
 function raw(suffix: string): string | undefined {
@@ -94,6 +113,15 @@ function amount(suffix: string, fallback: number): number {
   if (value === undefined) return fallback;
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
+  return parsed;
+}
+
+/** A whole hour from 0 to 23, or the default when the value is unusable. */
+function hourOfDay(suffix: string, fallback: number): number {
+  const value = raw(suffix);
+  if (value === undefined) return fallback;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 23) return fallback;
   return parsed;
 }
 
@@ -146,6 +174,9 @@ export function learnConfig(): LearnConfig {
     approve,
     maxCalls: count('MAX_CALLS', 200),
     maxUsd,
+    nightMaxUsd: amount('NIGHT_MAX_USD', DEFAULT_NIGHT_MAX_USD),
+    nightLedgerPath: raw('NIGHT_LEDGER') ?? '',
+    nightRolloverUtcHour: hourOfDay('NIGHT_ROLLOVER_UTC_HOUR', DEFAULT_NIGHT_ROLLOVER_UTC_HOUR),
     heldOutMaxUsd: amount('HELDOUT_MAX_USD', maxUsd),
     maxMinutes: count('MAX_MINUTES', 60),
     maxTasks: count('MAX_TASKS', 120),

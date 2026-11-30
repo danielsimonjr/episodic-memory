@@ -34,7 +34,14 @@ export declare class BudgetExhausted extends Error {
     constructor(max: number, usd?: {
         used: number;
         max: number;
-    });
+    }, scope?: 'night');
+}
+/** The night-wide spend check that a `CallBudget` can carry. `NightLedger` implements it. */
+export interface NightSpend {
+    /** Reserve the estimate against the night cap. Throws `BudgetExhausted` when the cap would pass. */
+    reserve(estimateUsd: number): void;
+    /** Release the reservation and record the actual cost. */
+    settle(actualUsd: number, reservedUsd: number): void;
 }
 /**
  * A shared counter of subprocess calls and their USD cost across a whole run.
@@ -51,11 +58,15 @@ export declare class BudgetExhausted extends Error {
 export declare class CallBudget {
     readonly max: number;
     readonly maxUsd: number;
+    /** The night ledger shared by every step of a night; absent means no night cap. */
+    readonly night?: NightSpend | undefined;
     used: number;
     usedUsd: number;
     /** The estimates of the calls that `spend` admitted and `charge` has not settled yet. */
     reservedUsd: number;
-    constructor(max: number, maxUsd?: number);
+    constructor(max: number, maxUsd?: number, 
+    /** The night ledger shared by every step of a night; absent means no night cap. */
+    night?: NightSpend | undefined);
     /**
      * Take one call and reserve its estimated maximum cost.
      * Throws `BudgetExhausted` when the call cap is reached, or when the call could pass the USD cap.

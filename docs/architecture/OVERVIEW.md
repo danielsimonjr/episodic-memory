@@ -60,7 +60,7 @@ The graph parser follows static imports. The parser does not follow four links t
 3. `package.json` names four `bin` entries. Two of them (`./cli/search-conversations`, `./cli/mcp-server`) have no file extension, and `repo-tools map` cannot resolve them to a file. The parser therefore sees no importer of `cli/forward-child.js` except `cli/search-conversations.js`, which is an orphan too.
 
 
-The result is 15 files that the map reports as orphaned and 61 as dormant. Most of them are live. The map is correct about the static graph. The map cannot see the process boundaries. Do not delete a file only because the map lists it. Read `unused-analysis.md` and confirm with a search first.
+The result is 15 files that the map reports as orphaned and 62 as dormant. Most of them are live. The map is correct about the static graph. The map cannot see the process boundaries. Do not delete a file only because the map lists it. Read `unused-analysis.md` and confirm with a search first.
 
 ## Where to read next
 
@@ -78,12 +78,12 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 334 | repo-tools map |
-| totalLinesOfCode | 71129 | repo-tools map |
-| totalExports | 797 | repo-tools map |
+| totalSourceFiles | 336 | repo-tools map |
+| totalLinesOfCode | 71643 | repo-tools map |
+| totalExports | 805 | repo-tools map |
 | totalModules | 4 | repo-tools map |
 | entryRoots | 6 | repo-tools map |
 | orphanedFiles | 15 | repo-tools map |
-| dormantFiles | 61 | repo-tools map |
+| dormantFiles | 62 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |
 | typeOnlyCircularDeps | 1 | repo-tools map |

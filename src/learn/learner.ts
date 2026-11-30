@@ -715,7 +715,7 @@ export async function runLearn(dbs: LearnDbs, options: LearnOptions): Promise<Le
         await solveMany(dbs, testTasks, {
           ...solveOptions,
           snapshotId: finalSnapshot,
-          budget: new CallBudget(Number.MAX_SAFE_INTEGER, config.heldOutMaxUsd),
+          budget: new CallBudget(Number.MAX_SAFE_INTEGER, config.heldOutMaxUsd, options.budget.night),
         });
       } catch {
         // A failed held-out solve leaves the test rate where it is.

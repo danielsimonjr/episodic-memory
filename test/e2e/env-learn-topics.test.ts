@@ -413,6 +413,9 @@ const GUARD_ROWS: Array<{ name: string; field: keyof LearnConfig; valid: string;
   { name: 'EPISODIC_MEMORY_LEARN_OLLAMA_MODEL', field: 'ollamaModel', valid: 'qwen-test', want: 'qwen-test', invalid: ' ', fallback: (process.env.EPISODIC_MEMORY_OLLAMA_MODEL ?? '').trim() },
   { name: 'EPISODIC_MEMORY_LEARN_AGENT_TIMEOUT_MS', field: 'agentTimeoutMs', valid: '600000', want: 600000, invalid: '0', fallback: 300000 },
   { name: 'EPISODIC_MEMORY_LEARN_HELDOUT_MAX_USD', field: 'heldOutMaxUsd', valid: '2', want: 2, invalid: '0', fallback: 5 },
+  { name: 'EPISODIC_MEMORY_LEARN_NIGHT_MAX_USD', field: 'nightMaxUsd', valid: '2', want: 2, invalid: '0', fallback: 1 },
+  { name: 'EPISODIC_MEMORY_LEARN_NIGHT_LEDGER', field: 'nightLedgerPath', valid: '/x/l.jsonl', want: '/x/l.jsonl', invalid: ' ', fallback: '' },
+  { name: 'EPISODIC_MEMORY_LEARN_NIGHT_ROLLOVER_UTC_HOUR', field: 'nightRolloverUtcHour', valid: '0', want: 0, invalid: '24', fallback: 12 },
 ];
 
 describe('learn: settings that no CLI command prints (guard only: no surface)', () => {

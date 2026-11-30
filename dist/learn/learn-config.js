@@ -7,6 +7,12 @@
  */
 const TRUTHY = new Set(['1', 'true', 'yes', 'on']);
 const PREFIX = 'EPISODIC_MEMORY_LEARN_';
+/** The default night cap in USD. */
+export const DEFAULT_NIGHT_MAX_USD = 1;
+/** The default file name of the night spend ledger, in the index directory. */
+export const DEFAULT_NIGHT_LEDGER_NAME = 'learn-spend.jsonl';
+/** The default UTC hour at which a new night starts. */
+export const DEFAULT_NIGHT_ROLLOVER_UTC_HOUR = 12;
 const APPROVE_MODES = ['instructions', 'all', 'none'];
 function raw(suffix) {
     const value = process.env[PREFIX + suffix];
@@ -32,6 +38,16 @@ function amount(suffix, fallback) {
         return fallback;
     const parsed = Number(value);
     if (!Number.isFinite(parsed) || parsed <= 0)
+        return fallback;
+    return parsed;
+}
+/** A whole hour from 0 to 23, or the default when the value is unusable. */
+function hourOfDay(suffix, fallback) {
+    const value = raw(suffix);
+    if (value === undefined)
+        return fallback;
+    const parsed = Number(value);
+    if (!Number.isInteger(parsed) || parsed < 0 || parsed > 23)
         return fallback;
     return parsed;
 }
@@ -79,6 +95,9 @@ export function learnConfig() {
         approve,
         maxCalls: count('MAX_CALLS', 200),
         maxUsd,
+        nightMaxUsd: amount('NIGHT_MAX_USD', DEFAULT_NIGHT_MAX_USD),
+        nightLedgerPath: raw('NIGHT_LEDGER') ?? '',
+        nightRolloverUtcHour: hourOfDay('NIGHT_ROLLOVER_UTC_HOUR', DEFAULT_NIGHT_ROLLOVER_UTC_HOUR),
         heldOutMaxUsd: amount('HELDOUT_MAX_USD', maxUsd),
         maxMinutes: count('MAX_MINUTES', 60),
         maxTasks: count('MAX_TASKS', 120),

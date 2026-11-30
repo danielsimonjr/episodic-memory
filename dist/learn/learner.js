@@ -566,7 +566,7 @@ export async function runLearn(dbs, options) {
                 await solveMany(dbs, testTasks, {
                     ...solveOptions,
                     snapshotId: finalSnapshot,
-                    budget: new CallBudget(Number.MAX_SAFE_INTEGER, config.heldOutMaxUsd),
+                    budget: new CallBudget(Number.MAX_SAFE_INTEGER, config.heldOutMaxUsd, options.budget.night),
                 });
             }
             catch {

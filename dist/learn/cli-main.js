@@ -296,6 +296,12 @@ async function commandSolve(dbs, argv, deps) {
             return 0;
         }
         catch (error) {
+            if (error instanceof NightLedgerError) {
+                finishRun(dbs.learning, runId, 'failed', {});
+                deps.stderr(`episodic-memory learn: ${error.message}
+`);
+                return 1;
+            }
             if (error instanceof BudgetExhausted) {
                 const kept = listAttempts(dbs.learning, { runId });
                 finishRun(dbs.learning, runId, 'stopped', {
@@ -372,6 +378,11 @@ async function commandBootstrap(dbs, argv, deps) {
             });
         }
         catch (error) {
+            if (error instanceof NightLedgerError) {
+                deps.stderr(`episodic-memory learn: ${error.message}
+`);
+                return 1;
+            }
             if (error instanceof BudgetExhausted) {
                 deps.stderr(`episodic-memory learn: ${error.message}\n`);
                 return 0;
@@ -439,6 +450,11 @@ async function commandImprove(dbs, argv, deps) {
             });
         }
         catch (error) {
+            if (error instanceof NightLedgerError) {
+                deps.stderr(`episodic-memory learn: ${error.message}
+`);
+                return 1;
+            }
             if (error instanceof BudgetExhausted) {
                 deps.stderr(`episodic-memory learn: ${error.message} Stopped.\n`);
                 return 0;

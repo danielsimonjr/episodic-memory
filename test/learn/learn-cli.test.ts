@@ -333,6 +333,15 @@ describe('runLearnCli', () => {
       expect(agent.calls.length).toBe(0);
     });
 
+    it('the default night cap admits a claude call (one reservation is the $1 per-call cap)', async () => {
+      delete process.env.EPISODIC_MEMORY_LEARN_NIGHT_MAX_USD;
+      const agent = fakeRunAgent();
+      const cap = capture();
+      const code = await runLearnCli(['solve', '--split', 'train'], { ...cap.deps, dbs, runAgent: agent.fn });
+      expect(code).toBe(0);
+      expect(agent.calls.length).toBeGreaterThanOrEqual(1);
+    });
+
     it('a corrupt ledger refuses the step with exit 1 and no model call', async () => {
       fs.writeFileSync(process.env.EPISODIC_MEMORY_LEARN_NIGHT_LEDGER!, 'garbage\n');
       const agent = fakeRunAgent();

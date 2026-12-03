@@ -660,6 +660,27 @@
           "safeParseJson"
         ]
       },
+      "src/credential-env.ts": {
+        "description": "The API-key guard of every Claude Agent SDK subprocess: the summarizer, the digest and the learn agent.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "STRIPPED_CREDENTIAL_ENV",
+          "withoutCredentials",
+          "isApiKeySource",
+          "apiTokenWarning"
+        ],
+        "functions": [
+          "withoutCredentials",
+          "isApiKeySource",
+          "apiTokenWarning"
+        ],
+        "constants": [
+          "STRIPPED_CREDENTIAL_ENV"
+        ]
+      },
       "src/db.ts": {
         "description": "The options for `openDatabase`.",
         "externalDependencies": [],
@@ -795,6 +816,7 @@
             "file": "./ollama-backend.js",
             "imports": [
               "GpuReservedError",
+              "OllamaModelMissingError",
               "OllamaUnavailableError"
             ]
           }
@@ -821,7 +843,9 @@
             "module": "fs",
             "imports": [
               "existsSync",
-              "readdirSync"
+              "readdirSync",
+              "readFileSync",
+              "statSync"
             ]
           },
           {
@@ -840,12 +864,14 @@
           "ONNX_BINDING",
           "DEP_SENTINELS",
           "onnxBindingState",
+          "brokenSentinelPackages",
           "nodeModulesIsHealthy",
           "repairPlan"
         ],
         "functions": [
           "onnxBindingPath",
           "onnxBindingState",
+          "brokenSentinelPackages",
           "nodeModulesIsHealthy",
           "repairPlan"
         ],
@@ -910,6 +936,12 @@
               "Database"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./constants.js",
+            "imports": [
+              "envPositiveInt"
+            ]
           },
           {
             "file": "./summarizer.js",
@@ -2577,7 +2609,7 @@
         ]
       },
       "src/ollama-backend.ts": {
-        "description": "Local-model summarizer backend (Ollama). Opt-in with EPISODIC_MEMORY_SUMMARIZER_BACKEND=ollama.",
+        "description": "Local-model summarizer backend (Ollama): the default. EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude selects the Claude",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -2603,6 +2635,7 @@
         ],
         "workspaceDependencies": [],
         "exports": [
+          "OllamaModelMissingError",
           "GpuReservedError",
           "OLLAMA_UNAVAILABLE_PREFIX",
           "ollamaOutageHost",
@@ -2614,6 +2647,7 @@
           "callOllama"
         ],
         "classes": [
+          "OllamaModelMissingError",
           "GpuReservedError",
           "OllamaUnavailableError"
         ],
@@ -2649,7 +2683,7 @@
         ]
       },
       "src/parser.ts": {
-        "description": "Parse a conversation transcript into exchanges.",
+        "description": "The id of a finished exchange, and its tool calls stamped with that id.",
         "externalDependencies": [],
         "nodeDependencies": [
           {
@@ -3233,10 +3267,19 @@
             "imports": [
               "redactSecrets"
             ]
+          },
+          {
+            "file": "./credential-env.js",
+            "imports": [
+              "apiTokenWarning",
+              "isApiKeySource",
+              "withoutCredentials"
+            ]
           }
         ],
         "workspaceDependencies": [],
         "exports": [
+          "resetApiTokenWarningForTest",
           "getApiEnv",
           "shouldSkipReentrantSync",
           "formatConversationText",
@@ -3258,6 +3301,7 @@
           "CallClaudeOptions"
         ],
         "functions": [
+          "resetApiTokenWarningForTest",
           "getApiEnv",
           "formatConversationText",
           "extractSummary",
@@ -3302,18 +3346,27 @@
         "description": "The counts that `syncHeadline` reads from one finished sync run.",
         "externalDependencies": [],
         "nodeDependencies": [],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./credential-env.js",
+            "imports": [
+              "apiTokenWarning"
+            ]
+          }
+        ],
         "workspaceDependencies": [],
         "exports": [
           "syncHeadline",
-          "outageWarningLine"
+          "outageWarningLine",
+          "apiTokenReportLines"
         ],
         "interfaces": [
           "SyncHeadlineTotals"
         ],
         "functions": [
           "syncHeadline",
-          "outageWarningLine"
+          "outageWarningLine",
+          "apiTokenReportLines"
         ]
       },
       "src/sync-cli.ts": {
@@ -3357,6 +3410,7 @@
           {
             "file": "./sync-banner.js",
             "imports": [
+              "apiTokenReportLines",
               "outageWarningLine",
               "syncHeadline"
             ]
@@ -4261,6 +4315,73 @@
       }
     },
     "learn": {
+      "src/learn/agent-backend.ts": {
+        "description": "The model backend of the learn agent calls, and the billing guard.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../api-endpoint.js",
+            "imports": [
+              "validateApiBaseUrl"
+            ]
+          },
+          {
+            "file": "../gpu-reservation.js",
+            "imports": [
+              "gpuReservationBlock"
+            ]
+          },
+          {
+            "file": "../credential-env.js",
+            "imports": [
+              "isApiKeySource",
+              "STRIPPED_CREDENTIAL_ENV",
+              "withoutCredentials"
+            ]
+          },
+          {
+            "file": "./learn-config.js",
+            "imports": [
+              "learnConfig",
+              "LearnBackend"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "isApiKeySource",
+          "STRIPPED_CREDENTIAL_ENV",
+          "OLLAMA_PLACEHOLDER_TOKEN",
+          "LearnStop",
+          "ollamaBaseUrl",
+          "learnAgentEnv",
+          "learnAgentModel",
+          "assertGpuFree",
+          "callEstimateUsd",
+          "recordRefusal",
+          "assertNotRefused",
+          "announceBackend",
+          "resetAnnounceForTest"
+        ],
+        "classes": [
+          "LearnStop"
+        ],
+        "functions": [
+          "ollamaBaseUrl",
+          "learnAgentEnv",
+          "learnAgentModel",
+          "assertGpuFree",
+          "callEstimateUsd",
+          "recordRefusal",
+          "assertNotRefused",
+          "announceBackend",
+          "resetAnnounceForTest"
+        ],
+        "constants": [
+          "OLLAMA_PLACEHOLDER_TOKEN"
+        ]
+      },
       "src/learn/agent-runner.ts": {
         "description": "The agent runner: one isolated Claude Agent SDK subprocess.",
         "externalDependencies": [
@@ -4303,7 +4424,21 @@
           {
             "file": "./learn-config.js",
             "imports": [
-              "learnConfig"
+              "learnConfig",
+              "LearnBackend"
+            ]
+          },
+          {
+            "file": "./agent-backend.js",
+            "imports": [
+              "announceBackend",
+              "assertGpuFree",
+              "assertNotRefused",
+              "recordRefusal",
+              "isApiKeySource",
+              "learnAgentEnv",
+              "learnAgentModel",
+              "LearnStop"
             ]
           },
           {
@@ -4324,6 +4459,7 @@
         ],
         "workspaceDependencies": [],
         "exports": [
+          "READ_TURNS_HINT",
           "DISALLOWED_TOOLS",
           "buildAgentQueryOptions",
           "isAgentSpawnTree",
@@ -4348,6 +4484,7 @@
           "runAgent"
         ],
         "constants": [
+          "READ_TURNS_HINT",
           "DISALLOWED_TOOLS"
         ]
       },
@@ -4423,6 +4560,13 @@
               "CallBudget",
               "callCostUsd",
               "solveMany"
+            ]
+          },
+          {
+            "file": "./agent-backend.js",
+            "imports": [
+              "callEstimateUsd",
+              "LearnStop"
             ]
           },
           {
@@ -4854,6 +4998,7 @@
         "exports": [
           "parseSolverAnswer",
           "samePath",
+          "namesSameFile",
           "gradeLocate",
           "gradeWhen",
           "gradeMulti",
@@ -4868,6 +5013,7 @@
         "functions": [
           "parseSolverAnswer",
           "samePath",
+          "namesSameFile",
           "gradeLocate",
           "gradeWhen",
           "gradeMulti",
@@ -5193,6 +5339,13 @@
             ]
           },
           {
+            "file": "./agent-backend.js",
+            "imports": [
+              "callEstimateUsd",
+              "LearnStop"
+            ]
+          },
+          {
             "file": "./grade.js",
             "imports": [
               "parseSolverAnswer",
@@ -5262,12 +5415,25 @@
       "src/learn/learn-handlers.ts": {
         "description": "The read-only handlers behind the solver's in-process `episodic-learn` server.",
         "externalDependencies": [],
-        "nodeDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "path",
+            "imports": [
+              "default"
+            ]
+          }
+        ],
         "internalDependencies": [
           {
             "file": "../db.js",
             "imports": [
               "initDatabase"
+            ]
+          },
+          {
+            "file": "../paths.js",
+            "imports": [
+              "getArchiveDir"
             ]
           },
           {
@@ -5303,6 +5469,12 @@
             ]
           },
           {
+            "file": "./learn-config.js",
+            "imports": [
+              "learnConfig"
+            ]
+          },
+          {
             "file": "../search.js",
             "imports": [
               "*"
@@ -5312,6 +5484,7 @@
         "workspaceDependencies": [],
         "exports": [
           "HIDDEN_EXPAND_MESSAGE",
+          "formatLearnSearchResults",
           "learnSearch",
           "learnRead",
           "learnDigest",
@@ -5325,6 +5498,7 @@
           "LearnDigestContext"
         ],
         "functions": [
+          "formatLearnSearchResults",
           "learnSearch",
           "learnRead",
           "learnDigest",
@@ -6025,6 +6199,12 @@
               "ProposedEntry"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./learn-config.js",
+            "imports": [
+              "learnConfig"
+            ]
           }
         ],
         "workspaceDependencies": [],
@@ -6034,20 +6214,25 @@
           "PROPOSE_TOOL_NAME",
           "servedToolNames",
           "PROPOSAL_RECEIVED_MESSAGE",
+          "SEARCH_BUDGET_SPENT_MESSAGE",
+          "boundToolText",
           "buildLearnToolServer"
         ],
         "interfaces": [
-          "LearnToolServerOptions"
+          "LearnToolServerOptions",
+          "SearchGate"
         ],
         "functions": [
           "servedToolNames",
+          "boundToolText",
           "buildLearnToolServer"
         ],
         "constants": [
           "SERVER_NAME",
           "SERVED_TOOL_NAMES",
           "PROPOSE_TOOL_NAME",
-          "PROPOSAL_RECEIVED_MESSAGE"
+          "PROPOSAL_RECEIVED_MESSAGE",
+          "SEARCH_BUDGET_SPENT_MESSAGE"
         ]
       },
       "src/learn/semaphore.ts": {
@@ -6181,6 +6366,7 @@
               "gradeMulti",
               "gradeRecall",
               "gradeWhen",
+              "namesSameFile",
               "parseSolverAnswer"
             ]
           },
@@ -6202,6 +6388,12 @@
             "file": "./semaphore.js",
             "imports": [
               "globalAgentSemaphore"
+            ]
+          },
+          {
+            "file": "./learn-config.js",
+            "imports": [
+              "learnConfig"
             ]
           },
           {
@@ -6230,6 +6422,13 @@
             ]
           },
           {
+            "file": "./agent-backend.js",
+            "imports": [
+              "callEstimateUsd",
+              "LearnStop"
+            ]
+          },
+          {
             "file": "./prompts.js",
             "imports": [
               "solverSystemPrompt"
@@ -6249,6 +6448,9 @@
           "CallBudget",
           "callCostUsd",
           "promptInputsForSnapshot",
+          "finalAnswerPrompt",
+          "readPathsOf",
+          "citesReadPath",
           "solveTask",
           "solveMany"
         ],
@@ -6263,6 +6465,9 @@
         "functions": [
           "callCostUsd",
           "promptInputsForSnapshot",
+          "finalAnswerPrompt",
+          "readPathsOf",
+          "citesReadPath",
           "solveTask",
           "solveMany"
         ]
@@ -6553,6 +6758,7 @@
         "src/codex-support.ts",
         "src/constants.ts",
         "src/content-text.ts",
+        "src/credential-env.ts",
         "src/db.ts",
         "src/deferral.ts",
         "src/deps-health.ts",
@@ -6630,6 +6836,7 @@
     {
       "name": "Learn",
       "files": [
+        "src/learn/agent-backend.ts",
         "src/learn/agent-runner.ts",
         "src/learn/bootstrap.ts",
         "src/learn/cited-ids.ts",

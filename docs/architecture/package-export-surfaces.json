@@ -73,6 +73,7 @@
       "promptBudgetChars",
       "registerVectorFunctions",
       "requireTransactionState",
+      "resetApiTokenWarningForTest",
       "resolveLearnModels",
       "runCodexCommand",
       "searchConversations",

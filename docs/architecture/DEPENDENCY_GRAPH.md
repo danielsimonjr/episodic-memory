@@ -1015,7 +1015,7 @@ The codebase is organized into the following modules:
   tryChmod, getClaudeDir, getCodexDir, getConversationSourceDirs, findJsonlFiles, statIfExists,
   getSuperpowersDir, superpowersDirPath, getArchiveDir, archiveDirPath, getIndexDir, indexDirPath,
   getDbPath, getLearnedDir, getKnowledgeDbPath, getLearningDbPath, getExcludeConfigPath,
-  getExcludedProjects
+  getExcludedProjects, getSummarizerCwd
   ```
 
 
@@ -1048,10 +1048,10 @@ The codebase is organized into the following modules:
 
 ---
 
-### `src/redact.ts` - Opt-in secret redaction for indexed / returned conversation text.
+### `src/redact.ts` - Secret redaction for ingested and returned conversation text.
 
 **Exports:**
-- Functions: `isSecretRedactionEnabled`, `redactSecrets`, `maybeRedactSecrets`
+- Functions: `isSecretRedactionEnabled`, `redactSecrets`, `maybeRedactSecrets`, `redactJsonl`
 
 ---
 
@@ -1203,6 +1203,7 @@ The codebase is organized into the following modules:
 | `./claude-bin.js` | `ClaudeBinError, claudeExecutableOption` | Import |
 | `./deferral.js` | `ClaudeAuthError, deferralDetail, isClaudeAuthFailure` | Import |
 | `./redact.js` | `redactSecrets` | Import |
+| `./paths.js` | `getSummarizerCwd` | Import |
 | `./credential-env.js` | `apiTokenWarning, isApiKeySource, withoutCredentials` | Import |
 
 **Exports:**
@@ -1293,6 +1294,7 @@ The codebase is organized into the following modules:
 | `./ollama-backend.js` | `summarizerBackend` | Import |
 | `./deferral.js` | `deferralDetail` | Import |
 | `./fs-retry.js` | `renameWithRetry, isSharingViolation` | Import |
+| `./redact.js` | `isSecretRedactionEnabled, redactJsonl` | Import |
 | `./db.js` | `*` | Import |
 | `./derived-text.js` | `*` | Import |
 | `./embeddings.js` | `*` | Import |
@@ -1577,6 +1579,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `../summarizer.js` | `getApiEnv` | Import |
+| `../paths.js` | `getSummarizerCwd` | Import |
 | `../claude-bin.js` | `claudeExecutableOption` | Import |
 | `./learn-config.js` | `learnConfig, LearnBackend` | Import |
 | `./agent-backend.js` | `announceBackend, assertGpuFree, assertNotRefused, recordRefusal, isApiKeySource, learnAgentEnv, learnAgentModel, LearnStop` | Import |
@@ -2250,28 +2253,28 @@ The codebase is organized into the following modules:
 | File | Imports From | Exports To |
 |------|--------------|------------|
 | `src/sqlite` | 1 file | 29 files |
-| `src/paths` | 0 files | 25 files |
+| `src/paths` | 0 files | 27 files |
+| `src/summarizer` | 12 files | 13 files |
 | `src/learn/types` | 2 files | 22 files |
-| `src/summarizer` | 11 files | 13 files |
 | `src/db` | 8 files | 15 files |
 | `src/learn/cli-main` | 21 files | 1 file |
 | `src/learn/bootstrap` | 16 files | 3 files |
+| `src/redact` | 0 files | 17 files |
 | `src/learn/leaf-learner` | 15 files | 1 file |
 | `src/learn/learner` | 15 files | 1 file |
 | `src/learn/solver` | 11 files | 5 files |
-| `src/redact` | 0 files | 16 files |
 | `src/sync-cli` | 16 files | 0 files |
+| `src/sync` | 14 files | 2 files |
 | `src/learn/learn-config` | 0 files | 15 files |
-| `src/sync` | 13 files | 2 files |
 | `src/topic-job` | 13 files | 1 file |
 | `src/digest-job` | 11 files | 2 files |
 | `src/indexer` | 10 files | 2 files |
+| `src/learn/agent-runner` | 7 files | 5 files |
 | `src/learn/learning-db` | 3 files | 9 files |
 | `src/mcp-tools` | 10 files | 2 files |
 | `src/types` | 0 files | 12 files |
 | `src/constants` | 0 files | 11 files |
 | `src/doctor` | 10 files | 1 file |
-| `src/learn/agent-runner` | 6 files | 5 files |
 | `src/learn/knowledge-db` | 4 files | 7 files |
 | `src/ollama-backend` | 3 files | 8 files |
 | `src/search` | 7 files | 4 files |
@@ -2389,14 +2392,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 336 |
+| Total Source Files | 337 |
 | Subsystems | 4 |
-| Total Lines of Code | 71666 |
-| Total Exports | 798 |
+| Total Lines of Code | 71913 |
+| Total Exports | 800 |
 | Total Re-exports | 9 |
 | Total Classes | 15 |
 | Total Interfaces | 166 |
-| Total Functions | 458 |
+| Total Functions | 460 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 118 |

@@ -2781,7 +2781,8 @@
           "getKnowledgeDbPath",
           "getLearningDbPath",
           "getExcludeConfigPath",
-          "getExcludedProjects"
+          "getExcludedProjects",
+          "getSummarizerCwd"
         ],
         "functions": [
           "tryChmod",
@@ -2801,7 +2802,8 @@
           "getKnowledgeDbPath",
           "getLearningDbPath",
           "getExcludeConfigPath",
-          "getExcludedProjects"
+          "getExcludedProjects",
+          "getSummarizerCwd"
         ]
       },
       "src/priority.ts": {
@@ -2861,7 +2863,7 @@
         ]
       },
       "src/redact.ts": {
-        "description": "Opt-in secret redaction for indexed / returned conversation text.",
+        "description": "Secret redaction for ingested and returned conversation text.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [],
@@ -2869,12 +2871,14 @@
         "exports": [
           "isSecretRedactionEnabled",
           "redactSecrets",
-          "maybeRedactSecrets"
+          "maybeRedactSecrets",
+          "redactJsonl"
         ],
         "functions": [
           "isSecretRedactionEnabled",
           "redactSecrets",
-          "maybeRedactSecrets"
+          "maybeRedactSecrets",
+          "redactJsonl"
         ]
       },
       "src/reentrancy.ts": {
@@ -3269,6 +3273,12 @@
             ]
           },
           {
+            "file": "./paths.js",
+            "imports": [
+              "getSummarizerCwd"
+            ]
+          },
+          {
             "file": "./credential-env.js",
             "imports": [
               "apiTokenWarning",
@@ -3566,6 +3576,13 @@
             "imports": [
               "renameWithRetry",
               "isSharingViolation"
+            ]
+          },
+          {
+            "file": "./redact.js",
+            "imports": [
+              "isSecretRedactionEnabled",
+              "redactJsonl"
             ]
           },
           {
@@ -4413,6 +4430,12 @@
             "file": "../summarizer.js",
             "imports": [
               "getApiEnv"
+            ]
+          },
+          {
+            "file": "../paths.js",
+            "imports": [
+              "getSummarizerCwd"
             ]
           },
           {

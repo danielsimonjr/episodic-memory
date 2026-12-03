@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 119,
-    "totalTestFiles": 199,
+    "totalTestFiles": 200,
     "testedCount": 96,
     "untestedCount": 23,
     "coveragePercent": "80.7",
@@ -657,6 +657,7 @@
       "test/prune.test.ts"
     ],
     "src/redact.ts": [
+      "test/ingest-redaction.test.ts",
       "test/mcp-read-redaction.test.ts",
       "test/redact-patterns.test.ts",
       "test/security-speed-helpers.test.ts"
@@ -787,6 +788,7 @@
       "test/claude-bin-deferral.test.ts",
       "test/dangling-project-link.test.ts",
       "test/exclude-nested.test.ts",
+      "test/ingest-redaction.test.ts",
       "test/ollama-unavailable.test.ts",
       "test/sync-copy-retry.test.ts",
       "test/sync-embeddings-unavailable.test.ts",
@@ -1156,6 +1158,10 @@
       "src/db.ts",
       "src/embeddings.ts",
       "src/indexer.ts"
+    ],
+    "test/ingest-redaction.test.ts": [
+      "src/redact.ts",
+      "src/sync.ts"
     ],
     "test/integration.test.ts": [
       "src/db.ts",

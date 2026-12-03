@@ -51,6 +51,7 @@
       "getLearningDbPath",
       "getMaxIndexedLine",
       "getSharedReaderDatabase",
+      "getSummarizerCwd",
       "getSuperpowersDir",
       "includeSearchSummaries",
       "indexConversations",

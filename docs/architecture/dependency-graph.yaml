@@ -2,9 +2,9 @@ metadata:
   name: episodic-memory
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 336
+  totalFiles: 337
   totalModules: 4
-  totalExports: 798
+  totalExports: 800
 modules:
   src:
     cli/digest-hook.js:
@@ -1093,6 +1093,7 @@ modules:
             - getKnowledgeDbPath
             - getLearnedDir
             - getLearningDbPath
+            - getSummarizerCwd
             - getSuperpowersDir
             - indexDirPath
             - statIfExists
@@ -1208,6 +1209,10 @@ modules:
         - file: src/summarizer.ts
           imports:
             - getApiEnv
+          typeOnly: false
+        - file: src/paths.ts
+          imports:
+            - getSummarizerCwd
           typeOnly: false
         - file: src/claude-bin.ts
           imports:
@@ -2858,6 +2863,7 @@ modules:
         - getLearningDbPath
         - getExcludeConfigPath
         - getExcludedProjects
+        - getSummarizerCwd
     src/priority.ts:
       externalDependencies: []
       nodeDependencies:
@@ -2891,6 +2897,7 @@ modules:
         - isSecretRedactionEnabled
         - redactSecrets
         - maybeRedactSecrets
+        - redactJsonl
     src/reentrancy.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -3110,6 +3117,10 @@ modules:
           imports:
             - redactSecrets
           typeOnly: false
+        - file: src/paths.ts
+          imports:
+            - getSummarizerCwd
+          typeOnly: false
         - file: src/credential-env.ts
           imports:
             - apiTokenWarning
@@ -3279,6 +3290,11 @@ modules:
           imports:
             - renameWithRetry
             - isSharingViolation
+          typeOnly: false
+        - file: src/redact.ts
+          imports:
+            - isSecretRedactionEnabled
+            - redactJsonl
           typeOnly: false
         - file: src/db.ts
           imports:
@@ -5657,6 +5673,29 @@ modules:
         - file: src/indexer.ts
           imports:
             - '*'
+          typeOnly: false
+      exports: []
+    test/ingest-redaction.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - fs
+        - os
+        - path
+      internalDependencies:
+        - file: src/redact.ts
+          imports:
+            - isSecretRedactionEnabled
+            - redactJsonl
+          typeOnly: false
+        - file: src/sync.ts
+          imports:
+            - syncConversations
+          typeOnly: false
+        - file: test/test-utils.ts
+          imports:
+            - suppressConsole
+            - safeRmSync
           typeOnly: false
       exports: []
     test/integration.test.ts:
@@ -8821,11 +8860,11 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 336
-  totalSourceFiles: 336
+  totalTypeScriptFiles: 337
+  totalSourceFiles: 337
   totalModules: 4
-  totalLinesOfCode: 71666
-  totalExports: 798
+  totalLinesOfCode: 71913
+  totalExports: 800
   entryRoots: 6
   reachableFiles: 58
   dormantFiles: 61
@@ -8843,7 +8882,7 @@ statistics:
   typeOnlyFilesInCycles: 2
   totalClasses: 15
   totalInterfaces: 166
-  totalFunctions: 458
+  totalFunctions: 460
   totalTypeGuards: 15
   totalEnums: 0
   totalConstants: 104

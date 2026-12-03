@@ -1,11 +1,11 @@
 {
-  "totalFiles": 336,
+  "totalFiles": 337,
   "byDisposition": {
     "reachable": 54,
     "build-entry": 4,
     "test-only": 46,
     "orphan": 15,
-    "test": 210,
+    "test": 211,
     "tool": 5,
     "config": 2,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "src": 119,
     "tools": 5,
-    "tests": 210,
+    "tests": 211,
     "config": 2
   },
   "byPackage": {
-    "(root)": 225,
+    "(root)": 226,
     "episodic-memory": 111
   },
   "files": [
@@ -391,7 +391,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 654
+      "loc": 656
     },
     {
       "file": "src/learn/bootstrap.ts",
@@ -699,7 +699,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 232
+      "loc": 244
     },
     {
       "file": "src/priority.ts",
@@ -720,7 +720,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 84
+      "loc": 121
     },
     {
       "file": "src/reentrancy.ts",
@@ -783,7 +783,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 937
+      "loc": 940
     },
     {
       "file": "src/summary-sentinel.ts",
@@ -811,7 +811,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 635
+      "loc": 659
     },
     {
       "file": "src/topic-db.ts",
@@ -1203,7 +1203,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 152
+      "loc": 153
     },
     {
       "file": "test/e2e/cli-flags.test.ts",
@@ -1442,6 +1442,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 84
+    },
+    {
+      "file": "test/ingest-redaction.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 114
     },
     {
       "file": "test/integration.test.ts",
@@ -1770,7 +1777,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 329
+      "loc": 345
     },
     {
       "file": "test/mcp-read-redaction.test.ts",
@@ -1994,7 +2001,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 69
+      "loc": 71
     },
     {
       "file": "test/setup-env.ts",
@@ -2071,7 +2078,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 351
+      "loc": 387
     },
     {
       "file": "test/summarizer-prompt-budget.test.ts",

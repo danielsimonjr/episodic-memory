@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 344
+**Total files**: 346
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 4 | A `src`-area file that is an entry root. |
 | `test-only` | 46 | A `src`-area file that only a test reaches. |
 | `orphan` | 15 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 216 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 218 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 5 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 2 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **344** | |
+| **Total** | **346** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 2 |
 | `src` | 121 |
-| `tests` | 216 |
+| `tests` | 218 |
 | `tools` | 5 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 231 |
+| `(root)` | 233 |
 | `episodic-memory` | 113 |
 
 ## All files
@@ -52,7 +52,7 @@ This report lists each source file that the map census finds, with a disposition
 | `cli/index-conversations.js` | (root) | src | orphan | 165 |
 | `cli/mcp-server-wrapper.js` | (root) | src | orphan | 106 |
 | `cli/search-conversations.js` | (root) | src | orphan | 8 |
-| `cli/sync-hook.js` | (root) | src | orphan | 196 |
+| `cli/sync-hook.js` | (root) | src | orphan | 209 |
 | `scripts/claude-e2e.js` | (root) | tools | tool | 253 |
 | `scripts/codex-e2e.js` | (root) | tools | tool | 374 |
 | `scripts/cpu-class.mjs` | (root) | tools | tool | 54 |
@@ -70,7 +70,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/content-text.ts` | episodic-memory | src | reachable | 33 |
 | `src/credential-env.ts` | episodic-memory | src | reachable | 40 |
 | `src/db.ts` | episodic-memory | src | reachable | 735 |
-| `src/deferral.ts` | episodic-memory | src | reachable | 72 |
+| `src/deferral.ts` | episodic-memory | src | reachable | 74 |
 | `src/deps-health.ts` | episodic-memory | src | test-only | 153 |
 | `src/derived-text.ts` | episodic-memory | src | reachable | 142 |
 | `src/digest-compress.ts` | episodic-memory | src | test-only | 133 |
@@ -96,7 +96,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/index.ts` | episodic-memory | src | build-entry | 10 |
 | `src/indexer.ts` | episodic-memory | src | reachable | 478 |
 | `src/learn-cli.ts` | episodic-memory | src | orphan | 102 |
-| `src/learn/agent-backend.ts` | episodic-memory | src | test-only | 142 |
+| `src/learn/agent-backend.ts` | episodic-memory | src | test-only | 147 |
 | `src/learn/agent-runner.ts` | episodic-memory | src | test-only | 656 |
 | `src/learn/bootstrap.ts` | episodic-memory | src | test-only | 858 |
 | `src/learn/cited-ids.ts` | episodic-memory | src | test-only | 267 |
@@ -138,7 +138,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/mcp-tools.ts` | episodic-memory | src | reachable | 178 |
 | `src/model-cli.ts` | episodic-memory | src | orphan | 75 |
 | `src/models-file.ts` | episodic-memory | src | reachable | 268 |
-| `src/models.ts` | episodic-memory | src | reachable | 121 |
+| `src/models.ts` | episodic-memory | src | reachable | 167 |
 | `src/node-floor.ts` | episodic-memory | src | build-entry | 43 |
 | `src/ollama-backend.ts` | episodic-memory | src | reachable | 298 |
 | `src/orphan-reaper.ts` | episodic-memory | src | test-only | 56 |
@@ -155,7 +155,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/sqlite.ts` | episodic-memory | src | reachable | 357 |
 | `src/stats-cli.ts` | episodic-memory | src | orphan | 36 |
 | `src/stats.ts` | episodic-memory | src | test-only | 190 |
-| `src/summarizer.ts` | episodic-memory | src | reachable | 946 |
+| `src/summarizer.ts` | episodic-memory | src | reachable | 954 |
 | `src/summary-sentinel.ts` | episodic-memory | src | reachable | 32 |
 | `src/sync-banner.ts` | episodic-memory | src | test-only | 65 |
 | `src/sync-cli.ts` | episodic-memory | src | orphan | 300 |
@@ -217,7 +217,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/doctor.test.ts` | (root) | tests | test | 428 |
 | `test/e2e/cases.ts` | (root) | tests | test | 153 |
 | `test/e2e/cli-flags.test.ts` | (root) | tests | test | 342 |
-| `test/e2e/coverage.test.ts` | (root) | tests | test | 534 |
+| `test/e2e/coverage.test.ts` | (root) | tests | test | 536 |
 | `test/e2e/env-flags.test.ts` | (root) | tests | test | 801 |
 | `test/e2e/env-learn-topics.test.ts` | (root) | tests | test | 433 |
 | `test/e2e/fake-proc-lister.mjs` | (root) | tests | test | 62 |
@@ -244,7 +244,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/global-setup.ts` | (root) | tests | test | 15 |
 | `test/gpu-reservation.test.ts` | (root) | tests | test | 160 |
 | `test/helpers/forbid-modules.mjs` | (root) | tests | test | 40 |
-| `test/helpers/model-names.ts` | (root) | tests | test | 74 |
+| `test/helpers/model-names.ts` | (root) | tests | test | 164 |
 | `test/hooks.test.ts` | (root) | tests | test | 41 |
 | `test/incremental-indexing.test.ts` | (root) | tests | test | 108 |
 | `test/index-cli-args.test.ts` | (root) | tests | test | 221 |
@@ -302,8 +302,9 @@ This report lists each source file that the map census finds, with a disposition
 | `test/mcp-read-redaction.test.ts` | (root) | tests | test | 48 |
 | `test/mcp-schemas.test.ts` | (root) | tests | test | 66 |
 | `test/mcp-tools.test.ts` | (root) | tests | test | 154 |
-| `test/model-names.test.ts` | (root) | tests | test | 97 |
+| `test/model-names.test.ts` | (root) | tests | test | 214 |
 | `test/models-file.test.ts` | (root) | tests | test | 209 |
+| `test/models-opt-in.test.ts` | (root) | tests | test | 195 |
 | `test/models.test.ts` | (root) | tests | test | 257 |
 | `test/multi-concept.test.ts` | (root) | tests | test | 68 |
 | `test/no-native-sqlite.test.ts` | (root) | tests | test | 33 |
@@ -359,6 +360,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/sync-empty-summary-audit.test.ts` | (root) | tests | test | 103 |
 | `test/sync-gpu-reservation.test.ts` | (root) | tests | test | 142 |
 | `test/sync-helpers.test.ts` | (root) | tests | test | 41 |
+| `test/sync-hook-deps-order.test.ts` | (root) | tests | test | 104 |
 | `test/sync-hook-gpu-reservation.test.ts` | (root) | tests | test | 90 |
 | `test/sync-hook-learn-pids.test.ts` | (root) | tests | test | 151 |
 | `test/sync-hook-logging.test.ts` | (root) | tests | test | 27 |

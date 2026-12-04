@@ -347,6 +347,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `./claude-bin.js` | `ClaudeBinError` | Import |
 | `./models-file.js` | `ModelsFileError` | Import |
+| `./models.js` | `SummarizerNotConfiguredError` | Import |
 | `./ollama-backend.js` | `GpuReservedError, OllamaModelNotFoundError, OllamaUnavailableError, SummarizerOffError` | Import |
 
 **Exports:**
@@ -973,9 +974,11 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `./api-endpoint.js` | `validateApiBaseUrl` | Import |
 | `./models-file.js` | `MAX_NUM_CTX, ModelsFileError, readModelsFile, resolveModelsPath, resolveRole, ModelsFile, ResolvedRole` | Import |
 
 **Exports:**
+- Classes: `SummarizerNotConfiguredError`
 - Functions: `resetModelsCache`, `loadModels`, `summarizeRole`, `ollamaHostUrl`, `apiModel`, `learnApiModel`, `learnOllamaModel`
 - Constants: `ROLE_SUMMARIZE`, `ROLE_SUMMARIZE_API`, `ROLE_SUMMARIZE_API_FALLBACK`, `ROLE_LEARN_API`, `ROLE_CODEX_E2E`, `OLLAMA_NUM_CTX_ENV`
 
@@ -1236,8 +1239,9 @@ The codebase is organized into the following modules:
 | `./win-command.js` | `commandInvocation` | Import |
 | `./codex-support.js` | `codexVersionRequirementMessage, parseCodexCliVersion, versionMeetsMinimum` | Import |
 | `./api-endpoint.js` | `validateApiBaseUrl` | Import |
-| `./ollama-backend.js` | `summarizerBackend, callOllama, GpuReservedError, SummarizerOffError, ollamaMaxPromptChars, OllamaCallOptions` | Import |
-| `./models.js` | `ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, apiModel, summarizeRole` | Import |
+| `./ollama-backend.js` | `summarizerBackend, callOllama, GpuReservedError, OllamaModelNotFoundError, SummarizerOffError, ollamaMaxPromptChars, OllamaCallOptions` | Import |
+| `./models.js` | `ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, SummarizerNotConfiguredError, apiModel, summarizeRole` | Import |
+| `./models-file.js` | `ModelsFileError` | Import |
 | `./claude-bin.js` | `ClaudeBinError, claudeExecutableOption` | Import |
 | `./deferral.js` | `ClaudeAuthError, deferralDetail, isClaudeAuthFailure` | Import |
 | `./redact.js` | `redactSecrets` | Import |
@@ -1586,7 +1590,7 @@ The codebase is organized into the following modules:
 | `../gpu-reservation.js` | `gpuReservationBlock` | Import |
 | `../credential-env.js` | `isApiKeySource, STRIPPED_CREDENTIAL_ENV, withoutCredentials` | Import |
 | `../models-file.js` | `ModelsFileError` | Import |
-| `../models.js` | `ollamaHostUrl, summarizeRole, learnOllamaModel` | Import |
+| `../models.js` | `ollamaHostUrl, summarizeRole, learnOllamaModel, SummarizerNotConfiguredError` | Import |
 | `./learn-config.js` | `learnConfig, LearnBackend` | Import |
 
 **Exports:**
@@ -2299,7 +2303,7 @@ The codebase is organized into the following modules:
 |------|--------------|------------|
 | `src/sqlite` | 1 file | 29 files |
 | `src/paths` | 0 files | 27 files |
-| `src/summarizer` | 13 files | 13 files |
+| `src/summarizer` | 14 files | 13 files |
 | `src/learn/types` | 2 files | 22 files |
 | `src/db` | 8 files | 15 files |
 | `src/learn/cli-main` | 22 files | 1 file |
@@ -2323,6 +2327,7 @@ The codebase is organized into the following modules:
 | `src/doctor` | 10 files | 1 file |
 | `src/learn/knowledge-db` | 4 files | 7 files |
 | `src/learn/validate` | 9 files | 2 files |
+| `src/models` | 2 files | 9 files |
 | `src/search` | 7 files | 4 files |
 | `src/digest-db` | 2 files | 8 files |
 | `src/embeddings` | 3 files | 7 files |
@@ -2332,10 +2337,9 @@ The codebase is organized into the following modules:
 | `src/learn/learned-block` | 6 files | 4 files |
 | `src/learn/skills-tool` | 8 files | 2 files |
 | `src/learn/tasks` | 8 files | 2 files |
+| `src/deferral` | 4 files | 5 files |
 | `src/index` | 9 files | 0 files |
-| `src/models` | 1 file | 8 files |
 | `src/verify` | 8 files | 1 file |
-| `src/deferral` | 3 files | 5 files |
 | `src/derived-text` | 4 files | 4 files |
 
 ---
@@ -2437,14 +2441,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 344 |
+| Total Source Files | 346 |
 | Subsystems | 4 |
-| Total Lines of Code | 73174 |
-| Total Exports | 833 |
+| Total Lines of Code | 73756 |
+| Total Exports | 838 |
 | Total Re-exports | 9 |
-| Total Classes | 17 |
-| Total Interfaces | 171 |
-| Total Functions | 474 |
+| Total Classes | 18 |
+| Total Interfaces | 173 |
+| Total Functions | 476 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 118 |

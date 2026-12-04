@@ -3,9 +3,9 @@
     "name": "episodic-memory",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 344,
+    "totalFiles": 346,
     "totalModules": 4,
-    "totalExports": 833
+    "totalExports": 838
   },
   "modules": {
     "src": {
@@ -483,6 +483,13 @@
             "file": "src/models-file.ts",
             "imports": [
               "ModelsFileError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "SummarizerNotConfiguredError"
             ],
             "typeOnly": false
           },
@@ -1731,7 +1738,8 @@
             "imports": [
               "ollamaHostUrl",
               "summarizeRole",
-              "learnOllamaModel"
+              "learnOllamaModel",
+              "SummarizerNotConfiguredError"
             ],
             "typeOnly": false
           },
@@ -4130,6 +4138,13 @@
         "nodeDependencies": [],
         "internalDependencies": [
           {
+            "file": "src/api-endpoint.ts",
+            "imports": [
+              "validateApiBaseUrl"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/models-file.ts",
             "imports": [
               "MAX_NUM_CTX",
@@ -4150,6 +4165,7 @@
           "ROLE_LEARN_API",
           "ROLE_CODEX_E2E",
           "OLLAMA_NUM_CTX_ENV",
+          "SummarizerNotConfiguredError",
           "resetModelsCache",
           "loadModels",
           "summarizeRole",
@@ -4634,6 +4650,7 @@
               "summarizerBackend",
               "callOllama",
               "GpuReservedError",
+              "OllamaModelNotFoundError",
               "SummarizerOffError",
               "ollamaMaxPromptChars",
               "OllamaCallOptions"
@@ -4646,8 +4663,16 @@
               "ROLE_LEARN_API",
               "ROLE_SUMMARIZE_API",
               "ROLE_SUMMARIZE_API_FALLBACK",
+              "SummarizerNotConfiguredError",
               "apiModel",
               "summarizeRole"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models-file.ts",
+            "imports": [
+              "ModelsFileError"
             ],
             "typeOnly": false
           },
@@ -8307,7 +8332,11 @@
         "exports": [
           "modelNameHits",
           "sourceFiles",
-          "scan"
+          "stripComments",
+          "Hit",
+          "scan",
+          "Allowed",
+          "applyAllowed"
         ]
       },
       "test/hooks.test.ts": {
@@ -11001,9 +11030,12 @@
           {
             "file": "test/helpers/model-names.ts",
             "imports": [
+              "applyAllowed",
               "modelNameHits",
               "scan",
-              "sourceFiles"
+              "sourceFiles",
+              "stripComments",
+              "Allowed"
             ],
             "typeOnly": false
           }
@@ -11031,6 +11063,64 @@
               "resolveModelsPath",
               "resolveRole",
               "shippedModelsPath"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/models-opt-in.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/models-file.ts",
+            "imports": [
+              "ModelsFileError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "SummarizerNotConfiguredError",
+              "resetModelsCache",
+              "summarizeRole"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/ollama-backend.ts",
+            "imports": [
+              "callOllama",
+              "OllamaModelNotFoundError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/deferral.ts",
+            "imports": [
+              "deferralDetail"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/summarizer.ts",
+            "imports": [
+              "callDigestModel"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/learn/agent-backend.ts",
+            "imports": [
+              "learnAgentModel"
             ],
             "typeOnly": false
           }
@@ -12621,6 +12711,35 @@
         ],
         "exports": []
       },
+      "test/sync-hook-deps-order.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "child_process",
+          "fs",
+          "os",
+          "path",
+          "url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "test/test-utils.ts",
+            "imports": [
+              "safeRmSync"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/deps-health.ts",
+            "imports": [
+              "DEP_SENTINELS"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/sync-hook-gpu-reservation.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -13666,11 +13785,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 344,
-    "totalSourceFiles": 344,
+    "totalTypeScriptFiles": 346,
+    "totalSourceFiles": 346,
     "totalModules": 4,
-    "totalLinesOfCode": 73174,
-    "totalExports": 833,
+    "totalLinesOfCode": 73756,
+    "totalExports": 838,
     "entryRoots": 6,
     "reachableFiles": 60,
     "dormantFiles": 61,
@@ -13686,9 +13805,9 @@
     "typeOnlyCyclicComponents": 1,
     "runtimeFilesInCycles": 0,
     "typeOnlyFilesInCycles": 2,
-    "totalClasses": 17,
-    "totalInterfaces": 171,
-    "totalFunctions": 474,
+    "totalClasses": 18,
+    "totalInterfaces": 173,
+    "totalFunctions": 476,
     "totalTypeGuards": 15,
     "totalEnums": 0,
     "totalConstants": 115,

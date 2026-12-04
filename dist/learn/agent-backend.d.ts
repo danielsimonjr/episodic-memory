@@ -40,7 +40,7 @@ export declare function ollamaBaseUrl(env?: Record<string, string | undefined>):
  */
 export declare function learnAgentEnv(base: Record<string, string | undefined>, backend: LearnBackend): Record<string, string | undefined>;
 /** The model that one agent call uses: the configured local model for ollama, else the requested model. */
-export declare function learnAgentModel(backend: LearnBackend, ollamaModel: string, requested: string): string;
+export declare function learnAgentModel(backend: LearnBackend, ollamaModel: string, requested: string, env?: Record<string, string | undefined>): string;
 /** Throws `LearnStop` when the ollama backend would compete with a fleet GPU reservation. */
 export declare function assertGpuFree(backend: LearnBackend, block?: () => string | null): void;
 /**

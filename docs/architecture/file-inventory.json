@@ -1,11 +1,11 @@
 {
-  "totalFiles": 344,
+  "totalFiles": 346,
   "byDisposition": {
     "reachable": 56,
     "build-entry": 4,
     "test-only": 46,
     "orphan": 15,
-    "test": 216,
+    "test": 218,
     "tool": 5,
     "config": 2,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "src": 121,
     "tools": 5,
-    "tests": 216,
+    "tests": 218,
     "config": 2
   },
   "byPackage": {
-    "(root)": 231,
+    "(root)": 233,
     "episodic-memory": 113
   },
   "files": [
@@ -76,7 +76,7 @@
       "package": "(root)",
       "area": "src",
       "disposition": "orphan",
-      "loc": 196
+      "loc": 209
     },
     {
       "file": "scripts/claude-e2e.js",
@@ -202,7 +202,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 72
+      "loc": 74
     },
     {
       "file": "src/deps-health.ts",
@@ -384,7 +384,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 142
+      "loc": 147
     },
     {
       "file": "src/learn/agent-runner.ts",
@@ -678,7 +678,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 121
+      "loc": 167
     },
     {
       "file": "src/node-floor.ts",
@@ -797,7 +797,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 946
+      "loc": 954
     },
     {
       "file": "src/summary-sentinel.ts",
@@ -1231,7 +1231,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 534
+      "loc": 536
     },
     {
       "file": "test/e2e/env-flags.test.ts",
@@ -1420,7 +1420,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 74
+      "loc": 164
     },
     {
       "file": "test/hooks.test.ts",
@@ -1826,7 +1826,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 97
+      "loc": 214
     },
     {
       "file": "test/models-file.test.ts",
@@ -1834,6 +1834,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 209
+    },
+    {
+      "file": "test/models-opt-in.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 195
     },
     {
       "file": "test/models.test.ts",
@@ -2219,6 +2226,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 41
+    },
+    {
+      "file": "test/sync-hook-deps-order.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 104
     },
     {
       "file": "test/sync-hook-gpu-reservation.test.ts",

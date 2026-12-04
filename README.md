@@ -71,7 +71,7 @@ After the install, do these steps:
 3. Set `EPISODIC_MEMORY_MODELS_FILE` to the path of your copy. A blank value counts as absent, and the shipped file is then read.
 4. In your copy, set the `url` of the `local` host to your Ollama server.
 5. In your copy, set the `model` of each role to a model that its host holds. A model that the host does not hold stops the model work at the first request. The error names the model, and no attempt counts.
-6. To keep the model work off until you finish the setup, set `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off`. Without it, the first sync calls the model of the `summarize` role.
+6. Opt in. An install that sets neither `EPISODIC_MEMORY_SUMMARIZER_BACKEND` nor `EPISODIC_MEMORY_OLLAMA_MODEL` calls no model: the summaries defer and count no attempt. Set `EPISODIC_MEMORY_SUMMARIZER_BACKEND=ollama` to use the model of the `summarize` role, or `claude` for the Claude backend. To keep the model work off on purpose, set `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off`.
 7. Run `episodic-memory sync`. A file that is missing, invalid or without a role stops the model work with an error that names the path. No summary is lost: the work waits for the next run.
 
 See [The models file](#the-models-file) for the format and for the environment variables that replace one value.
@@ -245,10 +245,10 @@ export EPISODIC_MEMORY_CLAUDE_BIN=/absolute/path/to/claude   # claude.exe on Win
 
 ### Local-model summarization (Ollama)
 
-The local backend is the default. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude` selects the Claude subscription backend instead. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off` turns the model work off: the summaries, the digest, the topic documents and the learn text calls defer and count no attempt, and the queue waits. A value other than `ollama`, `claude` or `off` is an error that names the variable and the value.
+The local backend runs only after you opt in: set `EPISODIC_MEMORY_SUMMARIZER_BACKEND` (to `ollama`) or `EPISODIC_MEMORY_OLLAMA_MODEL`. With neither set, every model call defers and counts no attempt, so a new install loads no model. With the backend set, the model comes from the `summarize` role of the file; with the model variable set, from the variable. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude` selects the Claude subscription backend instead. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off` turns the model work off: the summaries, the digest, the topic documents and the learn text calls defer and count no attempt, and the queue waits. A value other than `ollama`, `claude` or `off` is an error that names the variable and the value. The SessionStart hook catches that error, logs it, and still repairs `node_modules` and runs the sync with the summaries off.
 
 ```bash
-export EPISODIC_MEMORY_SUMMARIZER_BACKEND=ollama        # default; claude selects the subscription backend; off defers all model work
+export EPISODIC_MEMORY_SUMMARIZER_BACKEND=ollama        # the opt-in; claude selects the subscription backend; off defers all model work
 export EPISODIC_MEMORY_OLLAMA_MODEL=<model>   # replaces the model of the summarize role
 export EPISODIC_MEMORY_OLLAMA_URL=<url>       # replaces the URL of the host of the summarize role
 export EPISODIC_MEMORY_OLLAMA_NUM_CTX=<n>     # replaces the context length of the summarize role
@@ -291,7 +291,7 @@ roles:
 
 For each value, the first source that has a value wins: the environment variable, then the file. When neither has a value, the call stops with an error that names the role and the path. An invalid `EPISODIC_MEMORY_OLLAMA_NUM_CTX` is an error that names the variable and the value. The file is checked in full when a run reads it, and a run reads it one time. An edit of the file therefore takes effect at the next run.
 
-An error of the models file defers the model work like an Ollama outage: the step counts no attempt and the queue waits.
+An error of the models file defers the model work like an Ollama outage: the step counts no attempt and the queue waits. The check of the `summarize` host belongs to this error: the address (the variable, else the file) must pass the URL rule (`https` anywhere, `http` on localhost only), and without `EPISODIC_MEMORY_OLLAMA_URL` the host of the role must have the provider `ollama`. The message says whether the bad value came from the file or from the variable. A configuration error never moves the work to `EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL`.
 
 The learn agent calls reach Ollama through its Anthropic-compatible endpoint, which carries no `num_ctx`. The learn agent therefore uses the model and the host of the `summarize` role and sends no context length.
 

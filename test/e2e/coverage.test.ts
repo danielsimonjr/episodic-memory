@@ -449,7 +449,8 @@ const HELPER_PARAM_READS = [
 const NON_READ_FORMS: readonly string[] = [
   // The whole environment is passed on, not read by name. The child or the callee reads its keys.
   'cli/ensure-deps.js: process.env, rm = rmSync, spawn } = options;',  // default env of the npm runner
-  'cli/sync-hook.js: process.env,',                                   // env of the detached sync spawn
+  'cli/sync-hook.js: process.env;',                                   // env of the detached sync spawn, as the hook got it
+  "cli/sync-hook.js: process.env, EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'off' };", // the same env with the summaries off, after a bad backend value
   'src/claude-bin.ts: process.env;',                                  // default env of the probe
   'src/codex-hook-trust.ts: process.env, CODEX_HOME: codexHome };',   // spread into the codex child env
   'src/learn/learn-config.ts: process.env[PREFIX + suffix];',         // raw/count/amount read; form 5 names the suffixes
@@ -457,6 +458,7 @@ const NON_READ_FORMS: readonly string[] = [
   'src/priority.ts: process.env,',                                    // default parameter of the reaper seam
   'src/summarizer.ts: process.env),',                                 // withoutCredentials copy spread into the SDK env
   'src/learn/agent-backend.ts: process.env): string {',               // default parameter of ollamaBaseUrl; it reads EPISODIC_MEMORY_OLLAMA_URL by name
+  'src/learn/agent-backend.ts: process.env',                          // default parameter of learnAgentModel; the callee reads the keys by name
   'src/summarizer.ts: process.env',                                   // default parameter of the env-reading helper
   'src/summarizer.ts: process.env);',                                 // whole env to apiTokenWarning (named read in credential-env.ts)
   'src/sync-cli.ts: process.env, syncOptions.skipSummaries === true)) {', // whole env to apiTokenReportLines (named read in credential-env.ts)
@@ -465,7 +467,7 @@ const NON_READ_FORMS: readonly string[] = [
   'src/win-command.ts: process.env,',                                 // default env of the command lookup
   'src/models-file.ts: process.env): string {',                       // default parameter of resolveModelsPath; it reads EPISODIC_MEMORY_MODELS_FILE by name
   'src/models.ts: process.env): ModelsFile {',                        // default parameter of loadModels; the path comes from resolveModelsPath
-  'src/models.ts: process.env): ResolvedRole {',                      // default parameter of summarizeRole; it reads the OLLAMA_MODEL and OLLAMA_NUM_CTX names
+  'src/models.ts: process.env, opts: { optIn?: boolean } = {}): ResolvedRole {',                      // default parameter of summarizeRole; it reads the OLLAMA_MODEL and OLLAMA_NUM_CTX names
   'src/models.ts: process.env): string {',                            // default parameter of the model helpers; each reads its names through the env argument
   'src/models.ts: process.env): string {',                            // default parameter of apiModel
   'src/models.ts: process.env): string {',                            // default parameter of learnApiModel

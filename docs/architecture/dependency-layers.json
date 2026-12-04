@@ -819,6 +819,12 @@
             ]
           },
           {
+            "file": "./models.js",
+            "imports": [
+              "SummarizerNotConfiguredError"
+            ]
+          },
+          {
             "file": "./ollama-backend.js",
             "imports": [
               "GpuReservedError",
@@ -2670,6 +2676,12 @@
         "nodeDependencies": [],
         "internalDependencies": [
           {
+            "file": "./api-endpoint.js",
+            "imports": [
+              "validateApiBaseUrl"
+            ]
+          },
+          {
             "file": "./models-file.js",
             "imports": [
               "MAX_NUM_CTX",
@@ -2690,6 +2702,7 @@
           "ROLE_LEARN_API",
           "ROLE_CODEX_E2E",
           "OLLAMA_NUM_CTX_ENV",
+          "SummarizerNotConfiguredError",
           "resetModelsCache",
           "loadModels",
           "summarizeRole",
@@ -2697,6 +2710,9 @@
           "apiModel",
           "learnApiModel",
           "learnOllamaModel"
+        ],
+        "classes": [
+          "SummarizerNotConfiguredError"
         ],
         "functions": [
           "resetModelsCache",
@@ -3378,6 +3394,7 @@
               "summarizerBackend",
               "callOllama",
               "GpuReservedError",
+              "OllamaModelNotFoundError",
               "SummarizerOffError",
               "ollamaMaxPromptChars",
               "OllamaCallOptions"
@@ -3389,8 +3406,15 @@
               "ROLE_LEARN_API",
               "ROLE_SUMMARIZE_API",
               "ROLE_SUMMARIZE_API_FALLBACK",
+              "SummarizerNotConfiguredError",
               "apiModel",
               "summarizeRole"
+            ]
+          },
+          {
+            "file": "./models-file.js",
+            "imports": [
+              "ModelsFileError"
             ]
           },
           {
@@ -4510,7 +4534,8 @@
             "imports": [
               "ollamaHostUrl",
               "summarizeRole",
-              "learnOllamaModel"
+              "learnOllamaModel",
+              "SummarizerNotConfiguredError"
             ]
           },
           {

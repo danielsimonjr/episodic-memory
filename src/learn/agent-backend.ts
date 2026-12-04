@@ -18,7 +18,7 @@ import { validateApiBaseUrl } from '../api-endpoint.js';
 import { gpuReservationBlock } from '../gpu-reservation.js';
 import { isApiKeySource, STRIPPED_CREDENTIAL_ENV, withoutCredentials } from '../credential-env.js';
 import { ModelsFileError } from '../models-file.js';
-import { ollamaHostUrl, summarizeRole, learnOllamaModel } from '../models.js';
+import { ollamaHostUrl, summarizeRole, learnOllamaModel, SummarizerNotConfiguredError } from '../models.js';
 import { learnConfig, type LearnBackend } from './learn-config.js';
 
 export { isApiKeySource, STRIPPED_CREDENTIAL_ENV };
@@ -46,9 +46,9 @@ export class LearnStop extends Error {
 export function ollamaBaseUrl(env: Record<string, string | undefined> = process.env): string {
   let raw: string;
   try {
-    raw = ollamaHostUrl(summarizeRole(env), env);
+    raw = ollamaHostUrl(summarizeRole(env, { optIn: false }), env);
   } catch (err) {
-    if (err instanceof ModelsFileError) throw new LearnStop(err.message);
+    if (err instanceof ModelsFileError || err instanceof SummarizerNotConfiguredError) throw new LearnStop(err.message);
     throw err;
   }
   const check = validateApiBaseUrl(raw);
@@ -76,13 +76,18 @@ export function learnAgentEnv(
 }
 
 /** The model that one agent call uses: the configured local model for ollama, else the requested model. */
-export function learnAgentModel(backend: LearnBackend, ollamaModel: string, requested: string): string {
+export function learnAgentModel(
+  backend: LearnBackend,
+  ollamaModel: string,
+  requested: string,
+  env: Record<string, string | undefined> = process.env
+): string {
   if (backend === 'claude') return requested;
   if (ollamaModel) return ollamaModel;
   try {
-    return learnOllamaModel();
+    return learnOllamaModel(env);
   } catch (err) {
-    if (err instanceof ModelsFileError) throw new LearnStop(err.message);
+    if (err instanceof ModelsFileError || err instanceof SummarizerNotConfiguredError) throw new LearnStop(err.message);
     throw err;
   }
 }

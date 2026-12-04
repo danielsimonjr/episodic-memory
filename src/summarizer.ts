@@ -12,8 +12,9 @@ import {
   versionMeetsMinimum,
 } from './codex-support.js';
 import { validateApiBaseUrl } from './api-endpoint.js';
-import { summarizerBackend, callOllama, GpuReservedError, SummarizerOffError, ollamaMaxPromptChars, type OllamaCallOptions } from './ollama-backend.js';
-import { ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, apiModel, summarizeRole } from './models.js';
+import { summarizerBackend, callOllama, GpuReservedError, OllamaModelNotFoundError, SummarizerOffError, ollamaMaxPromptChars, type OllamaCallOptions } from './ollama-backend.js';
+import { ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, SummarizerNotConfiguredError, apiModel, summarizeRole } from './models.js';
+import { ModelsFileError } from './models-file.js';
 import { ClaudeBinError, claudeExecutableOption } from './claude-bin.js';
 import { ClaudeAuthError, deferralDetail, isClaudeAuthFailure } from './deferral.js';
 import { redactSecrets } from './redact.js';
@@ -397,6 +398,7 @@ async function callClaude(prompt: string, opts: CallClaudeOptions = {}): Promise
  *
  * EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL names the retry model (for example a hosted alias). When the variable is unset or blank, the Ollama error propagates.
  * A `GpuReservedError` always propagates, because a reservation must defer the work and not move it.
+ * A models file error, a model that the host does not hold and an install without a model setting propagate too: a configuration error defers the work.
  * When no usable Claude Code executable exists or the Claude Code login fails, the host has no fallback, and the
  * Ollama error propagates. A plain Ollama error then counts as a failed attempt: a deferral there would hold back the
  * whole queue behind one prompt that Ollama cannot answer.
@@ -408,7 +410,13 @@ async function callOllamaWithFallback(prompt: string, opts: OllamaCallOptions = 
     return await callOllama(prompt, opts);
   } catch (err) {
     const fallback = (process.env.EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL || '').trim();
-    if (!fallback || err instanceof GpuReservedError) throw err;
+    // A reservation or a configuration error defers the work: the fallback model must not take it.
+    const configuration =
+      err instanceof GpuReservedError ||
+      err instanceof ModelsFileError ||
+      err instanceof OllamaModelNotFoundError ||
+      err instanceof SummarizerNotConfiguredError;
+    if (!fallback || configuration) throw err;
     console.error(`    ollama call failed (${(err as Error).message}); retrying with ${fallback}`);
     try {
       return await callClaude(prompt, { model: fallback, fallbackModel: fallback });

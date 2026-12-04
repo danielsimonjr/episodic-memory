@@ -209,7 +209,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 150
+      "loc": 153
     },
     {
       "file": "src/derived-text.ts",
@@ -1364,7 +1364,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 274
+      "loc": 272
     },
     {
       "file": "test/ensure-deps-repair.test.ts",
@@ -1987,7 +1987,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 111
+      "loc": 109
     },
     {
       "file": "test/search-agent-template.test.ts",

@@ -6,10 +6,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { dirname, join } from 'path';
 /** JS-only sentinels: present whenever the packages are installed at all, binding or not. */
 export const JS_SENTINELS = [
+    '@anthropic-ai/claude-agent-sdk/package.json',
     '@huggingface/tokenizers/package.json',
+    '@modelcontextprotocol/server/package.json',
     'onnxruntime-common/package.json',
     'onnxruntime-node/package.json',
     'yaml/package.json',
+    'zod/package.json',
 ];
 /** The directory that holds one `<platform>/<arch>` binding directory for each pair that `onnxruntime-node` ships. */
 const ONNX_NAPI_DIR = 'onnxruntime-node/bin/napi-v6';

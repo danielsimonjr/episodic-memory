@@ -71,7 +71,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/credential-env.ts` | episodic-memory | src | reachable | 40 |
 | `src/db.ts` | episodic-memory | src | reachable | 735 |
 | `src/deferral.ts` | episodic-memory | src | reachable | 72 |
-| `src/deps-health.ts` | episodic-memory | src | test-only | 150 |
+| `src/deps-health.ts` | episodic-memory | src | test-only | 153 |
 | `src/derived-text.ts` | episodic-memory | src | reachable | 142 |
 | `src/digest-compress.ts` | episodic-memory | src | test-only | 133 |
 | `src/digest-db.ts` | episodic-memory | src | reachable | 259 |
@@ -236,7 +236,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/embedding-stack.test.ts` | (root) | tests | test | 117 |
 | `test/embeddings-format.test.ts` | (root) | tests | test | 35 |
 | `test/embeddings-unavailable.test.ts` | (root) | tests | test | 41 |
-| `test/ensure-deps-prune.test.ts` | (root) | tests | test | 274 |
+| `test/ensure-deps-prune.test.ts` | (root) | tests | test | 272 |
 | `test/ensure-deps-repair.test.ts` | (root) | tests | test | 430 |
 | `test/exchange-vectors.test.ts` | (root) | tests | test | 374 |
 | `test/exclude-nested.test.ts` | (root) | tests | test | 124 |
@@ -325,7 +325,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/real-sdk-guard.ts` | (root) | tests | test | 33 |
 | `test/redact-patterns.test.ts` | (root) | tests | test | 44 |
 | `test/reentrancy.test.ts` | (root) | tests | test | 42 |
-| `test/runtime-imports.test.ts` | (root) | tests | test | 111 |
+| `test/runtime-imports.test.ts` | (root) | tests | test | 109 |
 | `test/search-agent-template.test.ts` | (root) | tests | test | 162 |
 | `test/search-embeddings-unavailable.test.ts` | (root) | tests | test | 124 |
 | `test/search-format-shared-lines.test.ts` | (root) | tests | test | 57 |

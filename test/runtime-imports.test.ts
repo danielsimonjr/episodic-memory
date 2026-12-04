@@ -77,8 +77,6 @@ describe('plugin-host install', () => {
   });
 
   it('names each runtime dependency that dist imports in the node_modules sentinel list', () => {
-    // These three packages were imported before the sentinel list took this test. They are not yet sentinels.
-    const NOT_YET_SENTINELS = new Set(['@anthropic-ai/claude-agent-sdk', '@modelcontextprotocol/server', 'zod']);
     const declared = runtimePackages();
     const builtins = new Set(builtinModules);
     const imported = new Set<string>();
@@ -92,7 +90,7 @@ describe('plugin-host install', () => {
     // A scan that reads no import proves nothing.
     expect(imported.has('onnxruntime-node')).toBe(true);
     expect(imported.has('yaml')).toBe(true);
-    const missing = [...imported].filter((p) => !JS_SENTINELS.includes(`${p}/package.json`) && !NOT_YET_SENTINELS.has(p));
+    const missing = [...imported].filter((p) => !JS_SENTINELS.includes(`${p}/package.json`));
     expect(missing).toEqual([]);
   });
 

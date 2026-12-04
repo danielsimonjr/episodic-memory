@@ -8061,6 +8061,13 @@
               "pruneOptionalWeight"
             ],
             "typeOnly": false
+          },
+          {
+            "file": "src/deps-health.ts",
+            "imports": [
+              "JS_SENTINELS"
+            ],
+            "typeOnly": false
           }
         ],
         "exports": []
@@ -13662,7 +13669,7 @@
     "totalTypeScriptFiles": 344,
     "totalSourceFiles": 344,
     "totalModules": 4,
-    "totalLinesOfCode": 73175,
+    "totalLinesOfCode": 73174,
     "totalExports": 833,
     "entryRoots": 6,
     "reachableFiles": 60,

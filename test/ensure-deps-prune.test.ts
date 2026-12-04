@@ -4,6 +4,7 @@ import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import { ensureDeps, pruneOptionalWeight } from '../cli/ensure-deps.js';
 import { spawnSync } from 'child_process';
+import { JS_SENTINELS } from '../src/deps-health.js';
 
 // onnxruntime-node ships one binding directory for each platform and architecture pair. The process
 // loads only `bin/napi-v6/<process.platform>/<process.arch>`. The process does not load the other pairs.
@@ -38,10 +39,7 @@ function fakePluginRoot(pairs: { platform: string; arch: string }[]): string {
 /** Add the files that `nodeModulesIsHealthy` needs, so `repairPlan` answers 'none'. */
 function makeHealthy(root: string): void {
   const nm = join(root, 'node_modules');
-  touch(join(nm, '@huggingface', 'tokenizers', 'package.json'));
-  touch(join(nm, 'onnxruntime-common', 'package.json'));
-  touch(join(nm, 'onnxruntime-node', 'package.json'));
-  touch(join(nm, 'yaml', 'package.json'));
+  for (const rel of JS_SENTINELS) touch(join(nm, rel));
 }
 
 function napiDir(root: string): string {

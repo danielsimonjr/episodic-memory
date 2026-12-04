@@ -245,6 +245,7 @@
     ],
     "src/deps-health.ts": [
       "test/deps-health.test.ts",
+      "test/ensure-deps-prune.test.ts",
       "test/ensure-deps-repair.test.ts",
       "test/runtime-imports.test.ts"
     ],
@@ -1134,7 +1135,8 @@
       "src/embeddings.ts"
     ],
     "test/ensure-deps-prune.test.ts": [
-      "cli/ensure-deps.js"
+      "cli/ensure-deps.js",
+      "src/deps-health.ts"
     ],
     "test/ensure-deps-repair.test.ts": [
       "cli/ensure-deps.js",

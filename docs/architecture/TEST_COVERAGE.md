@@ -66,7 +66,7 @@ The following 23 source files are not directly imported by any test file:
 | `src/content-text.ts` | `content-text.test.ts` |
 | `src/db.ts` | `codex-transcripts.test.ts`, `cross-harness-recall.test.ts`, `db-helpers.test.ts`, `db.test.ts`, `digest-db.test.ts`, `digest-gpu-reservation.test.ts`, `digest-hook.test.ts`, `digest-job.test.ts`, `digest-mcp.test.ts`, `digest-model-label.test.ts`, `digest-prompt-budget.test.ts`, `doctor.test.ts`, `embedding-migration-helpers.test.ts`, `embedding-stack.test.ts`, `exchange-vectors.test.ts`, `index-honours-marker.test.ts`, `indexer-db-close.test.ts`, `integration.test.ts`, `learn-handlers.test.ts`, `mcp-tools.test.ts`, `oversized-message-guard.test.ts`, `prune.test.ts`, `search-embeddings-unavailable.test.ts`, `search-text-row-similarity.test.ts`, `sync-incremental-and-db.test.ts`, `sync-marker-scan.test.ts`, `text-search-multiword.test.ts`, `tool-calls-cascade.test.ts`, `topic-job.test.ts`, `topic-phase.test.ts`, `topic-tool.test.ts`, `vector-search-filters.test.ts`, `verify.test.ts` |
 | `src/deferral.ts` | `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `models.test.ts`, `ollama-backend.test.ts`, `ollama-unavailable.test.ts`, `summarizer-backend-off.test.ts`, `summarizer-claude-path.test.ts` |
-| `src/deps-health.ts` | `deps-health.test.ts`, `ensure-deps-repair.test.ts`, `runtime-imports.test.ts` |
+| `src/deps-health.ts` | `deps-health.test.ts`, `ensure-deps-prune.test.ts`, `ensure-deps-repair.test.ts`, `runtime-imports.test.ts` |
 | `src/derived-text.ts` | `derived-text.test.ts` |
 | `src/digest-compress.ts` | `digest-compress.test.ts`, `digest-gpu-reservation.test.ts` |
 | `src/digest-db.ts` | `derived-text.test.ts`, `digest-compress.test.ts`, `digest-db.test.ts`, `digest-gpu-reservation.test.ts`, `digest-hook.test.ts`, `digest-inject.test.ts`, `digest-job.test.ts`, `digest-mcp.test.ts`, `digest-model-label.test.ts`, `digest-prompts.test.ts`, `learn-handlers.test.ts`, `prune.test.ts` |
@@ -220,7 +220,7 @@ The following 23 source files are not directly imported by any test file:
 | `test/embedding-stack.test.ts` | 3 files |
 | `test/embeddings-format.test.ts` | 2 files |
 | `test/embeddings-unavailable.test.ts` | 1 files |
-| `test/ensure-deps-prune.test.ts` | 1 files |
+| `test/ensure-deps-prune.test.ts` | 2 files |
 | `test/ensure-deps-repair.test.ts` | 2 files |
 | `test/exchange-vectors.test.ts` | 5 files |
 | `test/exclude-nested.test.ts` | 3 files |

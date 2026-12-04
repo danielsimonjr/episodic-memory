@@ -17,7 +17,7 @@
 
 ### Fixed
 
-- **A plugin update that keeps an old `node_modules` installs `yaml`.** `yaml/package.json` is now in `JS_SENTINELS` (`src/deps-health.ts`). Without it, a tree from before `yaml` passed the health check, and `dist/models-file.js` failed to import the package. `test/runtime-imports.test.ts` now checks that each runtime package that `dist` imports is a sentinel. `@anthropic-ai/claude-agent-sdk`, `@modelcontextprotocol/server` and `zod` are named in the test as not yet sentinels.
+- **A plugin update that keeps an old `node_modules` installs `yaml`.** `yaml/package.json` is now in `JS_SENTINELS` (`src/deps-health.ts`). Without it, a tree from before `yaml` passed the health check, and `dist/models-file.js` failed to import the package. `@anthropic-ai/claude-agent-sdk`, `@modelcontextprotocol/server` and `zod` are sentinels too: `dist` imports them, and a tree that lacks one passed the check before. `test/runtime-imports.test.ts` now checks that each runtime package that `dist` imports is a sentinel, with no exemption.
 
 ## [1.16.0] - 2026-12-03
 

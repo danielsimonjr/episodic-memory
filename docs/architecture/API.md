@@ -151,7 +151,8 @@ A `src` export that the barrel does not re-export is internal to the package, ev
 | `EPISODIC_MEMORY_MAX_READ_BYTES`, `_MAX_MESSAGE_BYTES`, `_MAX_SUMMARY_BYTES`, `_MAX_SUMMARY_DISPLAY_CHARS`, `_SUMMARY_LIMIT` | Size caps. |
 | `EPISODIC_MEMORY_SUMMARIZER_BACKEND` | Selects the summary backend. `ollama` (the default) selects the local backend. `claude` selects the Claude subscription backend. |
 | `EPISODIC_MEMORY_API_MODEL`, `_API_MODEL_FALLBACK`, `_API_BASE_URL`, `_API_TOKEN`, `_API_TIMEOUT_MS` | Summarizer API settings. |
-| `EPISODIC_MEMORY_OLLAMA_URL`, `_OLLAMA_MODEL`, `_OLLAMA_MAX_PROMPT_CHARS` | Local backend settings. |
+| `EPISODIC_MEMORY_MODELS_FILE` | Path of the models file. A blank value counts as absent, and the shipped `models.yaml` is read. |
+| `EPISODIC_MEMORY_OLLAMA_URL`, `_OLLAMA_MODEL`, `_OLLAMA_NUM_CTX`, `_OLLAMA_MAX_PROMPT_CHARS` | Local backend settings. The first three replace the host URL, the model and the context length of the `summarize` role of the models file. |
 | `EPISODIC_MEMORY_CODEX_BIN`, `_CODEX_MODEL`, `_CODEX_SUMMARY_TIMEOUT_MS` | Codex summarizer settings. `_CODEX_MODEL` selects the model of the Codex fork. Without `_CODEX_MODEL`, the fork sends no model. |
 | `EPISODIC_MEMORY_MAX_SUMMARY_ATTEMPTS` | Retry cap for failed summaries. |
 | `EPISODIC_MEMORY_MIGRATION_BATCH` | Batch size of the embedding migration. |
@@ -176,7 +177,7 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 800 | repo-tools map |
-| totalSourceFiles | 337 | repo-tools map |
+| totalExports | 831 | repo-tools map |
+| totalSourceFiles | 343 | repo-tools map |
 
 `totalExports` counts every export in the repository, including test and tool files. The library barrel lists only the exports that `src/index.ts` re-exports. The tool schemas come from `src/mcp-schemas.ts`. The command names come from `cli/episodic-memory.js`. The variable names come from a search for `EPISODIC_MEMORY_` in `src/` and `cli/`. None of these facts is a `repo-tools map` metric.

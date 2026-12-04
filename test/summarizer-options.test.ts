@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { join } from 'node:path';
 import {
   buildCodexSummaryPrompt,
   buildCodexSummarizerCommand,
@@ -109,17 +110,22 @@ describe('buildSummarizerQueryOptions', () => {
 
 describe('callLearnModel', () => {
   it('routes to the ollama backend when that backend is selected', async () => {
-    // No model name is set, so the ollama call fails before any network I/O; the
+    // The models file has no summarize role, so the ollama call fails before any network I/O; the
     // error proves the request went to callOllama rather than the Claude path
     // (the Claude path would spawn the SDK instead of rejecting like this).
     const { callLearnModel } = await import('../src/summarizer.js');
-    const saved = process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND;
+    const { resetModelsCache } = await import('../src/models.js');
+    const saved = { backend: process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND, file: process.env.EPISODIC_MEMORY_MODELS_FILE };
     process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = 'ollama';
+    process.env.EPISODIC_MEMORY_MODELS_FILE = join(import.meta.dirname, 'fixtures', 'models-no-roles.yaml');
+    resetModelsCache();
     try {
-      await expect(callLearnModel('hello')).rejects.toThrow(/EPISODIC_MEMORY_OLLAMA_MODEL/);
+      await expect(callLearnModel('hello')).rejects.toThrow(/role "summarize" is not in the file/);
     } finally {
-      if (saved === undefined) delete process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND;
-      else process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = saved;
+      if (saved.backend === undefined) delete process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND;
+      else process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = saved.backend;
+      process.env.EPISODIC_MEMORY_MODELS_FILE = saved.file;
+      resetModelsCache();
     }
   });
 });

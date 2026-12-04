@@ -8,7 +8,7 @@
  * weakened to make a case pass.
  */
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -197,6 +197,55 @@ describe('env: the pinned locations and the model name', () => {
       const summaries = fake.requests.slice(first).filter((r) => r.kind === 'summary');
       expect(summaries.length).toBeGreaterThan(0);
       expect(new Set(summaries.map((r) => r.model))).toEqual(new Set(['e2e-other-model']));
+    } finally {
+      await fake.close();
+      removeSandbox(sb);
+    }
+  }, CASE_MS);
+
+  it('EPISODIC_MEMORY_MODELS_FILE names the model and the context length of every summary request', async () => {
+    const sb = makeSandbox();
+    const fake = await fakeOllama('ok');
+    try {
+      seedTranscript(sb, 'e2e-models-file', FIXTURE);
+      const file = path.join(sb.root, 'e2e-models.yaml');
+      writeFileSync(file, [
+        'schema: 1',
+        'hosts:',
+        `  local: { provider: ollama, url: "${fake.url}" }`,
+        'roles:',
+        '  summarize: { model: "e2e-file-model", num_ctx: 1234, host: local }',
+        '',
+      ].join('\n'));
+      const first = fake.requests.length;
+      const sync = await cli(sb, ['sync'], {
+        EPISODIC_MEMORY_MODELS_FILE: file,
+        // The e2e guard needs a loopback URL in the variable. The URL of the host in the file has a unit test.
+        EPISODIC_MEMORY_OLLAMA_URL: fake.url,
+        EPISODIC_MEMORY_OLLAMA_MODEL: undefined,
+      });
+      expect(sync.code, sync.stderr).toBe(0);
+      const summaries = fake.requests.slice(first).filter((r) => r.kind === 'summary');
+      expect(summaries.length).toBeGreaterThan(0);
+      expect(new Set(summaries.map((r) => r.model))).toEqual(new Set(['e2e-file-model']));
+      expect(new Set(summaries.map((r) => r.options?.num_ctx))).toEqual(new Set([1234]));
+    } finally {
+      await fake.close();
+      removeSandbox(sb);
+    }
+  }, CASE_MS);
+
+  it('EPISODIC_MEMORY_OLLAMA_NUM_CTX is the context length of every summary request', async () => {
+    const sb = makeSandbox();
+    const fake = await fakeOllama('ok');
+    try {
+      seedTranscript(sb, 'e2e-num-ctx', FIXTURE);
+      const first = fake.requests.length;
+      const sync = await cli(sb, ['sync'], { EPISODIC_MEMORY_OLLAMA_URL: fake.url, EPISODIC_MEMORY_OLLAMA_NUM_CTX: '777' });
+      expect(sync.code, sync.stderr).toBe(0);
+      const summaries = fake.requests.slice(first).filter((r) => r.kind === 'summary');
+      expect(summaries.length).toBeGreaterThan(0);
+      expect(new Set(summaries.map((r) => r.options?.num_ctx))).toEqual(new Set([777]));
     } finally {
       await fake.close();
       removeSandbox(sb);

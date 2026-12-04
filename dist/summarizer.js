@@ -7,7 +7,8 @@ import { createInterface } from 'readline';
 import { commandInvocation } from './win-command.js';
 import { codexVersionRequirementMessage, parseCodexCliVersion, versionMeetsMinimum, } from './codex-support.js';
 import { validateApiBaseUrl } from './api-endpoint.js';
-import { summarizerBackend, callOllama, GpuReservedError, ollamaModelName, ollamaMaxPromptChars } from './ollama-backend.js';
+import { summarizerBackend, callOllama, GpuReservedError, ollamaMaxPromptChars } from './ollama-backend.js';
+import { ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, apiModel, summarizeRole } from './models.js';
 import { ClaudeBinError, claudeExecutableOption } from './claude-bin.js';
 import { ClaudeAuthError, deferralDetail, isClaudeAuthFailure } from './deferral.js';
 import { redactSecrets } from './redact.js';
@@ -246,8 +247,8 @@ function claudeAuthError(status, text) {
     return new ClaudeAuthError(`the Claude Code login failed (status ${status ?? 'unknown'}${shown ? `: ${shown}` : ''}); run \`claude auth login\``);
 }
 async function callClaude(prompt, opts = {}) {
-    const primaryModel = opts.model || process.env.EPISODIC_MEMORY_API_MODEL || 'haiku';
-    const fallbackModel = opts.fallbackModel || process.env.EPISODIC_MEMORY_API_MODEL_FALLBACK || 'sonnet';
+    const primaryModel = opts.model || apiModel(ROLE_SUMMARIZE_API, process.env.EPISODIC_MEMORY_API_MODEL);
+    const fallbackModel = opts.fallbackModel || apiModel(ROLE_SUMMARIZE_API_FALLBACK, process.env.EPISODIC_MEMORY_API_MODEL_FALLBACK);
     const useFallback = opts.useFallback === true;
     const model = useFallback ? fallbackModel : primaryModel;
     // A ClaudeBinError propagates before any process starts. The callers treat the error as a deferral.
@@ -320,7 +321,7 @@ async function callClaude(prompt, opts = {}) {
 /**
  * Call Ollama, and retry once on a Claude model when the call fails.
  *
- * EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL names the retry model (for example `haiku`). When the variable is unset or blank, the Ollama error propagates.
+ * EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL names the retry model (for example a hosted alias). When the variable is unset or blank, the Ollama error propagates.
  * A `GpuReservedError` always propagates, because a reservation must defer the work and not move it.
  * When no usable Claude Code executable exists or the Claude Code login fails, the host has no fallback, and the
  * Ollama error propagates. A plain Ollama error then counts as a failed attempt: a deferral there would hold back the
@@ -358,10 +359,7 @@ async function callOllamaWithFallback(prompt, opts = {}) {
 function callModel(prompt, requireSummaryBlock = true) {
     return summarizerBackend() === 'ollama'
         ? callOllamaWithFallback(prompt, { requireSummaryBlock })
-        : callClaude(prompt, {
-            model: process.env.EPISODIC_MEMORY_API_MODEL || 'haiku',
-            fallbackModel: process.env.EPISODIC_MEMORY_API_MODEL_FALLBACK || 'sonnet',
-        });
+        : callClaude(prompt);
 }
 /** Digest entry point: same backend, model and fallback choice as session summaries. */
 export function callDigestModel(prompt) {
@@ -369,18 +367,22 @@ export function callDigestModel(prompt) {
     return callModel(prompt, false);
 }
 /**
- * The model name that a digest entry records: the Ollama model on the ollama backend, else the Claude model.
+ * The model name that a digest entry records: the model of the `summarize` role on the ollama backend, else the Claude model of the `summarize-api` role.
  *
  * The label names the configured model. When the Ollama call falls back to a Claude model, the label still names the Ollama model.
- * The Ollama backend has no default model, so with the variable unset the label names the fallback model.
- * With no fallback model either, no digest is written; the label is then `ollama`, never an empty string.
+ * When the models file fails, no role gives a model and the call fails the same way. A digest written then comes from the Ollama fallback model.
+ * With no fallback model either, no digest is written; the label is then the name of the backend, never an empty string.
  */
 export function digestModelLabel() {
-    if (summarizerBackend() === 'ollama') {
-        // callOllama has no default model: it throws when the variable is unset. A digest written then comes from the fallback.
-        return ollamaModelName() || (process.env.EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL || '').trim() || 'ollama';
+    const backend = summarizerBackend();
+    try {
+        return backend === 'ollama'
+            ? summarizeRole().model
+            : apiModel(ROLE_SUMMARIZE_API, process.env.EPISODIC_MEMORY_API_MODEL);
     }
-    return process.env.EPISODIC_MEMORY_API_MODEL || 'haiku';
+    catch {
+        return (backend === 'ollama' && (process.env.EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL || '').trim()) || backend;
+    }
 }
 /**
  * The prompt character budget of the configured backend.
@@ -395,15 +397,15 @@ export function promptBudgetChars() {
 /**
  * Return the model and the retry model for learning calls.
  *
- * The learn model reads EPISODIC_MEMORY_LEARN_MODEL. The retry model reads EPISODIC_MEMORY_API_MODEL_FALLBACK, which the digest also reads. Both default to `sonnet`. A blank value counts as unset.
+ * The learn model reads EPISODIC_MEMORY_LEARN_MODEL. The retry model reads EPISODIC_MEMORY_API_MODEL_FALLBACK, which the digest also reads. Both default to the roles `learn-api` and `summarize-api-fallback` of the models file. A blank value counts as unset.
  *
  * callLearnModel uses these models for text-only learning calls when the backend is not ollama. The learn model does not change the digest model.
  *
  * @param env the variables to read. The default is process.env.
  */
 export function resolveLearnModels(env = process.env) {
-    const model = (env.EPISODIC_MEMORY_LEARN_MODEL || '').trim() || 'sonnet';
-    const fallbackModel = (env.EPISODIC_MEMORY_API_MODEL_FALLBACK || '').trim() || 'sonnet';
+    const model = apiModel(ROLE_LEARN_API, env.EPISODIC_MEMORY_LEARN_MODEL, env);
+    const fallbackModel = apiModel(ROLE_SUMMARIZE_API_FALLBACK, env.EPISODIC_MEMORY_API_MODEL_FALLBACK, env);
     return { model, fallbackModel };
 }
 /**

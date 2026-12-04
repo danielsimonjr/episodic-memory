@@ -26,7 +26,11 @@ export declare const OLLAMA_PLACEHOLDER_TOKEN = "ollama-local";
 export declare class LearnStop extends Error {
     constructor(message: string);
 }
-/** The base URL of the local Ollama server, validated by the rule of the summarizer API base URL. */
+/**
+ * The base URL of the local Ollama server, validated by the rule of the summarizer API base URL.
+ * The URL is `EPISODIC_MEMORY_OLLAMA_URL`, else the URL of the host of the `summarize` role.
+ * A models file that fails stops the run with `LearnStop`.
+ */
 export declare function ollamaBaseUrl(env?: Record<string, string | undefined>): string;
 /**
  * The environment of one learn agent subprocess.

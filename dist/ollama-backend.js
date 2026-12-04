@@ -7,32 +7,20 @@
  * only feeds search display, so a small quality gap is an acceptable trade.
  *
  * Env:
- * - EPISODIC_MEMORY_OLLAMA_URL     base URL (default http://localhost:11434). Same rule as the API
- *                                  base URL: https anywhere, http ONLY on loopback. To use a model
- *                                  on another machine, tunnel it (ssh -L 11434:localhost:11434).
- * - EPISODIC_MEMORY_OLLAMA_MODEL   REQUIRED. No default: a shared Ollama host holds one model, so
- *                                  an implicit default would evict whatever another client loaded.
- * - EPISODIC_MEMORY_OLLAMA_MAX_PROMPT_CHARS  prompt character budget (default 24000, fits 8k ctx).
+ * The model, the context length and the host URL of the `summarize` role come from the models
+ * file (`models.yaml`, see src/models.ts). Each variable below replaces one value of the role.
+ * - EPISODIC_MEMORY_OLLAMA_URL     base URL. Same rule as the API base URL: https anywhere, http
+ *                                  ONLY on loopback. To use a model on another machine, tunnel it.
+ * - EPISODIC_MEMORY_OLLAMA_MODEL   the model. A shared Ollama host holds few models, so name one
+ *                                  that the host holds.
+ * - EPISODIC_MEMORY_OLLAMA_NUM_CTX the context length that the request sends.
+ * - EPISODIC_MEMORY_OLLAMA_MAX_PROMPT_CHARS  prompt character budget (default 24000).
  * - EPISODIC_MEMORY_API_TIMEOUT_MS  per-call timeout, shared with the Claude backend (default 120 s).
  */
 import { validateApiBaseUrl } from './api-endpoint.js';
 import { gpuReservationBlock } from './gpu-reservation.js';
 import { envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT } from './constants.js';
-/**
- * The ollama backend has no model: `EPISODIC_MEMORY_OLLAMA_MODEL` is unset or blank.
- * The ollama backend is the default, so an unconfigured install defers its summaries and counts no attempt.
- */
-export class OllamaModelMissingError extends Error {
-    /** The one-line reason for the logs and the sync report. */
-    detail;
-    constructor() {
-        const detail = 'EPISODIC_MEMORY_OLLAMA_MODEL is required for the ollama summarizer backend (the default); ' +
-            'set a local model, or set EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude';
-        super(detail);
-        this.name = 'OllamaModelMissingError';
-        this.detail = detail;
-    }
-}
+import { ollamaHostUrl, summarizeRole } from './models.js';
 /**
  * Another agent reserves the shared GPU.
  * `callOllama` therefore does not load a model now.
@@ -114,10 +102,6 @@ export function ollamaOutageHost(detail) {
     const host = detail.slice(OLLAMA_UNAVAILABLE_PREFIX.length).split(' ')[0];
     return host || null;
 }
-/** Returns the configured Ollama model name, or an empty string when the variable is unset. */
-export function ollamaModelName() {
-    return (process.env.EPISODIC_MEMORY_OLLAMA_MODEL || '').trim();
-}
 /**
  * The Ollama endpoint cannot be reached: the fetch rejects with a code in `OUTAGE_CODES`.
  * The endpoint is down for every call, so callers defer the work and count no attempt.
@@ -160,7 +144,8 @@ export function ollamaMaxPromptChars() {
  * Sends a summarizer prompt to an Ollama server and returns the reply text without `<think>` blocks.
  *
  * The call throws `GpuReservedError` while another agent holds the shared GPU.
- * The call throws when `EPISODIC_MEMORY_OLLAMA_MODEL` is unset or blank.
+ * The call throws `ModelsFileError` when the models file fails or has no `summarize` role. The call sends no request then.
+ * The request carries `options.num_ctx`: `opts.numCtx`, else the context length of the `summarize` role.
  * The call throws `OllamaUnavailableError` for an HTTP 502, 503 or 504, and for an HTTP 500 whose body matches `OLLAMA_START_FAILURE_TEXTS`.
  * The call throws a plain error for any other HTTP status that is not OK.
  * The call throws when the server URL fails validation.
@@ -178,10 +163,8 @@ export async function callOllama(prompt, opts = {}) {
     const reserved = gpuReservationBlock();
     if (reserved)
         throw new GpuReservedError(reserved);
-    const model = ollamaModelName();
-    if (!model)
-        throw new OllamaModelMissingError();
-    const check = validateApiBaseUrl(process.env.EPISODIC_MEMORY_OLLAMA_URL || 'http://localhost:11434');
+    const role = summarizeRole();
+    const check = validateApiBaseUrl(ollamaHostUrl(role));
     if (!check.ok) {
         throw new Error(`EPISODIC_MEMORY_OLLAMA_URL rejected: ${check.reason}`);
     }
@@ -198,11 +181,11 @@ export async function callOllama(prompt, opts = {}) {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
-                    model,
+                    model: role.model,
                     prompt: prompt.slice(0, maxChars),
                     stream: false,
                     think: false,
-                    options: { temperature: 0 },
+                    options: { temperature: 0, num_ctx: opts.numCtx ?? role.num_ctx },
                 }),
                 signal: controller.signal,
             });

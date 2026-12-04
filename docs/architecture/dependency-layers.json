@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "episodic-memory",
-    "version": "1.15.2",
+    "version": "1.16.0",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -813,10 +813,15 @@
             ]
           },
           {
+            "file": "./models-file.js",
+            "imports": [
+              "ModelsFileError"
+            ]
+          },
+          {
             "file": "./ollama-backend.js",
             "imports": [
               "GpuReservedError",
-              "OllamaModelMissingError",
               "OllamaUnavailableError"
             ]
           }
@@ -2591,6 +2596,124 @@
           "main"
         ]
       },
+      "src/models-file.ts": {
+        "description": "The reader and the schema check of the models file.",
+        "externalDependencies": [
+          {
+            "package": "yaml",
+            "imports": [
+              "isAlias",
+              "isMap",
+              "isNode",
+              "parseAllDocuments",
+              "visit"
+            ]
+          }
+        ],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "readFileSync"
+            ]
+          },
+          {
+            "module": "url",
+            "imports": [
+              "fileURLToPath"
+            ]
+          }
+        ],
+        "internalDependencies": [],
+        "workspaceDependencies": [],
+        "exports": [
+          "MODELS_FILE_ENV",
+          "SCHEMA_VERSION",
+          "PROVIDERS",
+          "MAX_NUM_CTX",
+          "ModelsFileError",
+          "shippedModelsPath",
+          "resolveModelsPath",
+          "readModelsFile",
+          "parseModelsFile",
+          "resolveRole"
+        ],
+        "classes": [
+          "ModelsFileError"
+        ],
+        "interfaces": [
+          "Host",
+          "Role",
+          "ModelsFile",
+          "ResolvedRole",
+          "RoleOverride"
+        ],
+        "functions": [
+          "shippedModelsPath",
+          "resolveModelsPath",
+          "readModelsFile",
+          "parseModelsFile",
+          "resolveRole"
+        ],
+        "constants": [
+          "MODELS_FILE_ENV",
+          "SCHEMA_VERSION",
+          "PROVIDERS",
+          "MAX_NUM_CTX"
+        ]
+      },
+      "src/models.ts": {
+        "description": "The model roles of episodic-memory, resolved from the models file.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./models-file.js",
+            "imports": [
+              "MAX_NUM_CTX",
+              "ModelsFileError",
+              "readModelsFile",
+              "resolveModelsPath",
+              "resolveRole",
+              "ModelsFile",
+              "ResolvedRole"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "ROLE_SUMMARIZE",
+          "ROLE_SUMMARIZE_API",
+          "ROLE_SUMMARIZE_API_FALLBACK",
+          "ROLE_LEARN_API",
+          "ROLE_CODEX_E2E",
+          "OLLAMA_NUM_CTX_ENV",
+          "resetModelsCache",
+          "loadModels",
+          "summarizeRole",
+          "ollamaHostUrl",
+          "apiModel",
+          "learnApiModel",
+          "learnOllamaModel"
+        ],
+        "functions": [
+          "resetModelsCache",
+          "loadModels",
+          "summarizeRole",
+          "ollamaHostUrl",
+          "apiModel",
+          "learnApiModel",
+          "learnOllamaModel"
+        ],
+        "constants": [
+          "ROLE_SUMMARIZE",
+          "ROLE_SUMMARIZE_API",
+          "ROLE_SUMMARIZE_API_FALLBACK",
+          "ROLE_LEARN_API",
+          "ROLE_CODEX_E2E",
+          "OLLAMA_NUM_CTX_ENV"
+        ]
+      },
       "src/node-floor.ts": {
         "description": "Node version floor, enforced at launch \u2014 dependency-free so both entry points can import it",
         "externalDependencies": [],
@@ -2631,15 +2754,20 @@
               "envPositiveInt",
               "OLLAMA_MAX_PROMPT_CHARS_DEFAULT"
             ]
+          },
+          {
+            "file": "./models.js",
+            "imports": [
+              "ollamaHostUrl",
+              "summarizeRole"
+            ]
           }
         ],
         "workspaceDependencies": [],
         "exports": [
-          "OllamaModelMissingError",
           "GpuReservedError",
           "OLLAMA_UNAVAILABLE_PREFIX",
           "ollamaOutageHost",
-          "ollamaModelName",
           "OllamaUnavailableError",
           "summarizerBackend",
           "stripThinking",
@@ -2647,7 +2775,6 @@
           "callOllama"
         ],
         "classes": [
-          "OllamaModelMissingError",
           "GpuReservedError",
           "OllamaUnavailableError"
         ],
@@ -2656,7 +2783,6 @@
         ],
         "functions": [
           "ollamaOutageHost",
-          "ollamaModelName",
           "summarizerBackend",
           "stripThinking",
           "ollamaMaxPromptChars",
@@ -3246,9 +3372,18 @@
               "summarizerBackend",
               "callOllama",
               "GpuReservedError",
-              "ollamaModelName",
               "ollamaMaxPromptChars",
               "OllamaCallOptions"
+            ]
+          },
+          {
+            "file": "./models.js",
+            "imports": [
+              "ROLE_LEARN_API",
+              "ROLE_SUMMARIZE_API",
+              "ROLE_SUMMARIZE_API_FALLBACK",
+              "apiModel",
+              "summarizeRole"
             ]
           },
           {
@@ -4358,6 +4493,20 @@
             ]
           },
           {
+            "file": "../models-file.js",
+            "imports": [
+              "ModelsFileError"
+            ]
+          },
+          {
+            "file": "../models.js",
+            "imports": [
+              "ollamaHostUrl",
+              "summarizeRole",
+              "learnOllamaModel"
+            ]
+          },
+          {
             "file": "./learn-config.js",
             "imports": [
               "learnConfig",
@@ -4516,6 +4665,12 @@
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
+          {
+            "file": "../models.js",
+            "imports": [
+              "learnApiModel"
+            ]
+          },
           {
             "file": "../sqlite.js",
             "imports": [
@@ -4711,6 +4866,13 @@
           }
         ],
         "internalDependencies": [
+          {
+            "file": "../models.js",
+            "imports": [
+              "learnApiModel",
+              "learnOllamaModel"
+            ]
+          },
           {
             "file": "../sqlite.js",
             "imports": [
@@ -5281,6 +5443,12 @@
         "nodeDependencies": [],
         "internalDependencies": [
           {
+            "file": "../models.js",
+            "imports": [
+              "learnApiModel"
+            ]
+          },
+          {
             "file": "./learn-config.js",
             "imports": [
               "learnConfig"
@@ -5740,6 +5908,12 @@
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
+          {
+            "file": "../models.js",
+            "imports": [
+              "learnApiModel"
+            ]
+          },
           {
             "file": "./learn-config.js",
             "imports": [
@@ -6663,6 +6837,12 @@
         "nodeDependencies": [],
         "internalDependencies": [
           {
+            "file": "../models.js",
+            "imports": [
+              "learnApiModel"
+            ]
+          },
+          {
             "file": "./learn-config.js",
             "imports": [
               "learnConfig"
@@ -6816,6 +6996,8 @@
         "src/mcp-server.ts",
         "src/mcp-tools.ts",
         "src/model-cli.ts",
+        "src/models-file.ts",
+        "src/models.ts",
         "src/node-floor.ts",
         "src/ollama-backend.ts",
         "src/orphan-reaper.ts",

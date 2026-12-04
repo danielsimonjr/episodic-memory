@@ -1,0 +1,32 @@
+# The models that episodic-memory uses. This file is the only place that names them.
+#
+# The values below are the example of one installation. Change each value to fit your setup:
+#   - Each role of an ollama host must name a model that the host holds. A model that the host
+#     does not hold is an error at the first request.
+#   - Set the url of the ollama host to your server. The loopback address below is an example.
+#   - Copy this file to a folder outside the plugin folder, and point EPISODIC_MEMORY_MODELS_FILE
+#     at the copy. A plugin update then does not overwrite your edit.
+#
+# Each environment variable replaces the value of one role:
+#   EPISODIC_MEMORY_OLLAMA_MODEL, EPISODIC_MEMORY_OLLAMA_NUM_CTX and EPISODIC_MEMORY_OLLAMA_URL
+#     replace the model, the context length and the host URL of the summarize role.
+#   EPISODIC_MEMORY_API_MODEL, EPISODIC_MEMORY_API_MODEL_FALLBACK and EPISODIC_MEMORY_LEARN_MODEL
+#     replace the model of the summarize-api, summarize-api-fallback and learn-api roles.
+#
+# The embedding model is not in this file. It is a pinned model that the index records
+# (see docs/architecture/DATAFLOW.md), and the embedding runs inside the process.
+schema: 1
+hosts:
+  local: { provider: ollama, url: "http://127.0.0.1:11434" }
+  cloud: { provider: anthropic }
+  codex: { provider: openai }
+roles:
+  # Session summaries, the digest, the topic documents and the learn calls of the ollama backend.
+  summarize:              { model: "qwen3.8:27b", num_ctx: 131072, host: local }
+  # The Claude backend (EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude): first attempt and retry.
+  summarize-api:          { model: "haiku", host: cloud }
+  summarize-api-fallback: { model: "sonnet", host: cloud }
+  # The learn calls of the Claude backend.
+  learn-api:              { model: "sonnet", host: cloud }
+  # The manual Codex end-to-end script (npm run test:codex-e2e). The product code does not use this role.
+  codex-e2e:              { model: "gpt-5.5", host: codex }

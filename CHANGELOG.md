@@ -1,5 +1,18 @@
 ## [Unreleased]
 
+### Added
+
+- **One `models.yaml` names every model; no source file holds a model name, a context length or a server address.** The file ships in the package root. `EPISODIC_MEMORY_MODELS_FILE` names another file (a blank value counts as absent). The roles are `summarize` (the ollama backend: model, `num_ctx`, host URL), `summarize-api`, `summarize-api-fallback` and `learn-api` (the Claude backend), and `codex-e2e` (the manual Codex script). The reader is `src/models-file.ts` (the package `yaml`, pinned to 2.9.1). `src/models.ts` resolves the roles. The README has a setup step and a reference section. The embedding model stays outside the file: it is a pinned model that the index records. New variable: `EPISODIC_MEMORY_OLLAMA_NUM_CTX`.
+- `test/model-names.test.ts` keeps model names, model-name shapes and the port `11434` out of `src/`, `scripts/` and the plugin manifests.
+
+### Changed
+
+- **Behaviour change: the ollama request sends `options.num_ctx`.** The value is the context length of the `summarize` role, `EPISODIC_MEMORY_OLLAMA_NUM_CTX`, or the `numCtx` option of the call. The request sent no context length before.
+- **Behaviour change: the ollama backend has a shipped model.** Before, `EPISODIC_MEMORY_OLLAMA_MODEL` was required and an unset variable deferred the work. Now the model comes from the `summarize` role when the variable is unset. The shipped values are an example: set your own models file.
+- **Behaviour change: a models file that is missing, invalid or without the role defers the model work.** The error names the path. The step counts no attempt (`ModelsFileError` in `src/deferral.ts`). `OllamaModelMissingError` and `ollamaModelName` are removed.
+- The defaults `haiku`, `sonnet` and the address `http://localhost:11434` moved from the source into `models.yaml`. The shipped host address is `http://127.0.0.1:11434`.
+- `scripts/codex-e2e.js` reads its Codex model from the `codex-e2e` role. The script imports `dist/models-file.js`.
+
 ## [1.16.0] - 2026-12-03
 
 ### Security

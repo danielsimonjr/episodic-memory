@@ -17,6 +17,8 @@
 import { validateApiBaseUrl } from '../api-endpoint.js';
 import { gpuReservationBlock } from '../gpu-reservation.js';
 import { isApiKeySource, STRIPPED_CREDENTIAL_ENV, withoutCredentials } from '../credential-env.js';
+import { ModelsFileError } from '../models-file.js';
+import { ollamaHostUrl, summarizeRole, learnOllamaModel } from '../models.js';
 import { learnConfig, type LearnBackend } from './learn-config.js';
 
 export { isApiKeySource, STRIPPED_CREDENTIAL_ENV };
@@ -36,9 +38,19 @@ export class LearnStop extends Error {
   }
 }
 
-/** The base URL of the local Ollama server, validated by the rule of the summarizer API base URL. */
+/**
+ * The base URL of the local Ollama server, validated by the rule of the summarizer API base URL.
+ * The URL is `EPISODIC_MEMORY_OLLAMA_URL`, else the URL of the host of the `summarize` role.
+ * A models file that fails stops the run with `LearnStop`.
+ */
 export function ollamaBaseUrl(env: Record<string, string | undefined> = process.env): string {
-  const raw = (env.EPISODIC_MEMORY_OLLAMA_URL || 'http://localhost:11434').trim();
+  let raw: string;
+  try {
+    raw = ollamaHostUrl(summarizeRole(env), env);
+  } catch (err) {
+    if (err instanceof ModelsFileError) throw new LearnStop(err.message);
+    throw err;
+  }
   const check = validateApiBaseUrl(raw);
   if (!check.ok) throw new LearnStop(`EPISODIC_MEMORY_OLLAMA_URL rejected: ${check.reason}`);
   return check.url;
@@ -66,12 +78,13 @@ export function learnAgentEnv(
 /** The model that one agent call uses: the configured local model for ollama, else the requested model. */
 export function learnAgentModel(backend: LearnBackend, ollamaModel: string, requested: string): string {
   if (backend === 'claude') return requested;
-  if (!ollamaModel) {
-    throw new LearnStop(
-      'the ollama learn backend needs EPISODIC_MEMORY_LEARN_OLLAMA_MODEL or EPISODIC_MEMORY_OLLAMA_MODEL'
-    );
+  if (ollamaModel) return ollamaModel;
+  try {
+    return learnOllamaModel();
+  } catch (err) {
+    if (err instanceof ModelsFileError) throw new LearnStop(err.message);
+    throw err;
   }
-  return ollamaModel;
 }
 
 /** Throws `LearnStop` when the ollama backend would compete with a fleet GPU reservation. */

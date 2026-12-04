@@ -33,6 +33,7 @@
  * rule keeps its row and its validation record and waits for a human.
  */
 
+import { learnApiModel } from '../models.js';
 import type { Database } from '../sqlite.js';
 import { learnConfig, type LearnConfig } from './learn-config.js';
 import {
@@ -386,7 +387,7 @@ export async function runBootstrap(
   const config = learnConfig();
   const seed = options.seed ?? 1;
   const perProject = options.perProject ?? 8;
-  const model = options.model ?? config.model;
+  const model = options.model ?? learnApiModel(config.model);
   const concurrency = options.concurrency ?? config.concurrency;
   const runAgentFn = options.runAgent ?? runAgent;
   const textModel = options.textModel ?? defaultTextModel;

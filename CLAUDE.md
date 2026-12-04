@@ -67,6 +67,8 @@ src/
   derived-text.ts        # removes the digest lines and topic statements that cite deleted exchanges (sync, index, repair, prune); imports digest-db.ts, topic-format.ts and topic-db.ts
   exclusion-marker.ts    # the DO NOT INDEX marker scan of sync, index, verify and backfill (message text only); imports fs, constants.ts and content-text.ts
   fs-retry.ts            # rename that retries a Windows sharing violation (EPERM, EBUSY); imports only fs
+  models-file.ts         # reader and schema check of models.yaml (package `yaml`); no model name in the module
+  models.ts              # the model roles: variable of the tool, then the file, then an error; the file is read one time for each path
   summarizer.ts          # Claude Agent SDK calls; persistSession: false guard
   claude-bin.ts          # EPISODIC_MEMORY_CLAUDE_BIN: the Claude Code executable, probed against the SDK floor; Node built-ins only
   deferral.ts            # deferralDetail: a GPU reservation, an unusable executable, a failed login or an Ollama outage defers the model work

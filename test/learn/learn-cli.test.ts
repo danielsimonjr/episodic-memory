@@ -11,6 +11,7 @@ import { openKnowledgeStore, type KnowledgeStore } from '../../src/learn/knowled
 import { insertKnowledgeEntry } from '../../src/learn/knowledge-db.js';
 import { createRun, listTasks, listAttempts, getRun, latestRun } from '../../src/learn/learning-db.js';
 import { ClaudeBinError } from '../../src/claude-bin.js';
+import { resetModelsCache } from '../../src/models.js';
 import { acquireLock, releaseLock } from '../../src/lockfile.js';
 import { getLearnLockPath } from '../../src/learn/learn-lock.js';
 import { getIndexDir } from '../../src/paths.js';
@@ -603,9 +604,13 @@ describe('runLearnCli without a usable Claude Code executable', () => {
   for (const command of [['solve', '--split', 'train'], ['bootstrap'], ['improve']]) {
     it(`learn ${command[0]} on the ollama backend with no local model exits 1 before the lock`, async () => {
       const before = process.env.EPISODIC_MEMORY_LEARN_BACKEND;
+      const beforeFile = process.env.EPISODIC_MEMORY_MODELS_FILE;
       process.env.EPISODIC_MEMORY_LEARN_BACKEND = 'ollama';
       delete process.env.EPISODIC_MEMORY_LEARN_OLLAMA_MODEL;
       process.env.EPISODIC_MEMORY_OLLAMA_MODEL = '';
+      // The models file has no summarize role, so no model names the local model.
+      process.env.EPISODIC_MEMORY_MODELS_FILE = path.join(import.meta.dirname, '..', 'fixtures', 'models-no-roles.yaml');
+      resetModelsCache();
       const cap = capture();
       let code: number;
       try {
@@ -613,9 +618,11 @@ describe('runLearnCli without a usable Claude Code executable', () => {
       } finally {
         if (before === undefined) delete process.env.EPISODIC_MEMORY_LEARN_BACKEND;
         else process.env.EPISODIC_MEMORY_LEARN_BACKEND = before;
+        process.env.EPISODIC_MEMORY_MODELS_FILE = beforeFile;
+        resetModelsCache();
       }
       expect(code).toBe(1);
-      expect(cap.stderr()).toMatch(/ollama backend needs EPISODIC_MEMORY_LEARN_OLLAMA_MODEL/);
+      expect(cap.stderr()).toMatch(/role "summarize" is not in the file/);
       expect(latestRun(learning)).toBeNull();
     });
   }

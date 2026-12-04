@@ -87,11 +87,18 @@ function copyCodexAuth(targetCodexHome) {
   }
 }
 
-function writeBaseConfig(codexHome) {
+/** The Codex model of the run: the `codex-e2e` role of the models file (EPISODIC_MEMORY_MODELS_FILE, else the shipped file). */
+async function codexModel() {
+  const { readModelsFile, resolveModelsPath, resolveRole } = await import('../dist/models-file.js');
+  return resolveRole(readModelsFile(resolveModelsPath()), 'codex-e2e').model;
+}
+
+async function writeBaseConfig(codexHome) {
+  const model = await codexModel();
   fs.mkdirSync(codexHome, { recursive: true });
   fs.writeFileSync(
     path.join(codexHome, 'config.toml'),
-    `model = "gpt-5.5"
+    `model = "${model}"
 approval_policy = "never"
 sandbox_mode = "read-only"
 
@@ -299,7 +306,7 @@ async function main() {
 
   copyPlugin(pluginRoot);
   copyCodexAuth(codexHome);
-  writeBaseConfig(codexHome);
+  await writeBaseConfig(codexHome);
 
   const env = {
     ...process.env,

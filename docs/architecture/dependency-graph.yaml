@@ -2,9 +2,9 @@ metadata:
   name: episodic-memory
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 337
+  totalFiles: 343
   totalModules: 4
-  totalExports: 800
+  totalExports: 831
 modules:
   src:
     cli/digest-hook.js:
@@ -340,10 +340,13 @@ modules:
           imports:
             - ClaudeBinError
           typeOnly: false
+        - file: src/models-file.ts
+          imports:
+            - ModelsFileError
+          typeOnly: false
         - file: src/ollama-backend.ts
           imports:
             - GpuReservedError
-            - OllamaModelMissingError
             - OllamaUnavailableError
           typeOnly: false
       exports:
@@ -1180,6 +1183,16 @@ modules:
             - STRIPPED_CREDENTIAL_ENV
             - withoutCredentials
           typeOnly: false
+        - file: src/models-file.ts
+          imports:
+            - ModelsFileError
+          typeOnly: false
+        - file: src/models.ts
+          imports:
+            - ollamaHostUrl
+            - summarizeRole
+            - learnOllamaModel
+          typeOnly: false
         - file: src/learn/learn-config.ts
           imports:
             - learnConfig
@@ -1263,6 +1276,10 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: src/models.ts
+          imports:
+            - learnApiModel
+          typeOnly: false
         - file: src/sqlite.ts
           imports:
             - Database
@@ -1388,6 +1405,11 @@ modules:
       nodeDependencies:
         - path
       internalDependencies:
+        - file: src/models.ts
+          imports:
+            - learnApiModel
+            - learnOllamaModel
+          typeOnly: false
         - file: src/sqlite.ts
           imports:
             - Database
@@ -1725,6 +1747,10 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: src/models.ts
+          imports:
+            - learnApiModel
+          typeOnly: false
         - file: src/learn/learn-config.ts
           imports:
             - learnConfig
@@ -1989,6 +2015,10 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: src/models.ts
+          imports:
+            - learnApiModel
+          typeOnly: false
         - file: src/learn/learn-config.ts
           imports:
             - learnConfig
@@ -2513,6 +2543,10 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: src/models.ts
+          imports:
+            - learnApiModel
+          typeOnly: false
         - file: src/learn/learn-config.ts
           imports:
             - learnConfig
@@ -2772,6 +2806,58 @@ modules:
           typeOnly: false
       exports:
         - main
+    src/models-file.ts:
+      externalDependencies:
+        - yaml
+      nodeDependencies:
+        - node:fs
+        - node:url
+      internalDependencies: []
+      exports:
+        - MODELS_FILE_ENV
+        - SCHEMA_VERSION
+        - PROVIDERS
+        - Provider
+        - MAX_NUM_CTX
+        - Host
+        - Role
+        - ModelsFile
+        - ResolvedRole
+        - RoleOverride
+        - ModelsFileError
+        - shippedModelsPath
+        - resolveModelsPath
+        - readModelsFile
+        - parseModelsFile
+        - resolveRole
+    src/models.ts:
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/models-file.ts
+          imports:
+            - MAX_NUM_CTX
+            - ModelsFileError
+            - readModelsFile
+            - resolveModelsPath
+            - resolveRole
+            - ModelsFile
+            - ResolvedRole
+          typeOnly: false
+      exports:
+        - ROLE_SUMMARIZE
+        - ROLE_SUMMARIZE_API
+        - ROLE_SUMMARIZE_API_FALLBACK
+        - ROLE_LEARN_API
+        - ROLE_CODEX_E2E
+        - OLLAMA_NUM_CTX_ENV
+        - resetModelsCache
+        - loadModels
+        - summarizeRole
+        - ollamaHostUrl
+        - apiModel
+        - learnApiModel
+        - learnOllamaModel
     src/node-floor.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -2796,12 +2882,15 @@ modules:
             - envPositiveInt
             - OLLAMA_MAX_PROMPT_CHARS_DEFAULT
           typeOnly: false
+        - file: src/models.ts
+          imports:
+            - ollamaHostUrl
+            - summarizeRole
+          typeOnly: false
       exports:
-        - OllamaModelMissingError
         - GpuReservedError
         - OLLAMA_UNAVAILABLE_PREFIX
         - ollamaOutageHost
-        - ollamaModelName
         - OllamaUnavailableError
         - summarizerBackend
         - stripThinking
@@ -3098,9 +3187,16 @@ modules:
             - summarizerBackend
             - callOllama
             - GpuReservedError
-            - ollamaModelName
             - ollamaMaxPromptChars
             - OllamaCallOptions
+          typeOnly: false
+        - file: src/models.ts
+          imports:
+            - ROLE_LEARN_API
+            - ROLE_SUMMARIZE_API
+            - ROLE_SUMMARIZE_API_FALLBACK
+            - apiModel
+            - summarizeRole
           typeOnly: false
         - file: src/claude-bin.ts
           imports:
@@ -4574,6 +4670,10 @@ modules:
           imports:
             - '*'
           typeOnly: false
+        - file: src/models.ts
+          imports:
+            - '*'
+          typeOnly: false
       exports: []
     test/digest-prompt-budget.test.ts:
       externalDependencies:
@@ -5538,6 +5638,16 @@ modules:
         - node:module
       internalDependencies: []
       exports: []
+    test/helpers/model-names.ts:
+      externalDependencies: []
+      nodeDependencies:
+        - node:fs
+        - node:path
+      internalDependencies: []
+      exports:
+        - modelNameHits
+        - sourceFiles
+        - scan
     test/hooks.test.ts:
       externalDependencies:
         - vitest
@@ -5774,6 +5884,10 @@ modules:
         - file: test/test-utils.ts
           imports:
             - safeRmSync
+          typeOnly: false
+        - file: src/models.ts
+          imports:
+            - resetModelsCache
           typeOnly: false
       exports: []
     test/learn/agent-runner.test.ts:
@@ -6189,6 +6303,10 @@ modules:
         - file: src/claude-bin.ts
           imports:
             - ClaudeBinError
+          typeOnly: false
+        - file: src/models.ts
+          imports:
+            - resetModelsCache
           typeOnly: false
         - file: src/lockfile.ts
           imports:
@@ -7256,6 +7374,84 @@ modules:
             - '*'
           typeOnly: false
       exports: []
+    test/model-names.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - node:fs
+        - node:os
+        - node:path
+        - node:url
+      internalDependencies:
+        - file: src/models-file.ts
+          imports:
+            - readModelsFile
+            - shippedModelsPath
+          typeOnly: false
+        - file: test/helpers/model-names.ts
+          imports:
+            - modelNameHits
+            - scan
+            - sourceFiles
+          typeOnly: false
+      exports: []
+    test/models-file.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - node:assert/strict
+        - node:fs
+        - node:os
+        - node:path
+      internalDependencies:
+        - file: src/models-file.ts
+          imports:
+            - MODELS_FILE_ENV
+            - ModelsFileError
+            - parseModelsFile
+            - readModelsFile
+            - resolveModelsPath
+            - resolveRole
+            - shippedModelsPath
+          typeOnly: false
+      exports: []
+    test/models.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - node:fs
+        - node:os
+        - node:path
+      internalDependencies:
+        - file: src/models-file.ts
+          imports:
+            - ModelsFileError
+            - '*'
+          typeOnly: false
+        - file: src/models.ts
+          imports:
+            - OLLAMA_NUM_CTX_ENV
+            - apiModel
+            - learnOllamaModel
+            - ollamaHostUrl
+            - resetModelsCache
+            - summarizeRole
+            - '*'
+          typeOnly: false
+        - file: src/ollama-backend.ts
+          imports:
+            - callOllama
+          typeOnly: false
+        - file: src/deferral.ts
+          imports:
+            - deferralDetail
+          typeOnly: false
+        - file: src/summarizer.ts
+          imports:
+            - digestModelLabel
+            - resolveLearnModels
+          typeOnly: false
+      exports: []
     test/multi-concept.test.ts:
       externalDependencies:
         - vitest
@@ -7292,13 +7488,21 @@ modules:
     test/ollama-backend.test.ts:
       externalDependencies:
         - vitest
-      nodeDependencies: []
+      nodeDependencies:
+        - node:path
       internalDependencies:
         - file: src/ollama-backend.ts
           imports:
             - summarizerBackend
             - callOllama
             - stripThinking
+          typeOnly: false
+        - file: src/models.ts
+          imports:
+            - resetModelsCache
+          typeOnly: false
+        - file: src/models-file.ts
+          imports:
             - '*'
           typeOnly: false
         - file: src/deferral.ts
@@ -7945,7 +8149,8 @@ modules:
     test/summarizer-options.test.ts:
       externalDependencies:
         - vitest
-      nodeDependencies: []
+      nodeDependencies:
+        - node:path
       internalDependencies:
         - file: src/summarizer.ts
           imports:
@@ -7957,6 +8162,10 @@ modules:
             - resolveLearnModels
             - runCodexCommand
             - shouldSkipReentrantSync
+            - '*'
+          typeOnly: false
+        - file: src/models.ts
+          imports:
             - '*'
           typeOnly: false
       exports: []
@@ -8397,8 +8606,10 @@ modules:
       nodeDependencies:
         - node:os
         - node:path
+        - node:url
       internalDependencies: []
       exports:
+        - TEST_MODELS_FILE
         - TEST_ENV
     test/test-indexer.ts:
       externalDependencies: []
@@ -8860,13 +9071,13 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 337
-  totalSourceFiles: 337
+  totalTypeScriptFiles: 343
+  totalSourceFiles: 343
   totalModules: 4
-  totalLinesOfCode: 71913
-  totalExports: 800
+  totalLinesOfCode: 73006
+  totalExports: 831
   entryRoots: 6
-  reachableFiles: 58
+  reachableFiles: 60
   dormantFiles: 61
   orphanedFiles: 15
   testOnlyFiles: 46
@@ -8881,11 +9092,11 @@ statistics:
   runtimeFilesInCycles: 0
   typeOnlyFilesInCycles: 2
   totalClasses: 15
-  totalInterfaces: 166
-  totalFunctions: 460
+  totalInterfaces: 171
+  totalFunctions: 474
   totalTypeGuards: 15
   totalEnums: 0
-  totalConstants: 104
+  totalConstants: 115
   totalReExports: 9
 reachability:
   roots:
@@ -8895,7 +9106,7 @@ reachability:
     - src/mcp-server.ts
     - test/setup-env.ts
     - test/global-setup.ts
-  reachableCount: 58
+  reachableCount: 60
   dormantCount: 61
   orphaned:
     - cli/digest-hook.js

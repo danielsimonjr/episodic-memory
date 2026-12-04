@@ -68,7 +68,7 @@ export function learnConfig() {
     const approve = approveRaw !== undefined && APPROVE_MODES.includes(approveRaw)
         ? approveRaw
         : 'instructions';
-    const model = raw('MODEL') ?? 'sonnet';
+    const model = raw('MODEL') ?? '';
     const backend = raw('BACKEND') === 'claude' ? 'claude' : 'ollama';
     const ollamaModel = raw('OLLAMA_MODEL') ?? (process.env.EPISODIC_MEMORY_OLLAMA_MODEL ?? '').trim();
     const maxUsd = amount('MAX_USD', 5);

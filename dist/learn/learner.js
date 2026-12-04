@@ -34,6 +34,7 @@
  * retires the merged version and writes the child's body again; the merged row
  * stays readable.
  */
+import { learnApiModel } from '../models.js';
 import { learnConfig } from './learn-config.js';
 import { indexExchangeResolver } from './bootstrap.js';
 import { gateEntry } from './knowledge-gate.js';
@@ -287,7 +288,7 @@ function newestAttempt(dbs, runId, snapshotId, taskId) {
  */
 export async function runLearn(dbs, options) {
     const config = learnConfig();
-    const model = options.model ?? config.model;
+    const model = options.model ?? learnApiModel(config.model);
     const pids = options.pids ?? NO_PIDS;
     const textModel = options.textModel ?? defaultTextModel;
     const budget = options.budget;

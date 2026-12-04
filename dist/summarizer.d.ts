@@ -97,9 +97,9 @@ export declare function buildCodexSummarizerCommand(args: {
 }): CodexSummarizerCommand;
 /** Options for one Claude text call. Omitted values read the environment. */
 export interface CallClaudeOptions {
-    /** Model for the primary attempt. Default: `EPISODIC_MEMORY_API_MODEL || 'haiku'`. */
+    /** Model for the primary attempt. Default: `EPISODIC_MEMORY_API_MODEL`, else the `summarize-api` role of the models file. */
     model?: string;
-    /** Model for the retry. Default: `EPISODIC_MEMORY_API_MODEL_FALLBACK || 'sonnet'`. */
+    /** Model for the retry. Default: `EPISODIC_MEMORY_API_MODEL_FALLBACK`, else the `summarize-api-fallback` role of the models file. */
     fallbackModel?: string;
     /** Start on the fallback model. */
     useFallback?: boolean;
@@ -107,11 +107,11 @@ export interface CallClaudeOptions {
 /** Digest entry point: same backend, model and fallback choice as session summaries. */
 export declare function callDigestModel(prompt: string): Promise<string>;
 /**
- * The model name that a digest entry records: the Ollama model on the ollama backend, else the Claude model.
+ * The model name that a digest entry records: the model of the `summarize` role on the ollama backend, else the Claude model of the `summarize-api` role.
  *
  * The label names the configured model. When the Ollama call falls back to a Claude model, the label still names the Ollama model.
- * The Ollama backend has no default model, so with the variable unset the label names the fallback model.
- * With no fallback model either, no digest is written; the label is then `ollama`, never an empty string.
+ * When the models file fails, no role gives a model and the call fails the same way. A digest written then comes from the Ollama fallback model.
+ * With no fallback model either, no digest is written; the label is then the name of the backend, never an empty string.
  */
 export declare function digestModelLabel(): string;
 /**
@@ -125,7 +125,7 @@ export declare function promptBudgetChars(): number;
 /**
  * Return the model and the retry model for learning calls.
  *
- * The learn model reads EPISODIC_MEMORY_LEARN_MODEL. The retry model reads EPISODIC_MEMORY_API_MODEL_FALLBACK, which the digest also reads. Both default to `sonnet`. A blank value counts as unset.
+ * The learn model reads EPISODIC_MEMORY_LEARN_MODEL. The retry model reads EPISODIC_MEMORY_API_MODEL_FALLBACK, which the digest also reads. Both default to the roles `learn-api` and `summarize-api-fallback` of the models file. A blank value counts as unset.
  *
  * callLearnModel uses these models for text-only learning calls when the backend is not ollama. The learn model does not change the digest model.
  *

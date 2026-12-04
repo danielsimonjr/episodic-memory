@@ -62,6 +62,19 @@ The plugin automatically:
 - Makes your conversation history searchable via natural language
 - Loads a short, cited block of learned hints at session start when self-improving memory is turned on
 
+### Setup: configure the models file
+
+After the install, do these steps:
+
+1. Configure the models file. Episodic-memory reads every model name from one file, `models.yaml`. The file ships in the plugin folder. The shipped values are the example of one installation. Do not use them without a check.
+2. Copy `models.yaml` to a folder outside the plugin folder. A plugin update then does not overwrite your edit.
+3. Set `EPISODIC_MEMORY_MODELS_FILE` to the path of your copy. A blank value counts as absent, and the shipped file is then read.
+4. In your copy, set the `url` of the `local` host to your Ollama server.
+5. In your copy, set the `model` of each role to a model that its host holds. A model that the host does not hold is an error at the first request.
+6. Run `episodic-memory sync`. A file that is missing, invalid or without a role stops the model work with an error that names the path. No summary is lost: the work waits for the next run.
+
+See [The models file](#the-models-file) for the format and for the environment variables that replace one value.
+
 ### As a Codex plugin
 
 This repository includes a Codex plugin manifest at `.codex-plugin/plugin.json`.
@@ -185,10 +198,10 @@ By default, episodic-memory uses your Claude Code authentication for Claude Code
 To route summarization through a custom Anthropic-compatible endpoint or override the model:
 
 ```bash
-# Override model (default: haiku)
+# Override model (default: the summarize-api role of the models file)
 export EPISODIC_MEMORY_API_MODEL=opus
 
-# Override fallback model on error (default: sonnet)
+# Override fallback model on error (default: the summarize-api-fallback role of the models file)
 export EPISODIC_MEMORY_API_MODEL_FALLBACK=sonnet
 
 # Route through custom endpoint (the token is the only explicit opt-in; an inherited Anthropic key is never passed on).
@@ -235,16 +248,50 @@ The local backend is the default. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude` se
 
 ```bash
 export EPISODIC_MEMORY_SUMMARIZER_BACKEND=ollama        # default; claude selects the subscription backend
-export EPISODIC_MEMORY_OLLAMA_MODEL=qwen3.8:27b        # required; no default
-export EPISODIC_MEMORY_OLLAMA_URL=http://localhost:11434 # default
+export EPISODIC_MEMORY_OLLAMA_MODEL=<model>   # replaces the model of the summarize role
+export EPISODIC_MEMORY_OLLAMA_URL=<url>       # replaces the URL of the host of the summarize role
+export EPISODIC_MEMORY_OLLAMA_NUM_CTX=<n>     # replaces the context length of the summarize role
 ```
 
-- The model is required. A shared Ollama host holds one model, so a default would evict another client's model.
+- The model, the host URL and the context length come from the `summarize` role of the models file ([The models file](#the-models-file)). Each variable replaces one value. A blank variable counts as absent. The request sends the context length as `options.num_ctx`.
+- Name a model that the host holds. A model load can evict the models that another client keeps on a shared host.
 - Plain `http` is accepted only for localhost. To use a model on another machine, tunnel it: `ssh -N -L 11434:localhost:11434 <host>`.
 - Prompts are cut to `EPISODIC_MEMORY_OLLAMA_MAX_PROMPT_CHARS` (default 24000).
 - An Ollama outage defers the work and counts no attempt. An outage is a refused or unresolvable connection, an HTTP 502, 503 or 504, or an HTTP 500 whose body reports that the server could not start the model. Every other HTTP error and a timeout count as a failed attempt.
-- `EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL` names a Claude model (for example `haiku`) for one retry when an Ollama call fails. The retry covers summaries, the digest and text-only learning calls. When the variable is unset, the Ollama error propagates. A GPU reservation never falls back: it defers the work.
+- `EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL` names a Claude model (for example a Claude alias) for one retry when an Ollama call fails. The retry covers summaries, the digest and text-only learning calls. When the variable is unset, the Ollama error propagates. A GPU reservation never falls back: it defers the work.
 - The backend waits while another agent holds the shared GPU. The fleet reservation file names the holder. The `FLEET_GPU_RESERVATION` variable sets its path. The package has no default path. When the variable is unset, the GPU counts as free. While the file names a holder, four things happen. The SessionStart hook skips the sync. A running sync asks for no summary. The archive backfill pauses. The digest writes nothing. The queue stays as it is and no attempt counts. A missing file means the GPU is free. The GPU counts as reserved when the file cannot be read, is not valid JSON, or holds the text `null`. The message then names the cause and the path.
+
+### The models file
+
+`models.yaml` names every model that episodic-memory calls through a model server or a model service. No source file holds a model name, a context length or a server address.
+
+```yaml
+schema: 1
+hosts:
+  local: { provider: ollama, url: "http://127.0.0.1:11434" }
+  cloud: { provider: anthropic }
+roles:
+  summarize: { model: "<a model that the host holds>", num_ctx: 8192, host: local }
+  summarize-api: { model: "<a Claude alias>", host: cloud }
+```
+
+- **Location.** The file ships as `models.yaml` in the package root. `EPISODIC_MEMORY_MODELS_FILE` names another file. A blank value counts as absent.
+- **Hosts.** A host has a `provider`: `ollama`, `anthropic`, `openai` or `google`. An `ollama` host has an `http` or `https` URL.
+- **Roles.** A role has a `model` and the name of a `host`. A role of an `ollama` host has a `num_ctx`.
+
+| Role | Used for | Replaced by |
+| --- | --- | --- |
+| `summarize` | Summaries, the digest, the topic documents and the learn calls of the ollama backend | `EPISODIC_MEMORY_OLLAMA_MODEL`, `EPISODIC_MEMORY_OLLAMA_NUM_CTX`, `EPISODIC_MEMORY_OLLAMA_URL` |
+| `summarize-api` | The first attempt of the Claude backend | `EPISODIC_MEMORY_API_MODEL` |
+| `summarize-api-fallback` | The retry of the Claude backend, and the retry of the learn calls | `EPISODIC_MEMORY_API_MODEL_FALLBACK` |
+| `learn-api` | The learn calls of the Claude backend | `EPISODIC_MEMORY_LEARN_MODEL` |
+| `codex-e2e` | The manual Codex end-to-end script only | none |
+
+For each value, the first source that has a value wins: the environment variable, then the file. When neither has a value, the call stops with an error that names the role and the path. An invalid `EPISODIC_MEMORY_OLLAMA_NUM_CTX` is an error that names the variable and the value. The file is checked in full when a run reads it, and a run reads it one time. An edit of the file therefore takes effect at the next run.
+
+An error of the models file defers the model work like an Ollama outage: the step counts no attempt and the queue waits.
+
+The embedding model is not in the file. It is a pinned model with a checked hash. The index records it, and the embedding runs inside the process (see [Embedding model](#embedding-model)).
 
 ### Backfilling the archive
 
@@ -434,11 +481,11 @@ Every setting is read at call time and ignored when absent, not a positive numbe
 | Variable | Default | Meaning |
 |---|---|---|
 | `EPISODIC_MEMORY_LEARN` | unset (off) | Set to `1` to let the feature read learned state, register a working `skills` tool and run `learn` commands |
-| `EPISODIC_MEMORY_LEARN_MODEL` | `sonnet` | Model for every learning call: solver, learner, judge and task generation. Falls back to `EPISODIC_MEMORY_API_MODEL_FALLBACK` (default `sonnet`) on error; the digest and summary models are unaffected |
+| `EPISODIC_MEMORY_LEARN_MODEL` | the `learn-api` role of the models file | Model for every learning call: solver, learner, judge and task generation. Falls back to `EPISODIC_MEMORY_API_MODEL_FALLBACK` (default: the `summarize-api-fallback` role) on error; the digest and summary models are unaffected |
 | `EPISODIC_MEMORY_LEARN_APPROVE` | `instructions` | Approval mode: `instructions` (instructions need `learn approve`; skills activate on validation), `all` (both need approval), `none` (both activate on validation) |
 | `EPISODIC_MEMORY_LEARN_MAX_CALLS` | `200` | Subprocess calls per run. The baseline is computed first; a run that cannot afford it refuses to start, and a run that spends past it stops with status `stopped` |
 | `EPISODIC_MEMORY_LEARN_BACKEND` | `ollama` | Model backend of the learn agent calls. `ollama` runs the agent on a local model through the Anthropic Messages endpoint of `EPISODIC_MEMORY_OLLAMA_URL`, charges $0, and sends no call while the fleet GPU is reserved. `claude` runs the agent on the Claude subscription login. Neither backend uses an API key: the child environment never carries `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`, and a run stops when the SDK reports an API key as its credential source |
-| `EPISODIC_MEMORY_LEARN_OLLAMA_MODEL` | `EPISODIC_MEMORY_OLLAMA_MODEL` | Local model of the `ollama` backend. With no model, the learn agent call refuses to start |
+| `EPISODIC_MEMORY_LEARN_OLLAMA_MODEL` | `EPISODIC_MEMORY_OLLAMA_MODEL` | Local model of the `ollama` backend. With no variable, the model of the `summarize` role applies |
 | `EPISODIC_MEMORY_LEARN_MAX_USD` | `5` | USD spent per run on training. Before each call, the run reserves the per-call cap ($1). The run refuses the call when the spent USD plus the reservations of the running calls plus the new reservation would pass the cap, and stops with status `stopped`. A call with no reported cost or a failed call counts as the per-call cap |
 | `EPISODIC_MEMORY_LEARN_HELDOUT_MAX_USD` | `EPISODIC_MEMORY_LEARN_MAX_USD` | USD cap of the final held-out measurement, enforced the same way. The report prints the held-out spend on its own line |
 | `EPISODIC_MEMORY_LEARN_MAX_MINUTES` | `60` | Wall-clock a real run is expected to fit. Not a hard stop. A live run refreshes its lock, so the 2-hour stale timeout of the lock reclaims only the lock of a stopped run |

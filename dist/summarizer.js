@@ -7,7 +7,7 @@ import { createInterface } from 'readline';
 import { commandInvocation } from './win-command.js';
 import { codexVersionRequirementMessage, parseCodexCliVersion, versionMeetsMinimum, } from './codex-support.js';
 import { validateApiBaseUrl } from './api-endpoint.js';
-import { summarizerBackend, callOllama, GpuReservedError, ollamaMaxPromptChars } from './ollama-backend.js';
+import { summarizerBackend, callOllama, GpuReservedError, SummarizerOffError, ollamaMaxPromptChars } from './ollama-backend.js';
 import { ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, apiModel, summarizeRole } from './models.js';
 import { ClaudeBinError, claudeExecutableOption } from './claude-bin.js';
 import { ClaudeAuthError, deferralDetail, isClaudeAuthFailure } from './deferral.js';
@@ -356,10 +356,11 @@ async function callOllamaWithFallback(prompt, opts = {}) {
  *
  * `requireSummaryBlock` is true for the conversation-summary prompts. These prompts ask for a `<summary>` block.
  */
-function callModel(prompt, requireSummaryBlock = true) {
-    return summarizerBackend() === 'ollama'
-        ? callOllamaWithFallback(prompt, { requireSummaryBlock })
-        : callClaude(prompt);
+async function callModel(prompt, requireSummaryBlock = true) {
+    const backend = summarizerBackend();
+    if (backend === 'off')
+        throw new SummarizerOffError();
+    return backend === 'ollama' ? callOllamaWithFallback(prompt, { requireSummaryBlock }) : callClaude(prompt);
 }
 /** Digest entry point: same backend, model and fallback choice as session summaries. */
 export function callDigestModel(prompt) {
@@ -415,8 +416,11 @@ export function resolveLearnModels(env = process.env) {
  * through here. A tool-using solver or learner is an SDK subprocess and does not
  * use this switch. The ollama backend makes text calls only.
  */
-export function callLearnModel(prompt) {
-    if (summarizerBackend() === 'ollama') {
+export async function callLearnModel(prompt) {
+    const backend = summarizerBackend();
+    if (backend === 'off')
+        throw new SummarizerOffError();
+    if (backend === 'ollama') {
         // Learn prompts ask for JSON or plain text, not a <summary> block. Each caller parses its reply.
         return callOllamaWithFallback(prompt, { requireSummaryBlock: false });
     }
@@ -743,6 +747,9 @@ export async function summarizeConversation(exchanges, sessionId) {
             return 'Trivial conversation with no substantive content.';
         }
     }
+    // The Codex path calls a model too, so the off backend defers before it.
+    if (summarizerBackend() === 'off')
+        throw new SummarizerOffError();
     const codexSessionId = getCodexSessionId(exchanges, sessionId);
     if (codexSessionId) {
         try {

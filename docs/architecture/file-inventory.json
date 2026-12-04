@@ -1,11 +1,11 @@
 {
-  "totalFiles": 343,
+  "totalFiles": 344,
   "byDisposition": {
     "reachable": 56,
     "build-entry": 4,
     "test-only": 46,
     "orphan": 15,
-    "test": 215,
+    "test": 216,
     "tool": 5,
     "config": 2,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "src": 121,
     "tools": 5,
-    "tests": 215,
+    "tests": 216,
     "config": 2
   },
   "byPackage": {
-    "(root)": 230,
+    "(root)": 231,
     "episodic-memory": 113
   },
   "files": [
@@ -202,7 +202,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 71
+      "loc": 72
     },
     {
       "file": "src/deps-health.ts",
@@ -692,7 +692,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 277
+      "loc": 298
     },
     {
       "file": "src/orphan-reaper.ts",
@@ -797,7 +797,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 941
+      "loc": 946
     },
     {
       "file": "src/summary-sentinel.ts",
@@ -2093,6 +2093,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 100
+    },
+    {
+      "file": "test/summarizer-backend-off.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 42
     },
     {
       "file": "test/summarizer-claude-path.test.ts",

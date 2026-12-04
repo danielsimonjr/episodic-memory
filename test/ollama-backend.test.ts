@@ -38,7 +38,7 @@ describe('summarizerBackend', () => {
     delete process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND;
     expect(summarizerBackend()).toBe('ollama');
     process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = 'something-else';
-    expect(summarizerBackend()).toBe('ollama');
+    expect(() => summarizerBackend()).toThrow(/EPISODIC_MEMORY_SUMMARIZER_BACKEND.*something-else/);
     process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = ' CLAUDE ';
     expect(summarizerBackend()).toBe('claude');
   });

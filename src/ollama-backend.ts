@@ -142,15 +142,36 @@ export class OllamaUnavailableError extends Error {
 }
 
 /**
- * Returns `claude` when `EPISODIC_MEMORY_SUMMARIZER_BACKEND` is `claude`, ignoring letter case and surrounding spaces.
- *
- * Returns `ollama` (the local default) for every other value, including an unset variable.
- * The claude backend runs on the Claude subscription login only; no backend bills an API key.
+ * The summarizer backend is `off`: `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off`.
+ * Every model call of the summaries, the digest, the topic documents and the learn text calls defers and counts no attempt.
+ * The queue waits until the variable names a backend.
  */
-export function summarizerBackend(): 'claude' | 'ollama' {
-  return (process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND || '').trim().toLowerCase() === 'claude'
-    ? 'claude'
-    : 'ollama';
+export class SummarizerOffError extends Error {
+  /** The one-line reason for the logs and the sync report. */
+  readonly detail: string;
+
+  constructor() {
+    const detail = 'summaries are off (EPISODIC_MEMORY_SUMMARIZER_BACKEND=off); the work stays queued';
+    super(detail);
+    this.name = 'SummarizerOffError';
+    this.detail = detail;
+  }
+}
+
+/**
+ * The backend that `EPISODIC_MEMORY_SUMMARIZER_BACKEND` selects, ignoring letter case and surrounding spaces.
+ *
+ * `ollama` is the default for an unset or blank variable. `claude` selects the Claude subscription login.
+ * `off` defers every model call (`SummarizerOffError`).
+ * The claude backend runs on the Claude subscription login only; no backend bills an API key.
+ *
+ * @throws Error when the variable holds any other value. The message names the variable and the value.
+ */
+export function summarizerBackend(): 'claude' | 'ollama' | 'off' {
+  const value = (process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND || '').trim().toLowerCase();
+  if (value === '') return 'ollama';
+  if (value === 'ollama' || value === 'claude' || value === 'off') return value;
+  throw new Error(`EPISODIC_MEMORY_SUMMARIZER_BACKEND must be ollama, claude or off, and the value is "${value}"`);
 }
 
 /** Drop <think>...</think> blocks that a reasoning model may emit before its answer. */

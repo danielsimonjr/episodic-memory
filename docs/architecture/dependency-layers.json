@@ -823,7 +823,8 @@
             "imports": [
               "GpuReservedError",
               "OllamaModelNotFoundError",
-              "OllamaUnavailableError"
+              "OllamaUnavailableError",
+              "SummarizerOffError"
             ]
           }
         ],
@@ -2771,6 +2772,7 @@
           "OLLAMA_UNAVAILABLE_PREFIX",
           "ollamaOutageHost",
           "OllamaUnavailableError",
+          "SummarizerOffError",
           "summarizerBackend",
           "stripThinking",
           "ollamaMaxPromptChars",
@@ -2779,7 +2781,8 @@
         "classes": [
           "OllamaModelNotFoundError",
           "GpuReservedError",
-          "OllamaUnavailableError"
+          "OllamaUnavailableError",
+          "SummarizerOffError"
         ],
         "interfaces": [
           "OllamaCallOptions"
@@ -3375,6 +3378,7 @@
               "summarizerBackend",
               "callOllama",
               "GpuReservedError",
+              "SummarizerOffError",
               "ollamaMaxPromptChars",
               "OllamaCallOptions"
             ]

@@ -347,7 +347,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `./claude-bin.js` | `ClaudeBinError` | Import |
 | `./models-file.js` | `ModelsFileError` | Import |
-| `./ollama-backend.js` | `GpuReservedError, OllamaModelNotFoundError, OllamaUnavailableError` | Import |
+| `./ollama-backend.js` | `GpuReservedError, OllamaModelNotFoundError, OllamaUnavailableError, SummarizerOffError` | Import |
 
 **Exports:**
 - Classes: `ClaudeAuthError`
@@ -1000,7 +1000,7 @@ The codebase is organized into the following modules:
 | `./models.js` | `ollamaHostUrl, summarizeRole` | Import |
 
 **Exports:**
-- Classes: `OllamaModelNotFoundError`, `GpuReservedError`, `OllamaUnavailableError`
+- Classes: `OllamaModelNotFoundError`, `GpuReservedError`, `OllamaUnavailableError`, `SummarizerOffError`
 - Interfaces: `OllamaCallOptions`
 - Functions: `ollamaOutageHost`, `summarizerBackend`, `stripThinking`, `ollamaMaxPromptChars`, `callOllama`
 - Constants: `OLLAMA_UNAVAILABLE_PREFIX`
@@ -1236,7 +1236,7 @@ The codebase is organized into the following modules:
 | `./win-command.js` | `commandInvocation` | Import |
 | `./codex-support.js` | `codexVersionRequirementMessage, parseCodexCliVersion, versionMeetsMinimum` | Import |
 | `./api-endpoint.js` | `validateApiBaseUrl` | Import |
-| `./ollama-backend.js` | `summarizerBackend, callOllama, GpuReservedError, ollamaMaxPromptChars, OllamaCallOptions` | Import |
+| `./ollama-backend.js` | `summarizerBackend, callOllama, GpuReservedError, SummarizerOffError, ollamaMaxPromptChars, OllamaCallOptions` | Import |
 | `./models.js` | `ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, apiModel, summarizeRole` | Import |
 | `./claude-bin.js` | `ClaudeBinError, claudeExecutableOption` | Import |
 | `./deferral.js` | `ClaudeAuthError, deferralDetail, isClaudeAuthFailure` | Import |
@@ -2437,12 +2437,12 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 343 |
+| Total Source Files | 344 |
 | Subsystems | 4 |
-| Total Lines of Code | 73083 |
-| Total Exports | 832 |
+| Total Lines of Code | 73152 |
+| Total Exports | 833 |
 | Total Re-exports | 9 |
-| Total Classes | 16 |
+| Total Classes | 17 |
 | Total Interfaces | 171 |
 | Total Functions | 474 |
 | Total Type Guards | 15 |

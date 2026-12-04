@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 121,
-    "totalTestFiles": 203,
+    "totalTestFiles": 204,
     "testedCount": 98,
     "untestedCount": 23,
     "coveragePercent": "81.0",
@@ -240,6 +240,7 @@
       "test/models.test.ts",
       "test/ollama-backend.test.ts",
       "test/ollama-unavailable.test.ts",
+      "test/summarizer-backend-off.test.ts",
       "test/summarizer-claude-path.test.ts"
     ],
     "src/deps-health.ts": [
@@ -634,6 +635,7 @@
       "test/ollama-backend.test.ts",
       "test/ollama-plain-reply.test.ts",
       "test/ollama-unavailable.test.ts",
+      "test/summarizer-backend-off.test.ts",
       "test/summarizer-gpu-reservation.test.ts",
       "test/summarizer-ollama-fallback.test.ts",
       "test/summarizer-prompt-budget.test.ts",
@@ -786,6 +788,7 @@
       "test/real-sdk-guard.test.ts",
       "test/summarizer-all-chunks-fail.test.ts",
       "test/summarizer-api-env.test.ts",
+      "test/summarizer-backend-off.test.ts",
       "test/summarizer-claude-path.test.ts",
       "test/summarizer-gpu-reservation.test.ts",
       "test/summarizer-ollama-fallback.test.ts",
@@ -1616,6 +1619,11 @@
     "test/summarizer-api-env.test.ts": [
       "src/summarizer.ts",
       "src/reentrancy.ts"
+    ],
+    "test/summarizer-backend-off.test.ts": [
+      "src/deferral.ts",
+      "src/ollama-backend.ts",
+      "src/summarizer.ts"
     ],
     "test/summarizer-claude-path.test.ts": [
       "src/types.ts",

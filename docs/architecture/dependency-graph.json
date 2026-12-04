@@ -3,9 +3,9 @@
     "name": "episodic-memory",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 343,
+    "totalFiles": 344,
     "totalModules": 4,
-    "totalExports": 832
+    "totalExports": 833
   },
   "modules": {
     "src": {
@@ -491,7 +491,8 @@
             "imports": [
               "GpuReservedError",
               "OllamaModelNotFoundError",
-              "OllamaUnavailableError"
+              "OllamaUnavailableError",
+              "SummarizerOffError"
             ],
             "typeOnly": false
           }
@@ -4208,6 +4209,7 @@
           "OLLAMA_UNAVAILABLE_PREFIX",
           "ollamaOutageHost",
           "OllamaUnavailableError",
+          "SummarizerOffError",
           "summarizerBackend",
           "stripThinking",
           "OllamaCallOptions",
@@ -4632,6 +4634,7 @@
               "summarizerBackend",
               "callOllama",
               "GpuReservedError",
+              "SummarizerOffError",
               "ollamaMaxPromptChars",
               "OllamaCallOptions"
             ],
@@ -12077,6 +12080,38 @@
         ],
         "exports": []
       },
+      "test/summarizer-backend-off.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/deferral.ts",
+            "imports": [
+              "deferralDetail"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/ollama-backend.ts",
+            "imports": [
+              "summarizerBackend"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/summarizer.ts",
+            "imports": [
+              "callDigestModel",
+              "callLearnModel",
+              "summarizeConversation"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/summarizer-claude-path.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -13617,11 +13652,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 343,
-    "totalSourceFiles": 343,
+    "totalTypeScriptFiles": 344,
+    "totalSourceFiles": 344,
     "totalModules": 4,
-    "totalLinesOfCode": 73083,
-    "totalExports": 832,
+    "totalLinesOfCode": 73152,
+    "totalExports": 833,
     "entryRoots": 6,
     "reachableFiles": 60,
     "dormantFiles": 61,
@@ -13637,7 +13672,7 @@
     "typeOnlyCyclicComponents": 1,
     "runtimeFilesInCycles": 0,
     "typeOnlyFilesInCycles": 2,
-    "totalClasses": 16,
+    "totalClasses": 17,
     "totalInterfaces": 171,
     "totalFunctions": 474,
     "totalTypeGuards": 15,

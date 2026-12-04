@@ -183,7 +183,7 @@ async function commandTasks(dbs, argv, deps) {
     const config = learnConfig();
     const seed = optionNumber(argv, 'seed') ?? 1;
     // Task generation calls Claude Code unless the backend is ollama. `--check` calls no model.
-    if (!hasFlag(argv, 'check') && summarizerBackend() !== 'ollama' && !claudeReady(deps))
+    if (!hasFlag(argv, 'check') && summarizerBackend() === 'claude' && !claudeReady(deps))
         return 1;
     return underLock(deps, async () => {
         if (hasFlag(argv, 'check')) {

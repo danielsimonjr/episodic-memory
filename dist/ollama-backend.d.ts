@@ -57,12 +57,25 @@ export declare class OllamaUnavailableError extends Error {
     constructor(detail: string);
 }
 /**
- * Returns `claude` when `EPISODIC_MEMORY_SUMMARIZER_BACKEND` is `claude`, ignoring letter case and surrounding spaces.
- *
- * Returns `ollama` (the local default) for every other value, including an unset variable.
- * The claude backend runs on the Claude subscription login only; no backend bills an API key.
+ * The summarizer backend is `off`: `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off`.
+ * Every model call of the summaries, the digest, the topic documents and the learn text calls defers and counts no attempt.
+ * The queue waits until the variable names a backend.
  */
-export declare function summarizerBackend(): 'claude' | 'ollama';
+export declare class SummarizerOffError extends Error {
+    /** The one-line reason for the logs and the sync report. */
+    readonly detail: string;
+    constructor();
+}
+/**
+ * The backend that `EPISODIC_MEMORY_SUMMARIZER_BACKEND` selects, ignoring letter case and surrounding spaces.
+ *
+ * `ollama` is the default for an unset or blank variable. `claude` selects the Claude subscription login.
+ * `off` defers every model call (`SummarizerOffError`).
+ * The claude backend runs on the Claude subscription login only; no backend bills an API key.
+ *
+ * @throws Error when the variable holds any other value. The message names the variable and the value.
+ */
+export declare function summarizerBackend(): 'claude' | 'ollama' | 'off';
 /** Drop <think>...</think> blocks that a reasoning model may emit before its answer. */
 export declare function stripThinking(text: string): string;
 /**

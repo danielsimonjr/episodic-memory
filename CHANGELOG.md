@@ -7,8 +7,9 @@
 
 ### Changed
 
-- **Behaviour change: the ollama request sends `options.num_ctx`.** The value is the context length of the `summarize` role, `EPISODIC_MEMORY_OLLAMA_NUM_CTX`, or the `numCtx` option of the call. The request sent no context length before.
+- **Behaviour change: the ollama request sends `options.num_ctx`.** The value is the context length of the `summarize` role, `EPISODIC_MEMORY_OLLAMA_NUM_CTX`, or the `numCtx` option of the call. The request sent no context length before. The context length of the file belongs to the model of the file: when `EPISODIC_MEMORY_OLLAMA_MODEL` names another model, the request sends a context length only when `EPISODIC_MEMORY_OLLAMA_NUM_CTX` is set.
 - **Behaviour change: the ollama backend has a shipped model.** Before, `EPISODIC_MEMORY_OLLAMA_MODEL` was required and an unset variable deferred the work. Now the model comes from the `summarize` role when the variable is unset. The shipped values are an example: set your own models file.
+- **Behaviour change: an Ollama host that does not hold the model defers the work.** The host answers HTTP 404 (`model '<name>' not found`). The error is `OllamaModelNotFoundError` in `src/ollama-backend.ts`. It counts no attempt, so a wrong model name cannot use up the summary attempts of the queue. Before, every HTTP 404 counted as a failed attempt.
 - **Behaviour change: a models file that is missing, invalid or without the role defers the model work.** The error names the path. The step counts no attempt (`ModelsFileError` in `src/deferral.ts`). `OllamaModelMissingError` and `ollamaModelName` are removed.
 - The defaults `haiku`, `sonnet` and the address `http://localhost:11434` moved from the source into `models.yaml`. The shipped host address is `http://127.0.0.1:11434`.
 - `scripts/codex-e2e.js` reads its Codex model from the `codex-e2e` role. The script imports `dist/models-file.js`.

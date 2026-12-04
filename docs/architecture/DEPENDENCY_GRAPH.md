@@ -347,7 +347,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `./claude-bin.js` | `ClaudeBinError` | Import |
 | `./models-file.js` | `ModelsFileError` | Import |
-| `./ollama-backend.js` | `GpuReservedError, OllamaUnavailableError` | Import |
+| `./ollama-backend.js` | `GpuReservedError, OllamaModelNotFoundError, OllamaUnavailableError` | Import |
 
 **Exports:**
 - Classes: `ClaudeAuthError`
@@ -1000,7 +1000,7 @@ The codebase is organized into the following modules:
 | `./models.js` | `ollamaHostUrl, summarizeRole` | Import |
 
 **Exports:**
-- Classes: `GpuReservedError`, `OllamaUnavailableError`
+- Classes: `OllamaModelNotFoundError`, `GpuReservedError`, `OllamaUnavailableError`
 - Interfaces: `OllamaCallOptions`
 - Functions: `ollamaOutageHost`, `summarizerBackend`, `stripThinking`, `ollamaMaxPromptChars`, `callOllama`
 - Constants: `OLLAMA_UNAVAILABLE_PREFIX`
@@ -2439,10 +2439,10 @@ graph TD
 |----------|-------|
 | Total Source Files | 343 |
 | Subsystems | 4 |
-| Total Lines of Code | 73006 |
-| Total Exports | 831 |
+| Total Lines of Code | 73083 |
+| Total Exports | 832 |
 | Total Re-exports | 9 |
-| Total Classes | 15 |
+| Total Classes | 16 |
 | Total Interfaces | 171 |
 | Total Functions | 474 |
 | Total Type Guards | 15 |

@@ -197,6 +197,8 @@ describe('env: the pinned locations and the model name', () => {
       const summaries = fake.requests.slice(first).filter((r) => r.kind === 'summary');
       expect(summaries.length).toBeGreaterThan(0);
       expect(new Set(summaries.map((r) => r.model))).toEqual(new Set(['e2e-other-model']));
+      // The context length of the file belongs to the model of the file, so a replaced model gets none.
+      expect(summaries.every((r) => r.options?.num_ctx === undefined)).toBe(true);
     } finally {
       await fake.close();
       removeSandbox(sb);

@@ -202,7 +202,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 69
+      "loc": 71
     },
     {
       "file": "src/deps-health.ts",
@@ -678,7 +678,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 118
+      "loc": 121
     },
     {
       "file": "src/node-floor.ts",
@@ -692,7 +692,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 255
+      "loc": 277
     },
     {
       "file": "src/orphan-reaper.ts",
@@ -1238,7 +1238,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 799
+      "loc": 801
     },
     {
       "file": "test/e2e/env-learn-topics.test.ts",
@@ -1840,7 +1840,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 215
+      "loc": 257
     },
     {
       "file": "test/multi-concept.test.ts",
@@ -1882,7 +1882,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 238
+      "loc": 244
     },
     {
       "file": "test/orphan-reaper.test.ts",

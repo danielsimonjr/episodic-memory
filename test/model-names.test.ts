@@ -3,7 +3,7 @@
  * `models.yaml` is the only place that names them.
  *
  * The matcher finds shapes, so a new model family is found without a change to this test. It also
- * finds each model value of the shipped models file. It scans `src/`, `tools/`, `scripts/` and
+ * finds each model value of the shipped models file. It scans `src/`, `tools/`, `scripts/`, `cli/` and
  * every plugin manifest. Benchmark tables, test fixtures and the examples of the documents are
  * not defaults, and the scan leaves them.
  */
@@ -81,11 +81,11 @@ describe('the matcher', () => {
 });
 
 describe('no source file holds a model name', () => {
-  it('holds none in src/, tools/, scripts/ or a plugin manifest, and none of the model values of the shipped models file', () => {
+  it('holds none in src/, tools/, scripts/, cli/ or a plugin manifest, and none of the model values of the shipped models file', () => {
     const values = Object.values(readModelsFile(shippedModelsPath()).roles).map((r) => r.model);
     expect(values.length).toBeGreaterThan(0);
     const files = [
-      ...sourceFiles(['src', 'tools', 'scripts'].map((d) => join(ROOT, d))),
+      ...sourceFiles(['src', 'tools', 'scripts', 'cli'].map((d) => join(ROOT, d))),
       ...MANIFESTS.filter((p) => existsSync(p)),
     ];
     expect(files.length).toBeGreaterThan(0);

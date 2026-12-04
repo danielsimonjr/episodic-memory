@@ -4,7 +4,7 @@ metadata:
   language: typescript
   totalFiles: 343
   totalModules: 4
-  totalExports: 831
+  totalExports: 832
 modules:
   src:
     cli/digest-hook.js:
@@ -347,6 +347,7 @@ modules:
         - file: src/ollama-backend.ts
           imports:
             - GpuReservedError
+            - OllamaModelNotFoundError
             - OllamaUnavailableError
           typeOnly: false
       exports:
@@ -2888,6 +2889,7 @@ modules:
             - summarizeRole
           typeOnly: false
       exports:
+        - OllamaModelNotFoundError
         - GpuReservedError
         - OLLAMA_UNAVAILABLE_PREFIX
         - ollamaOutageHost
@@ -7441,6 +7443,7 @@ modules:
         - file: src/ollama-backend.ts
           imports:
             - callOllama
+            - '*'
           typeOnly: false
         - file: src/deferral.ts
           imports:
@@ -9074,8 +9077,8 @@ statistics:
   totalTypeScriptFiles: 343
   totalSourceFiles: 343
   totalModules: 4
-  totalLinesOfCode: 73006
-  totalExports: 831
+  totalLinesOfCode: 73083
+  totalExports: 832
   entryRoots: 6
   reachableFiles: 60
   dormantFiles: 61
@@ -9091,7 +9094,7 @@ statistics:
   typeOnlyCyclicComponents: 1
   runtimeFilesInCycles: 0
   typeOnlyFilesInCycles: 2
-  totalClasses: 15
+  totalClasses: 16
   totalInterfaces: 171
   totalFunctions: 474
   totalTypeGuards: 15

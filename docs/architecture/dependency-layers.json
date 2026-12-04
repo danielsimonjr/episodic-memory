@@ -822,6 +822,7 @@
             "file": "./ollama-backend.js",
             "imports": [
               "GpuReservedError",
+              "OllamaModelNotFoundError",
               "OllamaUnavailableError"
             ]
           }
@@ -2765,6 +2766,7 @@
         ],
         "workspaceDependencies": [],
         "exports": [
+          "OllamaModelNotFoundError",
           "GpuReservedError",
           "OLLAMA_UNAVAILABLE_PREFIX",
           "ollamaOutageHost",
@@ -2775,6 +2777,7 @@
           "callOllama"
         ],
         "classes": [
+          "OllamaModelNotFoundError",
           "GpuReservedError",
           "OllamaUnavailableError"
         ],

@@ -24,6 +24,22 @@ import { envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT } from './constants.js'
 import { ollamaHostUrl, summarizeRole } from './models.js';
 
 /**
+ * The Ollama server answers that it does not hold the model of the request (HTTP 404, `model '<name>' not found`).
+ * The model of the models file or of the variable is wrong for this host, so every later call fails the same way.
+ * The error defers the work and counts no attempt, so a wrong model name cannot use up the attempts of the queue.
+ */
+export class OllamaModelNotFoundError extends Error {
+  /** The one-line reason for the logs and the sync report. */
+  readonly detail: string;
+
+  constructor(detail: string) {
+    super(detail);
+    this.name = 'OllamaModelNotFoundError';
+    this.detail = detail;
+  }
+}
+
+/**
  * Another agent reserves the shared GPU.
  * `callOllama` therefore does not load a model now.
  * A reservation is not a summary failure: callers leave the work queued and do not count an attempt.
@@ -173,6 +189,7 @@ export function ollamaMaxPromptChars(): number {
  * The call throws `GpuReservedError` while another agent holds the shared GPU.
  * The call throws `ModelsFileError` when the models file fails or has no `summarize` role. The call sends no request then.
  * The request carries `options.num_ctx`: `opts.numCtx`, else the context length of the `summarize` role.
+ * The call throws `OllamaModelNotFoundError` for an HTTP 404 whose body says that the model is not found.
  * The call throws `OllamaUnavailableError` for an HTTP 502, 503 or 504, and for an HTTP 500 whose body matches `OLLAMA_START_FAILURE_TEXTS`.
  * The call throws a plain error for any other HTTP status that is not OK.
  * The call throws when the server URL fails validation.
@@ -230,6 +247,11 @@ export async function callOllama(prompt: string, opts: OllamaCallOptions = {}): 
     if (!res.ok) {
       const body = await readErrorBody(res);
       const excerpt = body.replace(/\s+/g, ' ').trim().slice(0, OLLAMA_ERROR_EXCERPT_MAX_CHARS);
+      if (res.status === 404 && /model.*not found/i.test(body)) {
+        throw new OllamaModelNotFoundError(
+          `Ollama host ${base} does not hold the model ${role.model}: ${excerpt}; set the model in the models file`
+        );
+      }
       if (isOutageReply(res.status, body)) {
         throw new OllamaUnavailableError(`${OLLAMA_UNAVAILABLE_PREFIX}${base} returned HTTP ${res.status}: ${excerpt}`.trimEnd());
       }

@@ -37,7 +37,8 @@ export declare function loadModels(env?: Env): ModelsFile;
  * The summarize role: the model, the context length and the host of the ollama backend.
  *
  * `EPISODIC_MEMORY_OLLAMA_MODEL` replaces the model. `EPISODIC_MEMORY_OLLAMA_NUM_CTX` replaces the
- * context length.
+ * context length. The context length of the file belongs to the model of the file. When the variable
+ * names another model, the role has no context length unless `EPISODIC_MEMORY_OLLAMA_NUM_CTX` is set.
  *
  * @param env The variables to read. The default is `process.env`.
  * @throws ModelsFileError when the file fails, the role is missing, or the context length variable is not a whole number.

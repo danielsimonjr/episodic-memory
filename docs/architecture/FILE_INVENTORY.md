@@ -70,7 +70,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/content-text.ts` | episodic-memory | src | reachable | 33 |
 | `src/credential-env.ts` | episodic-memory | src | reachable | 40 |
 | `src/db.ts` | episodic-memory | src | reachable | 735 |
-| `src/deferral.ts` | episodic-memory | src | reachable | 69 |
+| `src/deferral.ts` | episodic-memory | src | reachable | 71 |
 | `src/deps-health.ts` | episodic-memory | src | test-only | 149 |
 | `src/derived-text.ts` | episodic-memory | src | reachable | 142 |
 | `src/digest-compress.ts` | episodic-memory | src | test-only | 133 |
@@ -138,9 +138,9 @@ This report lists each source file that the map census finds, with a disposition
 | `src/mcp-tools.ts` | episodic-memory | src | reachable | 178 |
 | `src/model-cli.ts` | episodic-memory | src | orphan | 75 |
 | `src/models-file.ts` | episodic-memory | src | reachable | 268 |
-| `src/models.ts` | episodic-memory | src | reachable | 118 |
+| `src/models.ts` | episodic-memory | src | reachable | 121 |
 | `src/node-floor.ts` | episodic-memory | src | build-entry | 43 |
-| `src/ollama-backend.ts` | episodic-memory | src | reachable | 255 |
+| `src/ollama-backend.ts` | episodic-memory | src | reachable | 277 |
 | `src/orphan-reaper.ts` | episodic-memory | src | test-only | 56 |
 | `src/parser.ts` | episodic-memory | src | reachable | 554 |
 | `src/paths.ts` | episodic-memory | src | reachable | 244 |
@@ -218,7 +218,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/e2e/cases.ts` | (root) | tests | test | 153 |
 | `test/e2e/cli-flags.test.ts` | (root) | tests | test | 342 |
 | `test/e2e/coverage.test.ts` | (root) | tests | test | 534 |
-| `test/e2e/env-flags.test.ts` | (root) | tests | test | 799 |
+| `test/e2e/env-flags.test.ts` | (root) | tests | test | 801 |
 | `test/e2e/env-learn-topics.test.ts` | (root) | tests | test | 433 |
 | `test/e2e/fake-proc-lister.mjs` | (root) | tests | test | 62 |
 | `test/e2e/harness.ts` | (root) | tests | test | 1104 |
@@ -304,13 +304,13 @@ This report lists each source file that the map census finds, with a disposition
 | `test/mcp-tools.test.ts` | (root) | tests | test | 154 |
 | `test/model-names.test.ts` | (root) | tests | test | 97 |
 | `test/models-file.test.ts` | (root) | tests | test | 209 |
-| `test/models.test.ts` | (root) | tests | test | 215 |
+| `test/models.test.ts` | (root) | tests | test | 257 |
 | `test/multi-concept.test.ts` | (root) | tests | test | 68 |
 | `test/no-native-sqlite.test.ts` | (root) | tests | test | 33 |
 | `test/node-floor.test.ts` | (root) | tests | test | 55 |
 | `test/ollama-backend.test.ts` | (root) | tests | test | 101 |
 | `test/ollama-plain-reply.test.ts` | (root) | tests | test | 55 |
-| `test/ollama-unavailable.test.ts` | (root) | tests | test | 238 |
+| `test/ollama-unavailable.test.ts` | (root) | tests | test | 244 |
 | `test/orphan-reaper.test.ts` | (root) | tests | test | 65 |
 | `test/oversized-message-guard.test.ts` | (root) | tests | test | 136 |
 | `test/parser-exchange-id.test.ts` | (root) | tests | test | 55 |

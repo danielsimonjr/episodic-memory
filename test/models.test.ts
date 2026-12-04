@@ -213,3 +213,45 @@ describe('the shipped models file', () => {
     expect(resolveRole(file, m.ROLE_CODEX_E2E).host.provider).toBe('openai');
   });
 });
+
+describe('the context length of a replaced model', () => {
+  it('is not the context length of the file: the length belongs to the model of the file', async () => {
+    use(FILE());
+    process.env.EPISODIC_MEMORY_OLLAMA_MODEL = 'beta:2';
+    expect(summarizeRole().num_ctx).toBeUndefined();
+    const cap: Array<{ url: string; body: any }> = [];
+    await callOllama('hi', { fetchImpl: okFetch(cap) });
+    expect(cap[0]!.body.model).toBe('beta:2');
+    expect(cap[0]!.body.options).toEqual({ temperature: 0 });
+  });
+
+  it('is kept when the variable names the model of the file, and a named length applies to any model', () => {
+    use(FILE());
+    process.env.EPISODIC_MEMORY_OLLAMA_MODEL = 'alpha:1';
+    expect(summarizeRole().num_ctx).toBe(2048);
+    process.env.EPISODIC_MEMORY_OLLAMA_MODEL = 'beta:2';
+    process.env[OLLAMA_NUM_CTX_ENV] = '512';
+    expect(summarizeRole().num_ctx).toBe(512);
+  });
+});
+
+describe('a host that does not hold the model', () => {
+  it('defers the work, and counts no attempt, on an HTTP 404 that says the model is not found', async () => {
+    use(FILE());
+    const { OllamaModelNotFoundError } = await import('../src/ollama-backend.js');
+    const notFound = (async () =>
+      ({ ok: false, status: 404, text: async () => '{"error":"model \'alpha:1\' not found"}' }) as any) as any;
+    const error = await callOllama('hi', { fetchImpl: notFound }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(OllamaModelNotFoundError);
+    expect(deferralDetail(error)).toMatch(/does not hold the model alpha:1/);
+  });
+
+  it('keeps every other HTTP 404 a plain failed attempt', async () => {
+    use(FILE());
+    const { OllamaModelNotFoundError } = await import('../src/ollama-backend.js');
+    const other = (async () => ({ ok: false, status: 404, text: async () => 'page missing' }) as any) as any;
+    const error = await callOllama('hi', { fetchImpl: other }).catch((e: unknown) => e);
+    expect(error).not.toBeInstanceOf(OllamaModelNotFoundError);
+    expect(deferralDetail(error)).toBeNull();
+  });
+});

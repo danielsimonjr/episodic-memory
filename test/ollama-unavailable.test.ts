@@ -170,10 +170,16 @@ describe('callOllama: an HTTP status decides the deferral', () => {
     expect((err as Error).message).toMatch(/HTTP 500/);
   });
 
-  it('HTTP 404 counts as a failed attempt', async () => {
-    const err = await callOllama('x', { fetchImpl: replyWith(404, '{"error":"model not found"}') }).catch((e) => e);
+  it('an HTTP 404 that is not a missing model counts as a failed attempt', async () => {
+    const err = await callOllama('x', { fetchImpl: replyWith(404, '{"error":"page missing"}') }).catch((e) => e);
     expect(err).not.toBeInstanceOf(OllamaUnavailableError);
     expect(deferralDetail(err)).toBeNull();
+  });
+
+  it('an HTTP 404 that says the model is not found defers the work', async () => {
+    const err = await callOllama('x', { fetchImpl: replyWith(404, '{"error":"model \'m:1\' not found"}') }).catch((e) => e);
+    expect(err).not.toBeInstanceOf(OllamaUnavailableError);
+    expect(deferralDetail(err)).toMatch(/does not hold the model/);
   });
 
   it('the deferral message carries the status and a body excerpt of at most 200 characters', async () => {

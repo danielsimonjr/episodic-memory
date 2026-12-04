@@ -70,7 +70,7 @@ After the install, do these steps:
 2. Copy `models.yaml` to a folder outside the plugin folder. A plugin update then does not overwrite your edit.
 3. Set `EPISODIC_MEMORY_MODELS_FILE` to the path of your copy. A blank value counts as absent, and the shipped file is then read.
 4. In your copy, set the `url` of the `local` host to your Ollama server.
-5. In your copy, set the `model` of each role to a model that its host holds. A model that the host does not hold is an error at the first request.
+5. In your copy, set the `model` of each role to a model that its host holds. A model that the host does not hold stops the model work at the first request. The error names the model, and no attempt counts.
 6. Run `episodic-memory sync`. A file that is missing, invalid or without a role stops the model work with an error that names the path. No summary is lost: the work waits for the next run.
 
 See [The models file](#the-models-file) for the format and for the environment variables that replace one value.
@@ -254,7 +254,8 @@ export EPISODIC_MEMORY_OLLAMA_NUM_CTX=<n>     # replaces the context length of t
 ```
 
 - The model, the host URL and the context length come from the `summarize` role of the models file ([The models file](#the-models-file)). Each variable replaces one value. A blank variable counts as absent. The request sends the context length as `options.num_ctx`.
-- Name a model that the host holds. A model load can evict the models that another client keeps on a shared host.
+- Name a model that the host holds. A model load can evict the models that another client keeps on a shared host. The context length of the file belongs to the model of the file. When `EPISODIC_MEMORY_OLLAMA_MODEL` names another model, the request sends a context length only when `EPISODIC_MEMORY_OLLAMA_NUM_CTX` is set.
+- When the host does not hold the model, it answers HTTP 404 (`model '<name>' not found`). The work then defers and counts no attempt, and the sync report names the model.
 - Plain `http` is accepted only for localhost. To use a model on another machine, tunnel it: `ssh -N -L 11434:localhost:11434 <host>`.
 - Prompts are cut to `EPISODIC_MEMORY_OLLAMA_MAX_PROMPT_CHARS` (default 24000).
 - An Ollama outage defers the work and counts no attempt. An outage is a refused or unresolvable connection, an HTTP 502, 503 or 504, or an HTTP 500 whose body reports that the server could not start the model. Every other HTTP error and a timeout count as a failed attempt.

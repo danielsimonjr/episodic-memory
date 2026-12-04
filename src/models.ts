@@ -59,7 +59,8 @@ export function loadModels(env: Env = process.env): ModelsFile {
  * The summarize role: the model, the context length and the host of the ollama backend.
  *
  * `EPISODIC_MEMORY_OLLAMA_MODEL` replaces the model. `EPISODIC_MEMORY_OLLAMA_NUM_CTX` replaces the
- * context length.
+ * context length. The context length of the file belongs to the model of the file. When the variable
+ * names another model, the role has no context length unless `EPISODIC_MEMORY_OLLAMA_NUM_CTX` is set.
  *
  * @param env The variables to read. The default is `process.env`.
  * @throws ModelsFileError when the file fails, the role is missing, or the context length variable is not a whole number.
@@ -70,7 +71,9 @@ export function summarizeRole(env: Env = process.env): ResolvedRole {
   if (ctx && !(/^[0-9]{1,10}$/.test(ctx) && Number(ctx) >= 1 && Number(ctx) <= MAX_NUM_CTX)) {
     throw new ModelsFileError(file.path, `${OLLAMA_NUM_CTX_ENV} ("${ctx}") is not a whole number from 1 to ${MAX_NUM_CTX}`);
   }
-  return resolveRole(file, ROLE_SUMMARIZE, { model: env.EPISODIC_MEMORY_OLLAMA_MODEL, num_ctx: ctx });
+  const role = resolveRole(file, ROLE_SUMMARIZE, { model: env.EPISODIC_MEMORY_OLLAMA_MODEL, num_ctx: ctx });
+  if (!ctx && role.model !== resolveRole(file, ROLE_SUMMARIZE).model) delete role.num_ctx;
+  return role;
 }
 
 /**

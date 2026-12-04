@@ -1,0 +1,5 @@
+# A valid models file with no role. A test uses it to check the error of a role that is missing.
+schema: 1
+hosts:
+  local: { provider: ollama, url: "http://127.0.0.1:9" }
+roles: {}

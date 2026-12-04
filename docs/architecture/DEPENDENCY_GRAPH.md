@@ -4,7 +4,7 @@
 
 # episodic-memory - Dependency Graph
 
-**Version**: 1.15.2
+**Version**: 1.16.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -31,7 +31,7 @@ This document provides a comprehensive dependency graph of all files, components
 The codebase is organized into the following modules:
 
 - **cli**: 8 files
-- **root**: 77 files
+- **root**: 79 files
 - **entry**: 1 file
 - **learn**: 33 files
 
@@ -346,7 +346,9 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./claude-bin.js` | `ClaudeBinError` | Import |
-| `./ollama-backend.js` | `GpuReservedError, OllamaModelMissingError, OllamaUnavailableError` | Import |
+| `./models-file.js` | `ModelsFileError` | Import |
+| `./models.js` | `SummarizerNotConfiguredError` | Import |
+| `./ollama-backend.js` | `GpuReservedError, OllamaModelNotFoundError, OllamaUnavailableError, SummarizerOffError` | Import |
 
 **Exports:**
 - Classes: `ClaudeAuthError`
@@ -945,6 +947,43 @@ The codebase is organized into the following modules:
 
 ---
 
+### `src/models-file.ts` - The reader and the schema check of the models file.
+
+**External Dependencies:**
+| Package | Import |
+|---------|--------|
+| `yaml` | `isAlias, isMap, isNode, parseAllDocuments, visit` |
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `readFileSync` |
+| `url` | `fileURLToPath` |
+
+**Exports:**
+- Classes: `ModelsFileError`
+- Interfaces: `Host`, `Role`, `ModelsFile`, `ResolvedRole`, `RoleOverride`
+- Types: `Provider`
+- Functions: `shippedModelsPath`, `resolveModelsPath`, `readModelsFile`, `parseModelsFile`, `resolveRole`
+- Constants: `MODELS_FILE_ENV`, `SCHEMA_VERSION`, `PROVIDERS`, `MAX_NUM_CTX`
+
+---
+
+### `src/models.ts` - The model roles of episodic-memory, resolved from the models file.
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./api-endpoint.js` | `validateApiBaseUrl` | Import |
+| `./models-file.js` | `MAX_NUM_CTX, ModelsFileError, readModelsFile, resolveModelsPath, resolveRole, ModelsFile, ResolvedRole` | Import |
+
+**Exports:**
+- Classes: `SummarizerNotConfiguredError`
+- Functions: `resetModelsCache`, `loadModels`, `summarizeRole`, `ollamaHostUrl`, `apiModel`, `learnApiModel`, `learnOllamaModel`
+- Constants: `ROLE_SUMMARIZE`, `ROLE_SUMMARIZE_API`, `ROLE_SUMMARIZE_API_FALLBACK`, `ROLE_LEARN_API`, `ROLE_CODEX_E2E`, `OLLAMA_NUM_CTX_ENV`
+
+---
+
 ### `src/node-floor.ts` - Node version floor, enforced at launch — dependency-free so both entry points can import it
 
 **Exports:**
@@ -961,11 +1000,12 @@ The codebase is organized into the following modules:
 | `./api-endpoint.js` | `validateApiBaseUrl` | Import |
 | `./gpu-reservation.js` | `gpuReservationBlock` | Import |
 | `./constants.js` | `envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT` | Import |
+| `./models.js` | `ollamaHostUrl, summarizeRole` | Import |
 
 **Exports:**
-- Classes: `OllamaModelMissingError`, `GpuReservedError`, `OllamaUnavailableError`
+- Classes: `OllamaModelNotFoundError`, `GpuReservedError`, `OllamaUnavailableError`, `SummarizerOffError`
 - Interfaces: `OllamaCallOptions`
-- Functions: `ollamaOutageHost`, `ollamaModelName`, `summarizerBackend`, `stripThinking`, `ollamaMaxPromptChars`, `callOllama`
+- Functions: `ollamaOutageHost`, `summarizerBackend`, `stripThinking`, `ollamaMaxPromptChars`, `callOllama`
 - Constants: `OLLAMA_UNAVAILABLE_PREFIX`
 
 ---
@@ -1199,7 +1239,9 @@ The codebase is organized into the following modules:
 | `./win-command.js` | `commandInvocation` | Import |
 | `./codex-support.js` | `codexVersionRequirementMessage, parseCodexCliVersion, versionMeetsMinimum` | Import |
 | `./api-endpoint.js` | `validateApiBaseUrl` | Import |
-| `./ollama-backend.js` | `summarizerBackend, callOllama, GpuReservedError, ollamaModelName, ollamaMaxPromptChars, OllamaCallOptions` | Import |
+| `./ollama-backend.js` | `summarizerBackend, callOllama, GpuReservedError, OllamaModelNotFoundError, SummarizerOffError, ollamaMaxPromptChars, OllamaCallOptions` | Import |
+| `./models.js` | `ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, SummarizerNotConfiguredError, apiModel, summarizeRole` | Import |
+| `./models-file.js` | `ModelsFileError` | Import |
 | `./claude-bin.js` | `ClaudeBinError, claudeExecutableOption` | Import |
 | `./deferral.js` | `ClaudeAuthError, deferralDetail, isClaudeAuthFailure` | Import |
 | `./redact.js` | `redactSecrets` | Import |
@@ -1547,6 +1589,8 @@ The codebase is organized into the following modules:
 | `../api-endpoint.js` | `validateApiBaseUrl` | Import |
 | `../gpu-reservation.js` | `gpuReservationBlock` | Import |
 | `../credential-env.js` | `isApiKeySource, STRIPPED_CREDENTIAL_ENV, withoutCredentials` | Import |
+| `../models-file.js` | `ModelsFileError` | Import |
+| `../models.js` | `ollamaHostUrl, summarizeRole, learnOllamaModel, SummarizerNotConfiguredError` | Import |
 | `./learn-config.js` | `learnConfig, LearnBackend` | Import |
 
 **Exports:**
@@ -1599,6 +1643,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../models.js` | `learnApiModel` | Import |
 | `../sqlite.js` | `Database` | Import (type-only) |
 | `./learn-config.js` | `learnConfig, LearnConfig` | Import |
 | `./learning-db.js` | `SIGNAL_KINDS, SIGNAL_TIERS, addRejection, attemptsExist, createRun, finishRun, listAttempts, listTasks, passRate, LearningTask, PassRate` | Import |
@@ -1647,6 +1692,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../models.js` | `learnApiModel, learnOllamaModel` | Import |
 | `../sqlite.js` | `Database` | Import (type-only) |
 | `../paths.js` | `getSuperpowersDir` | Import |
 | `../claude-bin.js` | `ClaudeBinError, claudeExecutableOption` | Import |
@@ -1805,6 +1851,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../models.js` | `learnApiModel` | Import |
 | `./learn-config.js` | `learnConfig` | Import |
 | `./bootstrap.js` | `indexExchangeResolver` | Import |
 | `./knowledge-gate.js` | `gateEntry` | Import |
@@ -1940,6 +1987,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../models.js` | `learnApiModel` | Import |
 | `./learn-config.js` | `learnConfig` | Import |
 | `./bootstrap.js` | `indexExchangeResolver` | Import |
 | `./knowledge-gate.js` | `gateEntry` | Import |
@@ -2229,6 +2277,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../models.js` | `learnApiModel` | Import |
 | `./learn-config.js` | `learnConfig` | Import |
 | `./knowledge-db.js` | `activate, createSnapshot, getBySlug, getEntry, entryName` | Import |
 | `./learning-db.js` | `listAttempts, listTasks` | Import |
@@ -2254,14 +2303,14 @@ The codebase is organized into the following modules:
 |------|--------------|------------|
 | `src/sqlite` | 1 file | 29 files |
 | `src/paths` | 0 files | 27 files |
-| `src/summarizer` | 12 files | 13 files |
+| `src/summarizer` | 14 files | 13 files |
 | `src/learn/types` | 2 files | 22 files |
 | `src/db` | 8 files | 15 files |
-| `src/learn/cli-main` | 21 files | 1 file |
-| `src/learn/bootstrap` | 16 files | 3 files |
+| `src/learn/cli-main` | 22 files | 1 file |
+| `src/learn/bootstrap` | 17 files | 3 files |
+| `src/learn/leaf-learner` | 16 files | 1 file |
+| `src/learn/learner` | 16 files | 1 file |
 | `src/redact` | 0 files | 17 files |
-| `src/learn/leaf-learner` | 15 files | 1 file |
-| `src/learn/learner` | 15 files | 1 file |
 | `src/learn/solver` | 11 files | 5 files |
 | `src/sync-cli` | 16 files | 0 files |
 | `src/sync` | 14 files | 2 files |
@@ -2272,26 +2321,26 @@ The codebase is organized into the following modules:
 | `src/learn/agent-runner` | 7 files | 5 files |
 | `src/learn/learning-db` | 3 files | 9 files |
 | `src/mcp-tools` | 10 files | 2 files |
+| `src/ollama-backend` | 4 files | 8 files |
 | `src/types` | 0 files | 12 files |
 | `src/constants` | 0 files | 11 files |
 | `src/doctor` | 10 files | 1 file |
 | `src/learn/knowledge-db` | 4 files | 7 files |
-| `src/ollama-backend` | 3 files | 8 files |
+| `src/learn/validate` | 9 files | 2 files |
+| `src/models` | 2 files | 9 files |
 | `src/search` | 7 files | 4 files |
 | `src/digest-db` | 2 files | 8 files |
 | `src/embeddings` | 3 files | 7 files |
+| `src/learn/agent-backend` | 6 files | 4 files |
 | `src/learn/knowledge-store` | 4 files | 6 files |
 | `src/learn/learn-handlers` | 9 files | 1 file |
 | `src/learn/learned-block` | 6 files | 4 files |
 | `src/learn/skills-tool` | 8 files | 2 files |
 | `src/learn/tasks` | 8 files | 2 files |
-| `src/learn/validate` | 8 files | 2 files |
+| `src/deferral` | 4 files | 5 files |
 | `src/index` | 9 files | 0 files |
 | `src/verify` | 8 files | 1 file |
 | `src/derived-text` | 4 files | 4 files |
-| `src/digest-compress` | 7 files | 1 file |
-| `src/learn/agent-backend` | 4 files | 4 files |
-| `src/learn/export` | 7 files | 1 file |
 
 ---
 
@@ -2339,7 +2388,7 @@ graph TD
         N15[codex-support]
         N16[constants]
         N17[content-text]
-        N18[...67 more]
+        N18[...69 more]
     end
 
     subgraph Entry
@@ -2392,14 +2441,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 337 |
+| Total Source Files | 346 |
 | Subsystems | 4 |
-| Total Lines of Code | 71913 |
-| Total Exports | 800 |
+| Total Lines of Code | 73756 |
+| Total Exports | 838 |
 | Total Re-exports | 9 |
-| Total Classes | 15 |
-| Total Interfaces | 166 |
-| Total Functions | 460 |
+| Total Classes | 18 |
+| Total Interfaces | 173 |
+| Total Functions | 476 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 118 |
@@ -2410,4 +2459,4 @@ graph TD
 
 ---
 
-*Version*: 1.15.2
+*Version*: 1.16.0

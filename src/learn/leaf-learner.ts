@@ -23,6 +23,7 @@
  * dropped edit keeps its row and its validation record.
  */
 
+import { learnApiModel } from '../models.js';
 import { learnConfig } from './learn-config.js';
 import { indexExchangeResolver } from './bootstrap.js';
 import { gateEntry } from './knowledge-gate.js';
@@ -245,7 +246,7 @@ export async function runLeafLearner(
   options: LeafLearnerOptions
 ): Promise<LeafResult> {
   const config = learnConfig();
-  const model = options.model ?? config.model;
+  const model = options.model ?? learnApiModel(config.model);
   const runAgentFn = options.runAgent ?? runAgent;
   const pids = options.pids ?? NO_PIDS;
 

@@ -18,6 +18,7 @@ import { buildAgentQueryOptions, runAgent } from '../../src/learn/agent-runner.j
 import { learnConfig } from '../../src/learn/learn-config.js';
 import { buildLearnToolServer } from '../../src/learn/sdk-tools.js';
 import { safeRmSync } from '../test-utils.js';
+import { resetModelsCache } from '../../src/models.js';
 
 const DUMMY = 'test-not-a-key';
 const saved = { ...process.env };
@@ -25,6 +26,7 @@ const saved = { ...process.env };
 afterEach(() => {
   for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
   Object.assign(process.env, saved);
+  resetModelsCache();
   resetAnnounceForTest();
 });
 
@@ -221,10 +223,19 @@ describe('billing guard', () => {
 });
 
 describe('ollama preconditions', () => {
-  it('refuses the ollama backend with no local model, before any call', async () => {
+  it('uses the model of the summarize role when no variable names a local model', () => {
+    delete process.env.EPISODIC_MEMORY_LEARN_OLLAMA_MODEL;
+    process.env.EPISODIC_MEMORY_OLLAMA_MODEL = '';
+    expect(learnAgentModel('ollama', '', 'requested')).toBe('file-chat:1');
+    expect(learnAgentModel('ollama', 'named', 'requested')).toBe('named');
+  });
+
+  it('refuses the ollama backend when the models file has no summarize role, before any call', async () => {
     process.env.EPISODIC_MEMORY_LEARN_BACKEND = 'ollama';
     delete process.env.EPISODIC_MEMORY_LEARN_OLLAMA_MODEL;
     process.env.EPISODIC_MEMORY_OLLAMA_MODEL = '';
+    process.env.EPISODIC_MEMORY_MODELS_FILE = path.join(import.meta.dirname, '..', 'fixtures', 'models-no-roles.yaml');
+    resetModelsCache();
     let calls = 0;
     await expect(
       runAgent({ ...base, server: server(), queryFn: () => { calls += 1; return stream('none', { results: 0 }); } })

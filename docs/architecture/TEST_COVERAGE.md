@@ -8,11 +8,11 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Source Files | 119 |
-| Total Test Files | 200 |
-| Source Files with Tests | 96 |
+| Total Source Files | 121 |
+| Total Test Files | 206 |
+| Source Files with Tests | 98 |
 | Source Files without Tests | 23 |
-| Coverage (raw, direct-import) | **80.7%** |
+| Coverage (raw, direct-import) | **81.0%** |
 ---
 
 ## Source Files Not Imported By A Test
@@ -65,8 +65,8 @@ The following 23 source files are not directly imported by any test file:
 | `src/constants.ts` | `constants.test.ts`, `digest-prompts.test.ts`, `embeddings-format.test.ts`, `oversized-message-guard.test.ts`, `sync-helpers.test.ts`, `topic-prompts.test.ts` |
 | `src/content-text.ts` | `content-text.test.ts` |
 | `src/db.ts` | `codex-transcripts.test.ts`, `cross-harness-recall.test.ts`, `db-helpers.test.ts`, `db.test.ts`, `digest-db.test.ts`, `digest-gpu-reservation.test.ts`, `digest-hook.test.ts`, `digest-job.test.ts`, `digest-mcp.test.ts`, `digest-model-label.test.ts`, `digest-prompt-budget.test.ts`, `doctor.test.ts`, `embedding-migration-helpers.test.ts`, `embedding-stack.test.ts`, `exchange-vectors.test.ts`, `index-honours-marker.test.ts`, `indexer-db-close.test.ts`, `integration.test.ts`, `learn-handlers.test.ts`, `mcp-tools.test.ts`, `oversized-message-guard.test.ts`, `prune.test.ts`, `search-embeddings-unavailable.test.ts`, `search-text-row-similarity.test.ts`, `sync-incremental-and-db.test.ts`, `sync-marker-scan.test.ts`, `text-search-multiword.test.ts`, `tool-calls-cascade.test.ts`, `topic-job.test.ts`, `topic-phase.test.ts`, `topic-tool.test.ts`, `vector-search-filters.test.ts`, `verify.test.ts` |
-| `src/deferral.ts` | `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `ollama-backend.test.ts`, `ollama-unavailable.test.ts`, `summarizer-claude-path.test.ts` |
-| `src/deps-health.ts` | `deps-health.test.ts`, `ensure-deps-repair.test.ts` |
+| `src/deferral.ts` | `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-backend.test.ts`, `ollama-unavailable.test.ts`, `summarizer-backend-off.test.ts`, `summarizer-claude-path.test.ts` |
+| `src/deps-health.ts` | `deps-health.test.ts`, `ensure-deps-prune.test.ts`, `ensure-deps-repair.test.ts`, `runtime-imports.test.ts`, `sync-hook-deps-order.test.ts` |
 | `src/derived-text.ts` | `derived-text.test.ts` |
 | `src/digest-compress.ts` | `digest-compress.test.ts`, `digest-gpu-reservation.test.ts` |
 | `src/digest-db.ts` | `derived-text.test.ts`, `digest-compress.test.ts`, `digest-db.test.ts`, `digest-gpu-reservation.test.ts`, `digest-hook.test.ts`, `digest-inject.test.ts`, `digest-job.test.ts`, `digest-mcp.test.ts`, `digest-model-label.test.ts`, `digest-prompts.test.ts`, `learn-handlers.test.ts`, `prune.test.ts` |
@@ -86,7 +86,7 @@ The following 23 source files are not directly imported by any test file:
 | `src/fs-retry.ts` | `sync-copy-retry.test.ts` |
 | `src/gpu-reservation.ts` | `gpu-reservation.test.ts` |
 | `src/indexer.ts` | `dangling-project-link.test.ts`, `exclude-nested.test.ts`, `incremental-indexing.test.ts`, `index-honours-marker.test.ts`, `indexer-db-close.test.ts`, `learn-handlers.test.ts`, `search-metadata-filters.test.ts`, `vanished-transcript.test.ts` |
-| `learn/agent-backend.ts` | `agent-backend.test.ts` |
+| `learn/agent-backend.ts` | `agent-backend.test.ts`, `models-opt-in.test.ts` |
 | `learn/agent-runner.ts` | `agent-backend.test.ts`, `agent-runner.test.ts` |
 | `learn/bootstrap.ts` | `bootstrap.test.ts`, `relay-task7-findings.test.ts` |
 | `learn/cited-ids.ts` | `cited-ids.test.ts`, `relay-challenger.test.ts` |
@@ -124,8 +124,10 @@ The following 23 source files are not directly imported by any test file:
 | `src/mcp-auth.ts` | `mcp-auth.test.ts` |
 | `src/mcp-schemas.ts` | `mcp-schemas.test.ts`, `topic-tool.test.ts` |
 | `src/mcp-tools.ts` | `digest-mcp.test.ts`, `learn-handlers.test.ts`, `mcp-tools.test.ts`, `search-embeddings-unavailable.test.ts`, `topic-tool.test.ts` |
+| `src/models-file.ts` | `model-names.test.ts`, `models-file.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-backend.test.ts` |
+| `src/models.ts` | `digest-model-label.test.ts`, `agent-backend.test.ts`, `learn-cli.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-backend.test.ts`, `summarizer-options.test.ts` |
 | `src/node-floor.ts` | `node-floor.test.ts`, `sqlite-adapter.test.ts` |
-| `src/ollama-backend.ts` | `backfill-gpu-reservation.test.ts`, `claude-bin-deferral.test.ts`, `digest-gpu-reservation.test.ts`, `gpu-reservation.test.ts`, `ollama-backend.test.ts`, `ollama-plain-reply.test.ts`, `ollama-unavailable.test.ts`, `summarizer-gpu-reservation.test.ts`, `summarizer-ollama-fallback.test.ts`, `summarizer-prompt-budget.test.ts`, `sync-banner.test.ts`, `sync-gpu-reservation.test.ts`, `topic-job.test.ts` |
+| `src/ollama-backend.ts` | `backfill-gpu-reservation.test.ts`, `claude-bin-deferral.test.ts`, `digest-gpu-reservation.test.ts`, `gpu-reservation.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-backend.test.ts`, `ollama-plain-reply.test.ts`, `ollama-unavailable.test.ts`, `summarizer-backend-off.test.ts`, `summarizer-gpu-reservation.test.ts`, `summarizer-ollama-fallback.test.ts`, `summarizer-prompt-budget.test.ts`, `sync-banner.test.ts`, `sync-gpu-reservation.test.ts`, `topic-job.test.ts` |
 | `src/orphan-reaper.ts` | `orphan-reaper.test.ts` |
 | `src/parser.ts` | `codex-transcripts.test.ts`, `index-honours-marker.test.ts`, `integration.test.ts`, `parser-exchange-id.test.ts`, `parser-tool-result.test.ts`, `parser.test.ts` |
 | `src/paths.ts` | `codex-transcripts.test.ts`, `dangling-project-link.test.ts`, `knowledge-db.test.ts`, `knowledge-store.test.ts`, `learn-cli.test.ts`, `learn-handlers.test.ts`, `learn-lock.test.ts`, `learning-store.test.ts`, `skills-tool.test.ts`, `solver.test.ts`, `paths-no-create.test.ts`, `paths.test.ts`, `vanished-transcript.test.ts` |
@@ -137,7 +139,7 @@ The following 23 source files are not directly imported by any test file:
 | `src/show.ts` | `markdown-html.test.ts`, `mcp-read-redaction.test.ts`, `show.test.ts` |
 | `src/sqlite.ts` | `codex-transcripts.test.ts`, `dangling-project-link.test.ts`, `db.test.ts`, `derived-text.test.ts`, `digest-compress.test.ts`, `digest-db.test.ts`, `digest-gpu-reservation.test.ts`, `digest-inject.test.ts`, `digest-job.test.ts`, `digest-model-label.test.ts`, `digest-prompt-budget.test.ts`, `doctor.test.ts`, `embedding-migration.test.ts`, `embedding-stack.test.ts`, `exchange-vectors.test.ts`, `exclude-nested.test.ts`, `incremental-indexing.test.ts`, `index-honours-marker.test.ts`, `indexer-db-close.test.ts`, `integration.test.ts`, `bootstrap.test.ts`, `export.test.ts`, `knowledge-store.test.ts`, `leaf-learner.test.ts`, `learn-cli.test.ts`, `learned-block.test.ts`, `learner.test.ts`, `learning-db.test.ts`, `learning-store.test.ts`, `relay-task4-findings.test.ts`, `relay-task6-findings.test.ts`, `relay-task8-challenger.test.ts`, `relay-task9-findings.test.ts`, `report.test.ts`, `solver.test.ts`, `tasks.test.ts`, `validate.test.ts`, `oversized-message-guard.test.ts`, `prune.test.ts`, `search-metadata-filters.test.ts`, `sqlite-adapter.test.ts`, `stats.test.ts`, `sync-embeddings-unavailable.test.ts`, `sync-incremental-and-db.test.ts`, `sync-marker-scan.test.ts`, `sync.test.ts`, `text-search-multiword.test.ts`, `tool-calls-cascade.test.ts`, `topic-db.test.ts`, `topic-job.test.ts`, `topic-phase.test.ts`, `topic-tool.test.ts`, `vanished-transcript.test.ts` |
 | `src/stats.ts` | `stats-format.test.ts`, `stats.test.ts` |
-| `src/summarizer.ts` | `app-server-stdin-error.test.ts`, `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `digest-model-label.test.ts`, `index-honours-marker.test.ts`, `ollama-plain-reply.test.ts`, `ollama-unavailable.test.ts`, `real-sdk-guard.test.ts`, `summarizer-all-chunks-fail.test.ts`, `summarizer-api-env.test.ts`, `summarizer-claude-path.test.ts`, `summarizer-gpu-reservation.test.ts`, `summarizer-ollama-fallback.test.ts`, `summarizer-options.test.ts`, `summarizer-prompt-budget.test.ts`, `summarizer-text.test.ts`, `topic-job.test.ts`, `verify.test.ts` |
+| `src/summarizer.ts` | `app-server-stdin-error.test.ts`, `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `digest-model-label.test.ts`, `index-honours-marker.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-plain-reply.test.ts`, `ollama-unavailable.test.ts`, `real-sdk-guard.test.ts`, `summarizer-all-chunks-fail.test.ts`, `summarizer-api-env.test.ts`, `summarizer-backend-off.test.ts`, `summarizer-claude-path.test.ts`, `summarizer-gpu-reservation.test.ts`, `summarizer-ollama-fallback.test.ts`, `summarizer-options.test.ts`, `summarizer-prompt-budget.test.ts`, `summarizer-text.test.ts`, `topic-job.test.ts`, `verify.test.ts` |
 | `src/summary-sentinel.ts` | `summary-sentinel.test.ts` |
 | `src/sync-banner.ts` | `sync-banner.test.ts` |
 | `src/sync.ts` | `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `dangling-project-link.test.ts`, `exclude-nested.test.ts`, `ingest-redaction.test.ts`, `ollama-unavailable.test.ts`, `sync-copy-retry.test.ts`, `sync-embeddings-unavailable.test.ts`, `sync-empty-summary-audit.test.ts`, `sync-gpu-reservation.test.ts`, `sync-helpers.test.ts`, `sync-incremental-and-db.test.ts`, `sync-marker-scan.test.ts`, `sync-pending-and-legacy-retry.test.ts`, `sync-session-id.test.ts`, `sync-skip-summaries.test.ts`, `sync-summary-retry.test.ts`, `sync.test.ts` |
@@ -196,7 +198,7 @@ The following 23 source files are not directly imported by any test file:
 | `test/digest-inject.test.ts` | 3 files |
 | `test/digest-job.test.ts` | 5 files |
 | `test/digest-mcp.test.ts` | 5 files |
-| `test/digest-model-label.test.ts` | 5 files |
+| `test/digest-model-label.test.ts` | 6 files |
 | `test/digest-prompt-budget.test.ts` | 6 files |
 | `test/digest-prompts.test.ts` | 4 files |
 | `test/digest-validate.test.ts` | 1 files |
@@ -218,7 +220,7 @@ The following 23 source files are not directly imported by any test file:
 | `test/embedding-stack.test.ts` | 3 files |
 | `test/embeddings-format.test.ts` | 2 files |
 | `test/embeddings-unavailable.test.ts` | 1 files |
-| `test/ensure-deps-prune.test.ts` | 1 files |
+| `test/ensure-deps-prune.test.ts` | 2 files |
 | `test/ensure-deps-repair.test.ts` | 2 files |
 | `test/exchange-vectors.test.ts` | 5 files |
 | `test/exclude-nested.test.ts` | 3 files |
@@ -232,7 +234,7 @@ The following 23 source files are not directly imported by any test file:
 | `test/indexer-db-close.test.ts` | 4 files |
 | `test/ingest-redaction.test.ts` | 2 files |
 | `test/integration.test.ts` | 5 files |
-| `learn/agent-backend.test.ts` | 4 files |
+| `learn/agent-backend.test.ts` | 5 files |
 | `learn/agent-runner.test.ts` | 4 files |
 | `learn/bootstrap.test.ts` | 8 files |
 | `learn/cited-ids.test.ts` | 2 files |
@@ -244,7 +246,7 @@ The following 23 source files are not directly imported by any test file:
 | `learn/knowledge-store-write-lock.test.ts` | 1 files |
 | `learn/knowledge-store.test.ts` | 5 files |
 | `learn/leaf-learner.test.ts` | 8 files |
-| `learn/learn-cli.test.ts` | 11 files |
+| `learn/learn-cli.test.ts` | 12 files |
 | `learn/learn-config.test.ts` | 1 files |
 | `learn/learn-handlers.test.ts` | 8 files |
 | `learn/learn-inject.test.ts` | 4 files |
@@ -281,10 +283,14 @@ The following 23 source files are not directly imported by any test file:
 | `test/mcp-read-redaction.test.ts` | 2 files |
 | `test/mcp-schemas.test.ts` | 1 files |
 | `test/mcp-tools.test.ts` | 2 files |
+| `test/model-names.test.ts` | 1 files |
+| `test/models-file.test.ts` | 1 files |
+| `test/models-opt-in.test.ts` | 6 files |
+| `test/models.test.ts` | 5 files |
 | `test/multi-concept.test.ts` | 2 files |
 | `test/no-native-sqlite.test.ts` | 0 files |
 | `test/node-floor.test.ts` | 1 files |
-| `test/ollama-backend.test.ts` | 2 files |
+| `test/ollama-backend.test.ts` | 4 files |
 | `test/ollama-plain-reply.test.ts` | 2 files |
 | `test/ollama-unavailable.test.ts` | 4 files |
 | `test/orphan-reaper.test.ts` | 1 files |
@@ -300,7 +306,7 @@ The following 23 source files are not directly imported by any test file:
 | `test/real-sdk-guard.test.ts` | 1 files |
 | `test/redact-patterns.test.ts` | 1 files |
 | `test/reentrancy.test.ts` | 1 files |
-| `test/runtime-imports.test.ts` | 1 files |
+| `test/runtime-imports.test.ts` | 2 files |
 | `test/search-agent-template.test.ts` | 0 files |
 | `test/search-embeddings-unavailable.test.ts` | 5 files |
 | `test/search-format-shared-lines.test.ts` | 2 files |
@@ -315,10 +321,11 @@ The following 23 source files are not directly imported by any test file:
 | `test/stats.test.ts` | 2 files |
 | `test/summarizer-all-chunks-fail.test.ts` | 2 files |
 | `test/summarizer-api-env.test.ts` | 2 files |
+| `test/summarizer-backend-off.test.ts` | 3 files |
 | `test/summarizer-claude-path.test.ts` | 3 files |
 | `test/summarizer-gpu-reservation.test.ts` | 3 files |
 | `test/summarizer-ollama-fallback.test.ts` | 2 files |
-| `test/summarizer-options.test.ts` | 1 files |
+| `test/summarizer-options.test.ts` | 2 files |
 | `test/summarizer-prompt-budget.test.ts` | 2 files |
 | `test/summarizer-text.test.ts` | 2 files |
 | `test/summary-sentinel.test.ts` | 1 files |
@@ -332,6 +339,7 @@ The following 23 source files are not directly imported by any test file:
 | `test/sync-empty-summary-audit.test.ts` | 1 files |
 | `test/sync-gpu-reservation.test.ts` | 2 files |
 | `test/sync-helpers.test.ts` | 2 files |
+| `test/sync-hook-deps-order.test.ts` | 1 files |
 | `test/sync-hook-gpu-reservation.test.ts` | 0 files |
 | `test/sync-hook-learn-pids.test.ts` | 0 files |
 | `test/sync-hook-logging.test.ts` | 1 files |

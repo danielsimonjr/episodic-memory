@@ -5,6 +5,7 @@ import path from 'path';
 import { builtinModules } from 'module';
 import ts from 'typescript';
 import { NPM_INSTALL_ARGS } from '../cli/ensure-deps.js';
+import { JS_SENTINELS } from '../src/deps-health.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRIPT = /\.(js|mjs|cjs)$/;
@@ -73,6 +74,24 @@ describe('plugin-host install', () => {
     // A scan that finds no bare import read nothing, and its empty list proves nothing.
     expect(bare).toBeGreaterThan(20);
     expect(bad).toEqual([]);
+  });
+
+  it('names each runtime dependency that dist imports in the node_modules sentinel list', () => {
+    const declared = runtimePackages();
+    const builtins = new Set(builtinModules);
+    const imported = new Set<string>();
+    for (const file of runtimeFiles().filter((f) => f.startsWith(path.join(ROOT, 'dist')))) {
+      for (const { fileName } of ts.preProcessFile(fs.readFileSync(file, 'utf8'), true, true).importedFiles) {
+        if (fileName.startsWith('.') || fileName.startsWith('/') || fileName.startsWith('node:')) continue;
+        if (builtins.has(fileName)) continue;
+        if (declared.has(packageName(fileName))) imported.add(packageName(fileName));
+      }
+    }
+    // A scan that reads no import proves nothing.
+    expect(imported.has('onnxruntime-node')).toBe(true);
+    expect(imported.has('yaml')).toBe(true);
+    const missing = [...imported].filter((p) => !JS_SENTINELS.includes(`${p}/package.json`));
+    expect(missing).toEqual([]);
   });
 
   it('flags a devDependency import, so the scan can fail', () => {

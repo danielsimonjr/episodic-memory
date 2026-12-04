@@ -8,7 +8,11 @@
  * sets that value.
  */
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** The models file of the test run: invented model names, a closed port. The shipped file is never read in a test, except by its own test. */
+export const TEST_MODELS_FILE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'models-test.yaml');
 
 /** The pinned variables. Every other `EPISODIC_MEMORY_*` variable is absent in a test. */
 export const TEST_ENV: Readonly<Record<string, string>> = {
@@ -16,7 +20,8 @@ export const TEST_ENV: Readonly<Record<string, string>> = {
   // The learn agent tests use fakes of the SDK. A test of the ollama backend sets the backend itself.
   EPISODIC_MEMORY_LEARN_BACKEND: 'claude',
   EPISODIC_MEMORY_OLLAMA_URL: 'http://127.0.0.1:9', // port 9 is closed: no request can succeed
-  EPISODIC_MEMORY_OLLAMA_MODEL: '', // blank counts as unset; a test that needs a model sets a model
+  EPISODIC_MEMORY_OLLAMA_MODEL: '', // blank counts as unset: the model then comes from the test models file
+  EPISODIC_MEMORY_MODELS_FILE: TEST_MODELS_FILE,
   // A test that does not set its own config directory writes to this folder, never to the live data.
   EPISODIC_MEMORY_CONFIG_DIR: join(tmpdir(), 'episodic-memory-test-config'),
   FLEET_GPU_RESERVATION: join(tmpdir(), 'episodic-memory-test-no-gpu-reservation.json'),

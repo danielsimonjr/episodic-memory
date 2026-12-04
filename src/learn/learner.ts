@@ -35,6 +35,7 @@
  * stays readable.
  */
 
+import { learnApiModel } from '../models.js';
 import { learnConfig } from './learn-config.js';
 import { indexExchangeResolver } from './bootstrap.js';
 import { gateEntry } from './knowledge-gate.js';
@@ -422,7 +423,7 @@ function newestAttempt(dbs: LearnDbs, runId: string, snapshotId: number, taskId:
  */
 export async function runLearn(dbs: LearnDbs, options: LearnOptions): Promise<LearnResult> {
   const config = learnConfig();
-  const model = options.model ?? config.model;
+  const model = options.model ?? learnApiModel(config.model);
   const pids = options.pids ?? NO_PIDS;
   const textModel = options.textModel ?? defaultTextModel;
   const budget = options.budget;

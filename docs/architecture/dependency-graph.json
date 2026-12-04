@@ -3,9 +3,9 @@
     "name": "episodic-memory",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 337,
+    "totalFiles": 346,
     "totalModules": 4,
-    "totalExports": 800
+    "totalExports": 838
   },
   "modules": {
     "src": {
@@ -480,11 +480,26 @@
             "typeOnly": false
           },
           {
+            "file": "src/models-file.ts",
+            "imports": [
+              "ModelsFileError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "SummarizerNotConfiguredError"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/ollama-backend.ts",
             "imports": [
               "GpuReservedError",
-              "OllamaModelMissingError",
-              "OllamaUnavailableError"
+              "OllamaModelNotFoundError",
+              "OllamaUnavailableError",
+              "SummarizerOffError"
             ],
             "typeOnly": false
           }
@@ -1712,6 +1727,23 @@
             "typeOnly": false
           },
           {
+            "file": "src/models-file.ts",
+            "imports": [
+              "ModelsFileError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "ollamaHostUrl",
+              "summarizeRole",
+              "learnOllamaModel",
+              "SummarizerNotConfiguredError"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/learn/learn-config.ts",
             "imports": [
               "learnConfig",
@@ -1826,6 +1858,13 @@
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "learnApiModel"
+            ],
+            "typeOnly": false
+          },
           {
             "file": "src/sqlite.ts",
             "imports": [
@@ -2009,6 +2048,14 @@
           "path"
         ],
         "internalDependencies": [
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "learnApiModel",
+              "learnOllamaModel"
+            ],
+            "typeOnly": false
+          },
           {
             "file": "src/sqlite.ts",
             "imports": [
@@ -2505,6 +2552,13 @@
         "nodeDependencies": [],
         "internalDependencies": [
           {
+            "file": "src/models.ts",
+            "imports": [
+              "learnApiModel"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/learn/learn-config.ts",
             "imports": [
               "learnConfig"
@@ -2901,6 +2955,13 @@
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "learnApiModel"
+            ],
+            "typeOnly": false
+          },
           {
             "file": "src/learn/learn-config.ts",
             "imports": [
@@ -3654,6 +3715,13 @@
         "nodeDependencies": [],
         "internalDependencies": [
           {
+            "file": "src/models.ts",
+            "imports": [
+              "learnApiModel"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/learn/learn-config.ts",
             "imports": [
               "learnConfig"
@@ -4037,6 +4105,76 @@
           "main"
         ]
       },
+      "src/models-file.ts": {
+        "externalDependencies": [
+          "yaml"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:url"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "MODELS_FILE_ENV",
+          "SCHEMA_VERSION",
+          "PROVIDERS",
+          "Provider",
+          "MAX_NUM_CTX",
+          "Host",
+          "Role",
+          "ModelsFile",
+          "ResolvedRole",
+          "RoleOverride",
+          "ModelsFileError",
+          "shippedModelsPath",
+          "resolveModelsPath",
+          "readModelsFile",
+          "parseModelsFile",
+          "resolveRole"
+        ]
+      },
+      "src/models.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/api-endpoint.ts",
+            "imports": [
+              "validateApiBaseUrl"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models-file.ts",
+            "imports": [
+              "MAX_NUM_CTX",
+              "ModelsFileError",
+              "readModelsFile",
+              "resolveModelsPath",
+              "resolveRole",
+              "ModelsFile",
+              "ResolvedRole"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": [
+          "ROLE_SUMMARIZE",
+          "ROLE_SUMMARIZE_API",
+          "ROLE_SUMMARIZE_API_FALLBACK",
+          "ROLE_LEARN_API",
+          "ROLE_CODEX_E2E",
+          "OLLAMA_NUM_CTX_ENV",
+          "SummarizerNotConfiguredError",
+          "resetModelsCache",
+          "loadModels",
+          "summarizeRole",
+          "ollamaHostUrl",
+          "apiModel",
+          "learnApiModel",
+          "learnOllamaModel"
+        ]
+      },
       "src/node-floor.ts": {
         "externalDependencies": [],
         "nodeDependencies": [],
@@ -4071,15 +4209,23 @@
               "OLLAMA_MAX_PROMPT_CHARS_DEFAULT"
             ],
             "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "ollamaHostUrl",
+              "summarizeRole"
+            ],
+            "typeOnly": false
           }
         ],
         "exports": [
-          "OllamaModelMissingError",
+          "OllamaModelNotFoundError",
           "GpuReservedError",
           "OLLAMA_UNAVAILABLE_PREFIX",
           "ollamaOutageHost",
-          "ollamaModelName",
           "OllamaUnavailableError",
+          "SummarizerOffError",
           "summarizerBackend",
           "stripThinking",
           "OllamaCallOptions",
@@ -4504,9 +4650,29 @@
               "summarizerBackend",
               "callOllama",
               "GpuReservedError",
-              "ollamaModelName",
+              "OllamaModelNotFoundError",
+              "SummarizerOffError",
               "ollamaMaxPromptChars",
               "OllamaCallOptions"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "ROLE_LEARN_API",
+              "ROLE_SUMMARIZE_API",
+              "ROLE_SUMMARIZE_API_FALLBACK",
+              "SummarizerNotConfiguredError",
+              "apiModel",
+              "summarizeRole"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models-file.ts",
+            "imports": [
+              "ModelsFileError"
             ],
             "typeOnly": false
           },
@@ -6759,6 +6925,13 @@
               "*"
             ],
             "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "*"
+            ],
+            "typeOnly": false
           }
         ],
         "exports": []
@@ -7913,6 +8086,13 @@
               "pruneOptionalWeight"
             ],
             "typeOnly": false
+          },
+          {
+            "file": "src/deps-health.ts",
+            "imports": [
+              "JS_SENTINELS"
+            ],
+            "typeOnly": false
           }
         ],
         "exports": []
@@ -8141,6 +8321,23 @@
         ],
         "internalDependencies": [],
         "exports": []
+      },
+      "test/helpers/model-names.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "node:fs",
+          "node:path"
+        ],
+        "internalDependencies": [],
+        "exports": [
+          "modelNameHits",
+          "sourceFiles",
+          "stripComments",
+          "Hit",
+          "scan",
+          "Allowed",
+          "applyAllowed"
+        ]
       },
       "test/hooks.test.ts": {
         "externalDependencies": [
@@ -8511,6 +8708,13 @@
             "file": "test/test-utils.ts",
             "imports": [
               "safeRmSync"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "resetModelsCache"
             ],
             "typeOnly": false
           }
@@ -9149,6 +9353,13 @@
             "file": "src/claude-bin.ts",
             "imports": [
               "ClaudeBinError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "resetModelsCache"
             ],
             "typeOnly": false
           },
@@ -10797,6 +11008,182 @@
         ],
         "exports": []
       },
+      "test/model-names.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path",
+          "node:url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/models-file.ts",
+            "imports": [
+              "readModelsFile",
+              "shippedModelsPath"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "test/helpers/model-names.ts",
+            "imports": [
+              "applyAllowed",
+              "modelNameHits",
+              "scan",
+              "sourceFiles",
+              "stripComments",
+              "Allowed"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/models-file.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:assert/strict",
+          "node:fs",
+          "node:os",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/models-file.ts",
+            "imports": [
+              "MODELS_FILE_ENV",
+              "ModelsFileError",
+              "parseModelsFile",
+              "readModelsFile",
+              "resolveModelsPath",
+              "resolveRole",
+              "shippedModelsPath"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/models-opt-in.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/models-file.ts",
+            "imports": [
+              "ModelsFileError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "SummarizerNotConfiguredError",
+              "resetModelsCache",
+              "summarizeRole"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/ollama-backend.ts",
+            "imports": [
+              "callOllama",
+              "OllamaModelNotFoundError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/deferral.ts",
+            "imports": [
+              "deferralDetail"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/summarizer.ts",
+            "imports": [
+              "callDigestModel"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/learn/agent-backend.ts",
+            "imports": [
+              "learnAgentModel"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/models.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "node:fs",
+          "node:os",
+          "node:path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/models-file.ts",
+            "imports": [
+              "ModelsFileError",
+              "*"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "OLLAMA_NUM_CTX_ENV",
+              "apiModel",
+              "learnOllamaModel",
+              "ollamaHostUrl",
+              "resetModelsCache",
+              "summarizeRole",
+              "*"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/ollama-backend.ts",
+            "imports": [
+              "callOllama",
+              "*"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/deferral.ts",
+            "imports": [
+              "deferralDetail"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/summarizer.ts",
+            "imports": [
+              "digestModelLabel",
+              "resolveLearnModels"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/multi-concept.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -10853,14 +11240,29 @@
         "externalDependencies": [
           "vitest"
         ],
-        "nodeDependencies": [],
+        "nodeDependencies": [
+          "node:path"
+        ],
         "internalDependencies": [
           {
             "file": "src/ollama-backend.ts",
             "imports": [
               "summarizerBackend",
               "callOllama",
-              "stripThinking",
+              "stripThinking"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
+              "resetModelsCache"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models-file.ts",
+            "imports": [
               "*"
             ],
             "typeOnly": false
@@ -11336,6 +11738,13 @@
               "NPM_INSTALL_ARGS"
             ],
             "typeOnly": false
+          },
+          {
+            "file": "src/deps-health.ts",
+            "imports": [
+              "JS_SENTINELS"
+            ],
+            "typeOnly": false
           }
         ],
         "exports": []
@@ -11775,6 +12184,38 @@
         ],
         "exports": []
       },
+      "test/summarizer-backend-off.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/deferral.ts",
+            "imports": [
+              "deferralDetail"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/ollama-backend.ts",
+            "imports": [
+              "summarizerBackend"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/summarizer.ts",
+            "imports": [
+              "callDigestModel",
+              "callLearnModel",
+              "summarizeConversation"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/summarizer-claude-path.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -11873,7 +12314,9 @@
         "externalDependencies": [
           "vitest"
         ],
-        "nodeDependencies": [],
+        "nodeDependencies": [
+          "node:path"
+        ],
         "internalDependencies": [
           {
             "file": "src/summarizer.ts",
@@ -11886,6 +12329,13 @@
               "resolveLearnModels",
               "runCodexCommand",
               "shouldSkipReentrantSync",
+              "*"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/models.ts",
+            "imports": [
               "*"
             ],
             "typeOnly": false
@@ -12261,6 +12711,35 @@
         ],
         "exports": []
       },
+      "test/sync-hook-deps-order.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "child_process",
+          "fs",
+          "os",
+          "path",
+          "url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "test/test-utils.ts",
+            "imports": [
+              "safeRmSync"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/deps-health.ts",
+            "imports": [
+              "DEP_SENTINELS"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/sync-hook-gpu-reservation.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -12576,10 +13055,12 @@
         "externalDependencies": [],
         "nodeDependencies": [
           "node:os",
-          "node:path"
+          "node:path",
+          "node:url"
         ],
         "internalDependencies": [],
         "exports": [
+          "TEST_MODELS_FILE",
           "TEST_ENV"
         ]
       },
@@ -13304,13 +13785,13 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 337,
-    "totalSourceFiles": 337,
+    "totalTypeScriptFiles": 346,
+    "totalSourceFiles": 346,
     "totalModules": 4,
-    "totalLinesOfCode": 71913,
-    "totalExports": 800,
+    "totalLinesOfCode": 73756,
+    "totalExports": 838,
     "entryRoots": 6,
-    "reachableFiles": 58,
+    "reachableFiles": 60,
     "dormantFiles": 61,
     "orphanedFiles": 15,
     "testOnlyFiles": 46,
@@ -13324,12 +13805,12 @@
     "typeOnlyCyclicComponents": 1,
     "runtimeFilesInCycles": 0,
     "typeOnlyFilesInCycles": 2,
-    "totalClasses": 15,
-    "totalInterfaces": 166,
-    "totalFunctions": 460,
+    "totalClasses": 18,
+    "totalInterfaces": 173,
+    "totalFunctions": 476,
     "totalTypeGuards": 15,
     "totalEnums": 0,
-    "totalConstants": 104,
+    "totalConstants": 115,
     "totalReExports": 9
   },
   "reachability": {
@@ -13341,7 +13822,7 @@
       "test/setup-env.ts",
       "test/global-setup.ts"
     ],
-    "reachableCount": 58,
+    "reachableCount": 60,
     "dormantCount": 61,
     "orphaned": [
       "cli/digest-hook.js",

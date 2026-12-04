@@ -26,7 +26,11 @@ export declare const OLLAMA_PLACEHOLDER_TOKEN = "ollama-local";
 export declare class LearnStop extends Error {
     constructor(message: string);
 }
-/** The base URL of the local Ollama server, validated by the rule of the summarizer API base URL. */
+/**
+ * The base URL of the local Ollama server, validated by the rule of the summarizer API base URL.
+ * The URL is `EPISODIC_MEMORY_OLLAMA_URL`, else the URL of the host of the `summarize` role.
+ * A models file that fails stops the run with `LearnStop`.
+ */
 export declare function ollamaBaseUrl(env?: Record<string, string | undefined>): string;
 /**
  * The environment of one learn agent subprocess.
@@ -36,7 +40,7 @@ export declare function ollamaBaseUrl(env?: Record<string, string | undefined>):
  */
 export declare function learnAgentEnv(base: Record<string, string | undefined>, backend: LearnBackend): Record<string, string | undefined>;
 /** The model that one agent call uses: the configured local model for ollama, else the requested model. */
-export declare function learnAgentModel(backend: LearnBackend, ollamaModel: string, requested: string): string;
+export declare function learnAgentModel(backend: LearnBackend, ollamaModel: string, requested: string, env?: Record<string, string | undefined>): string;
 /** Throws `LearnStop` when the ollama backend would compete with a fleet GPU reservation. */
 export declare function assertGpuFree(backend: LearnBackend, block?: () => string | null): void;
 /**

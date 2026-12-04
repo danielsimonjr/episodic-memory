@@ -58,7 +58,7 @@ describe('learnConfig defaults', () => {
     expect(learnConfig()).toEqual({
       backend: 'ollama',
       ollamaModel: '',
-      model: 'sonnet',
+      model: '',
       approve: 'instructions',
       maxCalls: 200,
       maxUsd: 5,
@@ -92,7 +92,7 @@ describe('learnConfig parsing', () => {
 
   it('ignores a blank model name', () => {
     process.env.EPISODIC_MEMORY_LEARN_MODEL = '   ';
-    expect(learnConfig().model).toBe('sonnet');
+    expect(learnConfig().model).toBe('');
   });
 
   it('accepts each approve enum value', () => {

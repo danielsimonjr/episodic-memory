@@ -1,5 +1,29 @@
 ## [Unreleased]
 
+### Added
+
+- **One `models.yaml` names every model; no source file holds a model name, a context length or a server address.** The file ships in the package root. `EPISODIC_MEMORY_MODELS_FILE` names another file (a blank value counts as absent). The roles are `summarize` (the ollama backend: model, `num_ctx`, host URL), `summarize-api`, `summarize-api-fallback` and `learn-api` (the Claude backend), and `codex-e2e` (the manual Codex script). The reader is `src/models-file.ts` (the package `yaml`, pinned to 2.9.1). `src/models.ts` resolves the roles. The README has a setup step and a reference section. The embedding model stays outside the file: it is a pinned model that the index records. New variable: `EPISODIC_MEMORY_OLLAMA_NUM_CTX`.
+- `test/model-names.test.ts` keeps model names, model-name shapes and every `http` or `https` address literal out of `src/`, `scripts/`, `cli/` (the hook scripts) and the plugin manifests. It fails on a missing folder, checks a floor of files for each folder, removes comments string-aware, and accepts a line only through an allow entry of exact text with a reason.
+
+### Changed
+
+- **Behaviour change: the ollama request sends `options.num_ctx`.** The value is the context length of the `summarize` role, `EPISODIC_MEMORY_OLLAMA_NUM_CTX`, or the `numCtx` option of the call. The request sent no context length before. The context length of the file belongs to the model of the file: when `EPISODIC_MEMORY_OLLAMA_MODEL` names another model, the request sends a context length only when `EPISODIC_MEMORY_OLLAMA_NUM_CTX` is set.
+- **An install that has not opted in calls no model.** The trigger is the old one: summaries run only when `EPISODIC_MEMORY_SUMMARIZER_BACKEND` or `EPISODIC_MEMORY_OLLAMA_MODEL` is set (a blank value counts as absent). With neither set, the model work defers and counts no attempt (`SummarizerNotConfiguredError`), as before this change. An opted-in install takes the model and the context length from the `summarize` role; `EPISODIC_MEMORY_OLLAMA_MODEL` replaces the model. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off` stays the explicit switch.
+- **New: `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off`.** Every summary, digest, topic and learn text call defers and counts no attempt (`SummarizerOffError`). An unknown value of the variable is now an error that names the variable and the value; before, any other value silently selected `ollama`. The SessionStart hook catches the error, logs it, and still repairs `node_modules` and runs the sync, with the summaries off for that run, so a mistyped value no longer stops the indexing.
+- **Behaviour change: an Ollama host that does not hold the model defers the work.** The host answers HTTP 404 (`model '<name>' not found`). The error is `OllamaModelNotFoundError` in `src/ollama-backend.ts`. It counts no attempt, so a wrong model name cannot use up the summary attempts of the queue. Before, every HTTP 404 counted as a failed attempt.
+- **Behaviour change: a host of the `summarize` role that fails the check defers the model work.** The address (`EPISODIC_MEMORY_OLLAMA_URL`, else the file) must pass the URL rule (`https` anywhere, `http` on localhost only), and without the variable the host must have the provider `ollama`. The check runs when the role resolves and throws `ModelsFileError`, which defers and counts no attempt. The message says whether the value came from the file or from the variable. Before the check, a bad address counted a failed attempt, and the third one stored an empty summary.
+- **A configuration error does not use `EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL`.** A models file error, a model that the host does not hold and an install without a model setting defer the work. Only a failed call moves to the fallback model.
+- **Behaviour change: a models file that is missing, invalid or without the role defers the model work.** The error names the path. The step counts no attempt (`ModelsFileError` in `src/deferral.ts`). `OllamaModelMissingError` and `ollamaModelName` are removed.
+- The defaults `haiku`, `sonnet` and the address `http://localhost:11434` moved from the source into `models.yaml`. The shipped host address is `http://127.0.0.1:11434`.
+- `scripts/codex-e2e.js` reads its Codex model from the `codex-e2e` role. The script imports `dist/models-file.js`.
+
+### Fixed
+
+- **A plugin update that keeps an old `node_modules` installs `yaml`.** `yaml/package.json` is now in `JS_SENTINELS` (`src/deps-health.ts`). Without it, a tree from before `yaml` passed the health check, and `dist/models-file.js` failed to import the package. `@anthropic-ai/claude-agent-sdk`, `@modelcontextprotocol/server` and `zod` are sentinels too: `dist` imports them, and a tree that lacks one passed the check before. `test/runtime-imports.test.ts` now checks that each runtime package that `dist` imports is a sentinel, with no exemption.
+
+- **The SessionStart sync hook repairs `node_modules` before it imports any package.** `cli/sync-hook.js` imported `dist/ollama-backend.js`, which imports `yaml`, before `ensureDeps`. With `yaml` missing, the import failed and the sync was skipped before the repair. The repair now comes first, and a failed import or a bad backend value logs the reason and runs the sync with `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off`. `cli/mcp-server-wrapper.js` already repairs before it starts the server. `cli/digest-hook.js` and the other entry points import no package that the sentinels name.
+- `learnAgentModel` passes its environment to `learnOllamaModel`.
+
 ## [1.16.0] - 2026-12-03
 
 ### Security

@@ -15,6 +15,7 @@
  * Additive only: nothing here deletes an entry or an attempt.
  */
 
+import { learnApiModel } from '../models.js';
 import { learnConfig } from './learn-config.js';
 import {
   activate,
@@ -209,7 +210,7 @@ export async function validateCandidate(
   if (!entry) throw new Error(`knowledge entry not found: ${candidateName}`);
 
   const config = learnConfig();
-  const model = opts.model ?? config.model;
+  const model = opts.model ?? learnApiModel(config.model);
 
   const requested = [...new Set(opts.targeted)];
   const requestedSample = sampleIds(

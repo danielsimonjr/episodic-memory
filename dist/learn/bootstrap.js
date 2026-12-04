@@ -32,6 +32,7 @@
  * Additive only: nothing here deletes an entry. A candidate that fails the gain
  * rule keeps its row and its validation record and waits for a human.
  */
+import { learnApiModel } from '../models.js';
 import { learnConfig } from './learn-config.js';
 import { SIGNAL_KINDS, SIGNAL_TIERS, addRejection, attemptsExist, createRun, finishRun, listAttempts, listTasks, passRate, } from './learning-db.js';
 import { activate, createSnapshot, insertKnowledgeEntry, DuplicateEntry, } from './knowledge-db.js';
@@ -226,7 +227,7 @@ export async function runBootstrap(dbs, options) {
     const config = learnConfig();
     const seed = options.seed ?? 1;
     const perProject = options.perProject ?? 8;
-    const model = options.model ?? config.model;
+    const model = options.model ?? learnApiModel(config.model);
     const concurrency = options.concurrency ?? config.concurrency;
     const runAgentFn = options.runAgent ?? runAgent;
     const textModel = options.textModel ?? defaultTextModel;

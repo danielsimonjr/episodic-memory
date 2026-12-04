@@ -1,0 +1,10 @@
+# The models file of the test run. The names are invented, and the host is a closed port.
+schema: 1
+hosts:
+  local: { provider: ollama, url: "http://127.0.0.1:9" }
+  cloud: { provider: anthropic }
+roles:
+  summarize:              { model: "file-chat:1", num_ctx: 4096, host: local }
+  summarize-api:          { model: "file-api", host: cloud }
+  summarize-api-fallback: { model: "file-api-retry", host: cloud }
+  learn-api:              { model: "file-learn", host: cloud }

@@ -14,6 +14,7 @@
  *
  * Additive only: nothing here deletes an entry or an attempt.
  */
+import { learnApiModel } from '../models.js';
 import { learnConfig } from './learn-config.js';
 import { activate, createSnapshot, getBySlug, getEntry, entryName, } from './knowledge-db.js';
 import { listAttempts, listTasks } from './learning-db.js';
@@ -142,7 +143,7 @@ export async function validateCandidate(dbs, candidateName, opts) {
     if (!entry)
         throw new Error(`knowledge entry not found: ${candidateName}`);
     const config = learnConfig();
-    const model = opts.model ?? config.model;
+    const model = opts.model ?? learnApiModel(config.model);
     const requested = [...new Set(opts.targeted)];
     const requestedSample = sampleIds(opts.sampleFrom.filter(id => !requested.includes(id)), opts.sampleSize, opts.seed);
     const liveIds = new Set(listTasks(dbs.learning, {

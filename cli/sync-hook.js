@@ -109,26 +109,39 @@ async function main() {
   const { getSyncErrorsLogPath, formatLogLine } = await import('../dist/logging.js');
   const logPath = getSyncErrorsLogPath();
 
-  // The ollama backend loads a model on the shared GPU, so the sync waits while another agent
-  // holds the GPU (see src/gpu-reservation.ts). A failure here skips the sync and is logged by
-  // the catch at the bottom of the file.
-  const { summarizerBackend } = await import('../dist/ollama-backend.js');
-  if (summarizerBackend() === 'ollama') {
-    const { gpuReservationBlock } = await import('../dist/gpu-reservation.js');
-    const reserved = gpuReservationBlock();
-    if (reserved) {
-      fs.appendFileSync(logPath, formatLogLine('info', `SessionStart sync skipped: ${reserved}`), 'utf-8');
-      process.exit(0);
-    }
-  }
-
-  // Repair node_modules BEFORE syncing. This hook never passes through the MCP wrapper, so a tree
-  // with a damaged native binding failed every background sync with nothing to fix it.
+  // Repair node_modules FIRST, before any import that reaches a package. This hook never passes
+  // through the MCP wrapper, so a tree with a missing package or a damaged native binding failed
+  // every background sync with nothing to fix it. `dist/ollama-backend.js` imports `yaml`, so the
+  // import below must come after the repair.
   try {
     const entry = depsRepairLogEntry(ensureDeps(path.join(__dirname, '..')));
     if (entry) fs.appendFileSync(logPath, formatLogLine(...entry), 'utf-8');
   } catch (err) {
     fs.appendFileSync(logPath, formatLogLine('error', `SessionStart deps repair failed: ${err.message}`), 'utf-8');
+  }
+
+  // The ollama backend loads a model on the shared GPU, so the sync waits while another agent
+  // holds the GPU (see src/gpu-reservation.ts). A bad backend value, or a failed import, must not
+  // stop the indexing: the hook logs the reason and runs the sync with the summaries off. The
+  // summaries then stay queued and count no attempt.
+  let syncEnv = process.env;
+  try {
+    const { summarizerBackend } = await import('../dist/ollama-backend.js');
+    if (summarizerBackend() === 'ollama') {
+      const { gpuReservationBlock } = await import('../dist/gpu-reservation.js');
+      const reserved = gpuReservationBlock();
+      if (reserved) {
+        fs.appendFileSync(logPath, formatLogLine('info', `SessionStart sync skipped: ${reserved}`), 'utf-8');
+        process.exit(0);
+      }
+    }
+  } catch (err) {
+    fs.appendFileSync(
+      logPath,
+      formatLogLine('error', `SessionStart sync runs with the summaries off: ${err.message}`),
+      'utf-8'
+    );
+    syncEnv = { ...process.env, EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'off' };
   }
 
   // Baseline BEFORE launch - the rule that makes reaping safe. Anything already running is
@@ -139,7 +152,7 @@ async function main() {
 
   const child = spawn(process.execPath, [episodicMemory, 'sync', '--background'], {
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: process.env,
+    env: syncEnv,
   });
 
   let stdout = '';

@@ -32,9 +32,14 @@ export interface LearnConfig {
   backend: LearnBackend;
   /**
    * The local model of the `ollama` backend: `EPISODIC_MEMORY_LEARN_OLLAMA_MODEL`, else
-   * `EPISODIC_MEMORY_OLLAMA_MODEL`. Empty when neither is set; the ollama backend then refuses to run.
+   * `EPISODIC_MEMORY_OLLAMA_MODEL`. Empty when neither is set; the model of the `summarize` role of the
+   * models file then applies (`learnOllamaModel` in `src/models.ts`).
    */
   ollamaModel: string;
+  /**
+   * The hosted model: `EPISODIC_MEMORY_LEARN_MODEL`. Empty when the variable is unset; the `learn-api` role of the
+   * models file then applies (`learnApiModel` in `src/models.ts`). This module reads no file, because the hook imports it.
+   */
   model: string;
   approve: LearnApproveMode;
   maxCalls: number;
@@ -134,7 +139,7 @@ export function learnConfig(): LearnConfig {
       ? (approveRaw as LearnApproveMode)
       : 'instructions';
 
-  const model = raw('MODEL') ?? 'sonnet';
+  const model = raw('MODEL') ?? '';
   const backend: LearnBackend = raw('BACKEND') === 'claude' ? 'claude' : 'ollama';
   const ollamaModel = raw('OLLAMA_MODEL') ?? (process.env.EPISODIC_MEMORY_OLLAMA_MODEL ?? '').trim();
   const maxUsd = amount('MAX_USD', 5);

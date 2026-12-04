@@ -7,29 +7,31 @@
  * only feeds search display, so a small quality gap is an acceptable trade.
  *
  * Env:
- * - EPISODIC_MEMORY_OLLAMA_URL     base URL (default http://localhost:11434). Same rule as the API
- *                                  base URL: https anywhere, http ONLY on loopback. To use a model
- *                                  on another machine, tunnel it (ssh -L 11434:localhost:11434).
- * - EPISODIC_MEMORY_OLLAMA_MODEL   REQUIRED. No default: a shared Ollama host holds one model, so
- *                                  an implicit default would evict whatever another client loaded.
- * - EPISODIC_MEMORY_OLLAMA_MAX_PROMPT_CHARS  prompt character budget (default 24000, fits 8k ctx).
+ * The model, the context length and the host URL of the `summarize` role come from the models
+ * file (`models.yaml`, see src/models.ts). Each variable below replaces one value of the role.
+ * - EPISODIC_MEMORY_OLLAMA_URL     base URL. Same rule as the API base URL: https anywhere, http
+ *                                  ONLY on loopback. To use a model on another machine, tunnel it.
+ * - EPISODIC_MEMORY_OLLAMA_MODEL   the model. A shared Ollama host holds few models, so name one
+ *                                  that the host holds.
+ * - EPISODIC_MEMORY_OLLAMA_NUM_CTX the context length that the request sends.
+ * - EPISODIC_MEMORY_OLLAMA_MAX_PROMPT_CHARS  prompt character budget (default 24000).
  * - EPISODIC_MEMORY_API_TIMEOUT_MS  per-call timeout, shared with the Claude backend (default 120 s).
  */
 import { validateApiBaseUrl } from './api-endpoint.js';
 import { gpuReservationBlock } from './gpu-reservation.js';
 import { envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT } from './constants.js';
+import { ollamaHostUrl, summarizeRole } from './models.js';
 /**
- * The ollama backend has no model: `EPISODIC_MEMORY_OLLAMA_MODEL` is unset or blank.
- * The ollama backend is the default, so an unconfigured install defers its summaries and counts no attempt.
+ * The Ollama server answers that it does not hold the model of the request (HTTP 404, `model '<name>' not found`).
+ * The model of the models file or of the variable is wrong for this host, so every later call fails the same way.
+ * The error defers the work and counts no attempt, so a wrong model name cannot use up the attempts of the queue.
  */
-export class OllamaModelMissingError extends Error {
+export class OllamaModelNotFoundError extends Error {
     /** The one-line reason for the logs and the sync report. */
     detail;
-    constructor() {
-        const detail = 'EPISODIC_MEMORY_OLLAMA_MODEL is required for the ollama summarizer backend (the default); ' +
-            'set a local model, or set EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude';
+    constructor(detail) {
         super(detail);
-        this.name = 'OllamaModelMissingError';
+        this.name = 'OllamaModelNotFoundError';
         this.detail = detail;
     }
 }
@@ -114,10 +116,6 @@ export function ollamaOutageHost(detail) {
     const host = detail.slice(OLLAMA_UNAVAILABLE_PREFIX.length).split(' ')[0];
     return host || null;
 }
-/** Returns the configured Ollama model name, or an empty string when the variable is unset. */
-export function ollamaModelName() {
-    return (process.env.EPISODIC_MEMORY_OLLAMA_MODEL || '').trim();
-}
 /**
  * The Ollama endpoint cannot be reached: the fetch rejects with a code in `OUTAGE_CODES`.
  * The endpoint is down for every call, so callers defer the work and count no attempt.
@@ -134,15 +132,36 @@ export class OllamaUnavailableError extends Error {
     }
 }
 /**
- * Returns `claude` when `EPISODIC_MEMORY_SUMMARIZER_BACKEND` is `claude`, ignoring letter case and surrounding spaces.
+ * The summarizer backend is `off`: `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off`.
+ * Every model call of the summaries, the digest, the topic documents and the learn text calls defers and counts no attempt.
+ * The queue waits until the variable names a backend.
+ */
+export class SummarizerOffError extends Error {
+    /** The one-line reason for the logs and the sync report. */
+    detail;
+    constructor() {
+        const detail = 'summaries are off (EPISODIC_MEMORY_SUMMARIZER_BACKEND=off); the work stays queued';
+        super(detail);
+        this.name = 'SummarizerOffError';
+        this.detail = detail;
+    }
+}
+/**
+ * The backend that `EPISODIC_MEMORY_SUMMARIZER_BACKEND` selects, ignoring letter case and surrounding spaces.
  *
- * Returns `ollama` (the local default) for every other value, including an unset variable.
+ * `ollama` is the default for an unset or blank variable. `claude` selects the Claude subscription login.
+ * `off` defers every model call (`SummarizerOffError`).
  * The claude backend runs on the Claude subscription login only; no backend bills an API key.
+ *
+ * @throws Error when the variable holds any other value. The message names the variable and the value.
  */
 export function summarizerBackend() {
-    return (process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND || '').trim().toLowerCase() === 'claude'
-        ? 'claude'
-        : 'ollama';
+    const value = (process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND || '').trim().toLowerCase();
+    if (value === '')
+        return 'ollama';
+    if (value === 'ollama' || value === 'claude' || value === 'off')
+        return value;
+    throw new Error(`EPISODIC_MEMORY_SUMMARIZER_BACKEND must be ollama, claude or off, and the value is "${value}"`);
 }
 /** Drop <think>...</think> blocks that a reasoning model may emit before its answer. */
 export function stripThinking(text) {
@@ -160,7 +179,9 @@ export function ollamaMaxPromptChars() {
  * Sends a summarizer prompt to an Ollama server and returns the reply text without `<think>` blocks.
  *
  * The call throws `GpuReservedError` while another agent holds the shared GPU.
- * The call throws when `EPISODIC_MEMORY_OLLAMA_MODEL` is unset or blank.
+ * The call throws `ModelsFileError` when the models file fails or has no `summarize` role. The call sends no request then.
+ * The request carries `options.num_ctx`: `opts.numCtx`, else the context length of the `summarize` role.
+ * The call throws `OllamaModelNotFoundError` for an HTTP 404 whose body says that the model is not found.
  * The call throws `OllamaUnavailableError` for an HTTP 502, 503 or 504, and for an HTTP 500 whose body matches `OLLAMA_START_FAILURE_TEXTS`.
  * The call throws a plain error for any other HTTP status that is not OK.
  * The call throws when the server URL fails validation.
@@ -178,10 +199,8 @@ export async function callOllama(prompt, opts = {}) {
     const reserved = gpuReservationBlock();
     if (reserved)
         throw new GpuReservedError(reserved);
-    const model = ollamaModelName();
-    if (!model)
-        throw new OllamaModelMissingError();
-    const check = validateApiBaseUrl(process.env.EPISODIC_MEMORY_OLLAMA_URL || 'http://localhost:11434');
+    const role = summarizeRole();
+    const check = validateApiBaseUrl(ollamaHostUrl(role));
     if (!check.ok) {
         throw new Error(`EPISODIC_MEMORY_OLLAMA_URL rejected: ${check.reason}`);
     }
@@ -198,11 +217,11 @@ export async function callOllama(prompt, opts = {}) {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
-                    model,
+                    model: role.model,
                     prompt: prompt.slice(0, maxChars),
                     stream: false,
                     think: false,
-                    options: { temperature: 0 },
+                    options: { temperature: 0, num_ctx: opts.numCtx ?? role.num_ctx },
                 }),
                 signal: controller.signal,
             });
@@ -222,6 +241,9 @@ export async function callOllama(prompt, opts = {}) {
         if (!res.ok) {
             const body = await readErrorBody(res);
             const excerpt = body.replace(/\s+/g, ' ').trim().slice(0, OLLAMA_ERROR_EXCERPT_MAX_CHARS);
+            if (res.status === 404 && /model.*not found/i.test(body)) {
+                throw new OllamaModelNotFoundError(`Ollama host ${base} does not hold the model ${role.model}: ${excerpt}; set the model in the models file`);
+            }
             if (isOutageReply(res.status, body)) {
                 throw new OllamaUnavailableError(`${OLLAMA_UNAVAILABLE_PREFIX}${base} returned HTTP ${res.status}: ${excerpt}`.trimEnd());
             }

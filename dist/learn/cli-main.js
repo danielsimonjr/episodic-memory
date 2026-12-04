@@ -14,6 +14,7 @@
  * Progress goes to stderr and the report to stdout: `learn report > file` must
  * produce a file a human can read, and progress lines must never land in it.
  */
+import { learnApiModel, learnOllamaModel } from '../models.js';
 import path from 'path';
 import { getSuperpowersDir } from '../paths.js';
 import { ClaudeBinError, claudeExecutableOption } from '../claude-bin.js';
@@ -155,9 +156,13 @@ function agentModelReady(deps) {
         return true;
     const config = learnConfig();
     if (config.backend === 'ollama' && !config.ollamaModel) {
-        deps.stderr('episodic-memory learn: the ollama backend needs EPISODIC_MEMORY_LEARN_OLLAMA_MODEL or ' +
-            'EPISODIC_MEMORY_OLLAMA_MODEL (or set EPISODIC_MEMORY_LEARN_BACKEND=claude); nothing ran\n');
-        return false;
+        try {
+            learnOllamaModel();
+        }
+        catch (err) {
+            deps.stderr(`episodic-memory learn: ${err.message} (or set EPISODIC_MEMORY_LEARN_BACKEND=claude); nothing ran\n`);
+            return false;
+        }
     }
     return true;
 }
@@ -178,7 +183,7 @@ async function commandTasks(dbs, argv, deps) {
     const config = learnConfig();
     const seed = optionNumber(argv, 'seed') ?? 1;
     // Task generation calls Claude Code unless the backend is ollama. `--check` calls no model.
-    if (!hasFlag(argv, 'check') && summarizerBackend() !== 'ollama' && !claudeReady(deps))
+    if (!hasFlag(argv, 'check') && summarizerBackend() === 'claude' && !claudeReady(deps))
         return 1;
     return underLock(deps, async () => {
         if (hasFlag(argv, 'check')) {
@@ -245,7 +250,7 @@ async function commandSolve(dbs, argv, deps) {
                 snapshotId,
                 runId,
                 role: 'solve',
-                model: deps.model ?? config.model,
+                model: deps.model ?? learnApiModel(config.model),
                 pids,
                 runAgent: deps.runAgent,
                 judge: deps.judge,
@@ -326,7 +331,7 @@ async function commandBootstrap(dbs, argv, deps) {
         try {
             result = await runBootstrap(dbs, {
                 runAgent: deps.runAgent,
-                model: deps.model ?? config.model,
+                model: deps.model ?? learnApiModel(config.model),
                 judge: deps.judge,
                 concurrency: config.concurrency,
                 perProject: optionNumber(argv, 'per-project'),
@@ -389,7 +394,7 @@ async function commandImprove(dbs, argv, deps) {
         try {
             result = await runLearn(dbs, {
                 runAgent: deps.runAgent,
-                model: deps.model ?? config.model,
+                model: deps.model ?? learnApiModel(config.model),
                 judge: deps.judge,
                 textModel: deps.generateModel,
                 concurrency: config.concurrency,

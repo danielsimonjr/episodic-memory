@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { join } from 'node:path';
 import { summarizerBackend, callOllama, stripThinking } from '../src/ollama-backend.js';
+import { resetModelsCache } from '../src/models.js';
 
 const KEYS = ['EPISODIC_MEMORY_SUMMARIZER_BACKEND', 'EPISODIC_MEMORY_OLLAMA_URL', 'EPISODIC_MEMORY_OLLAMA_MODEL'];
 const saved: Record<string, string | undefined> = {};
@@ -11,19 +13,22 @@ const okFetch = (body: any, capture?: any[]) => (async (url: string, init: any) 
   return { ok: true, status: 200, json: async () => body } as any;
 }) as any;
 
-describe('a missing ollama model', () => {
+describe('a models file with no summarize role', () => {
   it('defers the call instead of failing it, so an unconfigured install counts no attempt', async () => {
-    const saved = process.env.EPISODIC_MEMORY_OLLAMA_MODEL;
-    process.env.EPISODIC_MEMORY_OLLAMA_MODEL = '';
+    const saved = process.env.EPISODIC_MEMORY_MODELS_FILE;
+    process.env.EPISODIC_MEMORY_MODELS_FILE = join(import.meta.dirname, 'fixtures', 'models-no-roles.yaml');
+    resetModelsCache();
     try {
-      const { OllamaModelMissingError } = await import('../src/ollama-backend.js');
+      const { ModelsFileError } = await import('../src/models-file.js');
       const { deferralDetail } = await import('../src/deferral.js');
-      const error = await callOllama('prompt').catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(OllamaModelMissingError);
-      expect(deferralDetail(error)).toMatch(/EPISODIC_MEMORY_OLLAMA_MODEL is required/);
+      const cap: any[] = [];
+      const error = await callOllama('prompt', { fetchImpl: okFetch({ response: 'y' }, cap) }).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ModelsFileError);
+      expect(deferralDetail(error)).toMatch(/role "summarize" is not in the file/);
+      expect(cap).toEqual([]);
     } finally {
-      if (saved === undefined) delete process.env.EPISODIC_MEMORY_OLLAMA_MODEL;
-      else process.env.EPISODIC_MEMORY_OLLAMA_MODEL = saved;
+      process.env.EPISODIC_MEMORY_MODELS_FILE = saved;
+      resetModelsCache();
     }
   });
 });
@@ -33,7 +38,7 @@ describe('summarizerBackend', () => {
     delete process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND;
     expect(summarizerBackend()).toBe('ollama');
     process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = 'something-else';
-    expect(summarizerBackend()).toBe('ollama');
+    expect(() => summarizerBackend()).toThrow(/EPISODIC_MEMORY_SUMMARIZER_BACKEND.*something-else/);
     process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = ' CLAUDE ';
     expect(summarizerBackend()).toBe('claude');
   });
@@ -50,10 +55,12 @@ describe('callOllama', () => {
     expect(cap[0].body).toMatchObject({ model: 'qwen3.8:27b', prompt: 'hello', stream: false, think: false, options: { temperature: 0 } });
   });
 
-  it('refuses to run without an explicit model (a default would evict the shared host model)', async () => {
-    process.env.EPISODIC_MEMORY_OLLAMA_URL = 'http://127.0.0.1:11434';
+  it('takes the model of the summarize role when no variable names one', async () => {
     delete process.env.EPISODIC_MEMORY_OLLAMA_MODEL;
-    await expect(callOllama('x', { fetchImpl: okFetch({ response: 'y' }) })).rejects.toThrow(/EPISODIC_MEMORY_OLLAMA_MODEL/);
+    const cap: any[] = [];
+    await callOllama('x', { fetchImpl: okFetch({ response: 'y' }, cap), requireSummaryBlock: false });
+    expect(cap[0].body.model).toBe('file-chat:1');
+    expect(cap[0].body.options.num_ctx).toBe(4096);
   });
 
   it('refuses plain http to a non-loopback host: transcripts must not cross a network unencrypted', async () => {

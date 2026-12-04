@@ -1,17 +1,17 @@
 {
   "metadata": {
-    "totalSourceFiles": 119,
-    "totalTestFiles": 200,
-    "testedCount": 96,
+    "totalSourceFiles": 121,
+    "totalTestFiles": 206,
+    "testedCount": 98,
     "untestedCount": 23,
-    "coveragePercent": "80.7",
+    "coveragePercent": "81.0",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 119,
-      "testedActive": 96,
+      "activeFiles": 121,
+      "testedActive": 98,
       "activeUntested": 23,
       "excludedTotal": 0,
-      "percent": "80.7",
+      "percent": "81.0",
       "breakdown": {
         "active_untested": 23
       }
@@ -113,6 +113,8 @@
     "src/mcp-auth.ts",
     "src/mcp-schemas.ts",
     "src/mcp-tools.ts",
+    "src/models-file.ts",
+    "src/models.ts",
     "src/node-floor.ts",
     "src/ollama-backend.ts",
     "src/orphan-reaper.ts",
@@ -235,13 +237,19 @@
     "src/deferral.ts": [
       "test/claude-auth-deferral.test.ts",
       "test/claude-bin-deferral.test.ts",
+      "test/models-opt-in.test.ts",
+      "test/models.test.ts",
       "test/ollama-backend.test.ts",
       "test/ollama-unavailable.test.ts",
+      "test/summarizer-backend-off.test.ts",
       "test/summarizer-claude-path.test.ts"
     ],
     "src/deps-health.ts": [
       "test/deps-health.test.ts",
-      "test/ensure-deps-repair.test.ts"
+      "test/ensure-deps-prune.test.ts",
+      "test/ensure-deps-repair.test.ts",
+      "test/runtime-imports.test.ts",
+      "test/sync-hook-deps-order.test.ts"
     ],
     "src/derived-text.ts": [
       "test/derived-text.test.ts"
@@ -354,7 +362,8 @@
       "test/vanished-transcript.test.ts"
     ],
     "src/learn/agent-backend.ts": [
-      "test/learn/agent-backend.test.ts"
+      "test/learn/agent-backend.test.ts",
+      "test/models-opt-in.test.ts"
     ],
     "src/learn/agent-runner.ts": [
       "test/learn/agent-backend.test.ts",
@@ -604,6 +613,22 @@
       "test/topic-tool.test.ts"
     ],
     "src/model-cli.ts": [],
+    "src/models-file.ts": [
+      "test/model-names.test.ts",
+      "test/models-file.test.ts",
+      "test/models-opt-in.test.ts",
+      "test/models.test.ts",
+      "test/ollama-backend.test.ts"
+    ],
+    "src/models.ts": [
+      "test/digest-model-label.test.ts",
+      "test/learn/agent-backend.test.ts",
+      "test/learn/learn-cli.test.ts",
+      "test/models-opt-in.test.ts",
+      "test/models.test.ts",
+      "test/ollama-backend.test.ts",
+      "test/summarizer-options.test.ts"
+    ],
     "src/node-floor.ts": [
       "test/node-floor.test.ts",
       "test/sqlite-adapter.test.ts"
@@ -613,9 +638,12 @@
       "test/claude-bin-deferral.test.ts",
       "test/digest-gpu-reservation.test.ts",
       "test/gpu-reservation.test.ts",
+      "test/models-opt-in.test.ts",
+      "test/models.test.ts",
       "test/ollama-backend.test.ts",
       "test/ollama-plain-reply.test.ts",
       "test/ollama-unavailable.test.ts",
+      "test/summarizer-backend-off.test.ts",
       "test/summarizer-gpu-reservation.test.ts",
       "test/summarizer-ollama-fallback.test.ts",
       "test/summarizer-prompt-budget.test.ts",
@@ -762,11 +790,14 @@
       "test/claude-bin-deferral.test.ts",
       "test/digest-model-label.test.ts",
       "test/index-honours-marker.test.ts",
+      "test/models-opt-in.test.ts",
+      "test/models.test.ts",
       "test/ollama-plain-reply.test.ts",
       "test/ollama-unavailable.test.ts",
       "test/real-sdk-guard.test.ts",
       "test/summarizer-all-chunks-fail.test.ts",
       "test/summarizer-api-env.test.ts",
+      "test/summarizer-backend-off.test.ts",
       "test/summarizer-claude-path.test.ts",
       "test/summarizer-gpu-reservation.test.ts",
       "test/summarizer-ollama-fallback.test.ts",
@@ -1025,7 +1056,8 @@
       "src/db.ts",
       "src/digest-job.ts",
       "src/digest-db.ts",
-      "src/summarizer.ts"
+      "src/summarizer.ts",
+      "src/models.ts"
     ],
     "test/digest-prompt-budget.test.ts": [
       "src/sqlite.ts",
@@ -1110,7 +1142,8 @@
       "src/embeddings.ts"
     ],
     "test/ensure-deps-prune.test.ts": [
-      "cli/ensure-deps.js"
+      "cli/ensure-deps.js",
+      "src/deps-health.ts"
     ],
     "test/ensure-deps-repair.test.ts": [
       "cli/ensure-deps.js",
@@ -1174,7 +1207,8 @@
       "src/learn/agent-backend.ts",
       "src/learn/agent-runner.ts",
       "src/learn/learn-config.ts",
-      "src/learn/sdk-tools.ts"
+      "src/learn/sdk-tools.ts",
+      "src/models.ts"
     ],
     "test/learn/agent-runner.test.ts": [
       "src/claude-bin.ts",
@@ -1252,6 +1286,7 @@
       "src/learn/knowledge-db.ts",
       "src/learn/learning-db.ts",
       "src/claude-bin.ts",
+      "src/models.ts",
       "src/lockfile.ts",
       "src/learn/learn-lock.ts",
       "src/paths.ts",
@@ -1451,6 +1486,27 @@
       "src/mcp-tools.ts",
       "src/db.ts"
     ],
+    "test/model-names.test.ts": [
+      "src/models-file.ts"
+    ],
+    "test/models-file.test.ts": [
+      "src/models-file.ts"
+    ],
+    "test/models-opt-in.test.ts": [
+      "src/models-file.ts",
+      "src/models.ts",
+      "src/ollama-backend.ts",
+      "src/deferral.ts",
+      "src/summarizer.ts",
+      "src/learn/agent-backend.ts"
+    ],
+    "test/models.test.ts": [
+      "src/models-file.ts",
+      "src/models.ts",
+      "src/ollama-backend.ts",
+      "src/deferral.ts",
+      "src/summarizer.ts"
+    ],
     "test/multi-concept.test.ts": [
       "src/search.ts",
       "src/embeddings.ts"
@@ -1461,6 +1517,8 @@
     ],
     "test/ollama-backend.test.ts": [
       "src/ollama-backend.ts",
+      "src/models.ts",
+      "src/models-file.ts",
       "src/deferral.ts"
     ],
     "test/ollama-plain-reply.test.ts": [
@@ -1521,7 +1579,8 @@
       "src/reentrancy.ts"
     ],
     "test/runtime-imports.test.ts": [
-      "cli/ensure-deps.js"
+      "cli/ensure-deps.js",
+      "src/deps-health.ts"
     ],
     "test/search-agent-template.test.ts": [],
     "test/search-embeddings-unavailable.test.ts": [
@@ -1580,6 +1639,11 @@
       "src/summarizer.ts",
       "src/reentrancy.ts"
     ],
+    "test/summarizer-backend-off.test.ts": [
+      "src/deferral.ts",
+      "src/ollama-backend.ts",
+      "src/summarizer.ts"
+    ],
     "test/summarizer-claude-path.test.ts": [
       "src/types.ts",
       "src/summarizer.ts",
@@ -1595,7 +1659,8 @@
       "src/ollama-backend.ts"
     ],
     "test/summarizer-options.test.ts": [
-      "src/summarizer.ts"
+      "src/summarizer.ts",
+      "src/models.ts"
     ],
     "test/summarizer-prompt-budget.test.ts": [
       "src/summarizer.ts",
@@ -1639,6 +1704,9 @@
     "test/sync-helpers.test.ts": [
       "src/sync.ts",
       "src/constants.ts"
+    ],
+    "test/sync-hook-deps-order.test.ts": [
+      "src/deps-health.ts"
     ],
     "test/sync-hook-gpu-reservation.test.ts": [],
     "test/sync-hook-learn-pids.test.ts": [],

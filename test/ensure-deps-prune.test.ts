@@ -41,6 +41,7 @@ function makeHealthy(root: string): void {
   touch(join(nm, '@huggingface', 'tokenizers', 'package.json'));
   touch(join(nm, 'onnxruntime-common', 'package.json'));
   touch(join(nm, 'onnxruntime-node', 'package.json'));
+  touch(join(nm, 'yaml', 'package.json'));
 }
 
 function napiDir(root: string): string {

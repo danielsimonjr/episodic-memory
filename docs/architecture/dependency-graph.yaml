@@ -7818,6 +7818,10 @@ modules:
           imports:
             - NPM_INSTALL_ARGS
           typeOnly: false
+        - file: src/deps-health.ts
+          imports:
+            - JS_SENTINELS
+          typeOnly: false
       exports: []
     test/search-agent-template.test.ts:
       externalDependencies:
@@ -9100,7 +9104,7 @@ statistics:
   totalTypeScriptFiles: 344
   totalSourceFiles: 344
   totalModules: 4
-  totalLinesOfCode: 73152
+  totalLinesOfCode: 73175
   totalExports: 833
   entryRoots: 6
   reachableFiles: 60

@@ -9,6 +9,7 @@ export const JS_SENTINELS = [
     '@huggingface/tokenizers/package.json',
     'onnxruntime-common/package.json',
     'onnxruntime-node/package.json',
+    'yaml/package.json',
 ];
 /** The directory that holds one `<platform>/<arch>` binding directory for each pair that `onnxruntime-node` ships. */
 const ONNX_NAPI_DIR = 'onnxruntime-node/bin/napi-v6';

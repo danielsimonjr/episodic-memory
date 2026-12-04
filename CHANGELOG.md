@@ -15,6 +15,10 @@
 - The defaults `haiku`, `sonnet` and the address `http://localhost:11434` moved from the source into `models.yaml`. The shipped host address is `http://127.0.0.1:11434`.
 - `scripts/codex-e2e.js` reads its Codex model from the `codex-e2e` role. The script imports `dist/models-file.js`.
 
+### Fixed
+
+- **A plugin update that keeps an old `node_modules` installs `yaml`.** `yaml/package.json` is now in `JS_SENTINELS` (`src/deps-health.ts`). Without it, a tree from before `yaml` passed the health check, and `dist/models-file.js` failed to import the package. `test/runtime-imports.test.ts` now checks that each runtime package that `dist` imports is a sentinel. `@anthropic-ai/claude-agent-sdk`, `@modelcontextprotocol/server` and `zod` are named in the test as not yet sentinels.
+
 ## [1.16.0] - 2026-12-03
 
 ### Security

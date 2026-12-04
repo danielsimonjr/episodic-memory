@@ -245,7 +245,8 @@
     ],
     "src/deps-health.ts": [
       "test/deps-health.test.ts",
-      "test/ensure-deps-repair.test.ts"
+      "test/ensure-deps-repair.test.ts",
+      "test/runtime-imports.test.ts"
     ],
     "src/derived-text.ts": [
       "test/derived-text.test.ts"
@@ -1561,7 +1562,8 @@
       "src/reentrancy.ts"
     ],
     "test/runtime-imports.test.ts": [
-      "cli/ensure-deps.js"
+      "cli/ensure-deps.js",
+      "src/deps-health.ts"
     ],
     "test/search-agent-template.test.ts": [],
     "test/search-embeddings-unavailable.test.ts": [

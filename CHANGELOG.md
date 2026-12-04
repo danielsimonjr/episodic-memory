@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-04
+
 ### Added
 
 - **One `models.yaml` names every model; no source file holds a model name, a context length or a server address.** The file ships in the package root. `EPISODIC_MEMORY_MODELS_FILE` names another file (a blank value counts as absent). The roles are `summarize` (the ollama backend: model, `num_ctx`, host URL), `summarize-api`, `summarize-api-fallback` and `learn-api` (the Claude backend), and `codex-e2e` (the manual Codex script). The reader is `src/models-file.ts` (the package `yaml`, pinned to 2.9.1). `src/models.ts` resolves the roles. The README has a setup step and a reference section. The embedding model stays outside the file: it is a pinned model that the index records. New variable: `EPISODIC_MEMORY_OLLAMA_NUM_CTX`.

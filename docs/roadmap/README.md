@@ -24,7 +24,8 @@ docs/roadmap/
     ├── observability.md
     ├── embeddings.md
     ├── search-quality.md
-    └── developer-experience.md
+    ├── developer-experience.md
+    └── experience-composition.md
 ```
 
 Read `now.md` first if you want to know what's actively happening. Read
@@ -65,6 +66,7 @@ From recent commit history, open issues, and label set:
 2. **Security hardening** — fork already closed the `read`-tool path-traversal vector; the full threat-model deserves a sweep. See [focus-areas/security-hardening.md](focus-areas/security-hardening.md).
 3. **Multi-machine sync** — The maintainer runs episodic-memory across 2+ Windows desktops + a Mac. Today the index doesn't sync between them. See [later.md](later.md).
 4. **Personal MCP-host coordination** — the fork is installed via `local-marketplace`. The "swap fork-vs-upstream" workflow needs better tooling. See [next.md](next.md).
+5. **Experience composition (EmbodiEvo-inspired)** — state-to-outcome lessons, path search on top of semantic search, and adopt/reject-plus-outcome logging. See [later.md](later.md) Theme H and [focus-areas/experience-composition.md](focus-areas/experience-composition.md).
 
 ## Time horizon definitions
 
@@ -105,3 +107,4 @@ and capacity opens up.
 - [`/todo.md`](../../todo.md) — active task tracker (source of truth for what's next)
 - [`/CHANGELOG.md`](../../CHANGELOG.md) — what's already shipped
 - [obra/episodic-memory#95](https://github.com/obra/episodic-memory/issues/95) — the fork-patch upstream PR
+- [focus-areas/experience-composition.md](focus-areas/experience-composition.md) — EmbodiEvo-inspired later theme (docs only)

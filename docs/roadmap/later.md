@@ -183,6 +183,64 @@ to ship. Logged as a north star for the project's broader trajectory.
 
 ---
 
+
+## Theme H — Experience composition (EmbodiEvo-inspired)
+
+**The aspiration:** Past Claude Code (and Codex) sessions become
+state-to-outcome lessons that can be chained. Semantic search stays
+the default. When the current work has a recognizable start and a
+target, the plugin can also return a path of lessons that gets from
+here to there, including lessons that came from different tasks. Each
+recalled lesson is logged as adopted or rejected, and later as
+succeeded or failed; memories that keep failing after adoption lose
+rank. Adoption alone does not count as success.
+
+**Why it matters:** Today retrieval is "find conversations like this
+query" (`src/search.ts`) and learning is "extract and gate a knowledge
+entry" (`src/learn/`). Neither composes know-how across sessions by
+shared state, and neither records whether a recalled memory was used
+and whether the task then succeeded.
+
+**Source:** Gu et al., *EmbodiEvo: Continual Experience Evolution for
+Self-Improving Embodied Agents*, arXiv:2612.03276
+(<https://arxiv.org/abs/2612.03276>). The paper's benchmark gains
+(9.0% EB-Habitat, 5.7% EB-ALFRED, 10.0% EmbodiedCLBench over the
+strongest baselines) are the authors' results, not targets for this
+plugin.
+
+**What is already here (not re-proposed):** `searchConversations` /
+`searchMultipleConcepts`; Recursa's `KnowledgeStore` and learner;
+`gateEntry` and `validateCandidate` as the write-time reviewer;
+`refineProcedure`, heuristic reinforce/contradict, and
+`acceptDecision` / `rejectDecision`; Theme D's implicit feedback
+re-ranker (this theme supplies a stricter use log for it). Details
+and file paths are in
+[focus-areas/experience-composition.md](focus-areas/experience-composition.md).
+
+**Possible shapes:**
+
+1. **EE3 — Use log.** Record adopt/reject at recall time and the
+   downstream task outcome; demote repeated adopted-then-failed
+   memories. Builds on `KnowledgeStore.refineProcedure`,
+   `reinforceHeuristic` / `contradictHeuristic`, and Theme D.
+2. **EE1 — State-to-outcome lessons.** Represent a learned procedure
+   or entry as a start state, know-how, and outcome state, over the
+   existing store and archive. Builds on `src/indexer.ts`,
+   `src/learn/knowledge-store.ts`.
+3. **EE2 — Path search.** Walk those lessons from a current state to
+   a target state and return the path beside semantic hits. Builds on
+   `src/search.ts` and `KnowledgeStore.search` / `matchProcedures`.
+
+**Not in scope:** replacing semantic search or Recursa; a second
+reviewer pipeline (`gateEntry` and `validateCandidate` already sit in
+front of a write); a graph database; a robotics runtime; offering this
+theme upstream unless a later subset is clearly useful to
+`obra/episodic-memory`.
+
+**Foundations queued elsewhere:** the search-quality eval harness in
+`next.md` Theme 2 should exist before EE3 changes default ranking.
+
+---
 ## Foundations that unlock the above
 
 Looking across these themes, several foundations recur:
@@ -196,6 +254,9 @@ Looking across these themes, several foundations recur:
 4. **Tool authorization model** (themes B, G) — who can write what.
 5. **Per-row provenance** (themes A, C, E) — every exchange knows its
    source, time, embedder, transcript-format-version.
+6. **Experience-use log** (themes D, H) — adopt/reject at recall time
+   plus downstream outcome; adoption is not success. See Theme H and
+   [focus-areas/experience-composition.md](focus-areas/experience-composition.md).
 
 Each is small enough to do as a focused task; together they're the
 backbone of "everything in `later.md` becomes possible."

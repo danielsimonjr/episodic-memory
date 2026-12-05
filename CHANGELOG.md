@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Documentation
+
+- EmbodiEvo-inspired experience-composition theme in `docs/roadmap/`: `later.md` Theme H, a deep dive in `docs/roadmap/focus-areas/experience-composition.md`, and index links in `docs/roadmap/README.md` and the `next.md` parking lot. The note audits arXiv:2612.03276 against this repo and only proposes work the code does not already do (a state-to-outcome lesson shape, path search on top of `search.ts`, and an adopt/reject-plus-outcome use log). Recursa, `gateEntry` / `validateCandidate`, and existing semantic search are listed as already present. Planning only; no code changes.
+
 ## [1.17.0] - 2026-12-04
 
 ### Added

@@ -141,6 +141,7 @@ These have come up but aren't ready for promotion:
 - **Long-form summary regeneration** — current summaries are LLM-quality but a year-old summary may not reflect updated convention. Periodic refresh logic?
 - **Diff-based incremental embedding** — embeddings are computed per-exchange today; large conversations re-embed often. A diff-aware approach could save compute.
 - **Export to Markdown/Obsidian/Logseq** — the user's note-taking workflow uses Obsidian. A "yesterday's notable conversations" digest could land in a vault.
+- **Experience composition (EmbodiEvo)** — state-to-outcome lessons, path search on top of `search.ts`, and an adopt/reject-plus-outcome use log. Lives in [later.md Theme H](later.md); not promoted to `next` until the Theme 2 eval harness can measure it. See [focus-areas/experience-composition.md](focus-areas/experience-composition.md).
 
 ## See also
 

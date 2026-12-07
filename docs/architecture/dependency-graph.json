@@ -5,7 +5,7 @@
     "language": "typescript",
     "totalFiles": 346,
     "totalModules": 4,
-    "totalExports": 838
+    "totalExports": 840
   },
   "modules": {
     "src": {
@@ -1370,6 +1370,8 @@
         "exports": [
           "GpuReservation",
           "reservationPath",
+          "NO_RESERVATION",
+          "localGpuReservationBlock",
           "readGpuReservation",
           "gpuReservationBlock"
         ]
@@ -4198,7 +4200,7 @@
           {
             "file": "src/gpu-reservation.ts",
             "imports": [
-              "gpuReservationBlock"
+              "localGpuReservationBlock"
             ],
             "typeOnly": false
           },
@@ -4942,7 +4944,7 @@
           {
             "file": "src/gpu-reservation.ts",
             "imports": [
-              "gpuReservationBlock"
+              "localGpuReservationBlock"
             ],
             "typeOnly": false
           },
@@ -8291,6 +8293,7 @@
             "file": "src/gpu-reservation.ts",
             "imports": [
               "gpuReservationBlock",
+              "localGpuReservationBlock",
               "readGpuReservation",
               "reservationPath"
             ],
@@ -13788,8 +13791,8 @@
     "totalTypeScriptFiles": 346,
     "totalSourceFiles": 346,
     "totalModules": 4,
-    "totalLinesOfCode": 73756,
-    "totalExports": 838,
+    "totalLinesOfCode": 73858,
+    "totalExports": 840,
     "entryRoots": 6,
     "reachableFiles": 60,
     "dormantFiles": 61,
@@ -13799,7 +13802,7 @@
     "typeOnlyCircularDeps": 1,
     "totalTypeOnlyImports": 118,
     "noImporterFileCount": 14,
-    "unusedExportsCount": 115,
+    "unusedExportsCount": 116,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 0,
     "typeOnlyCyclicComponents": 1,
@@ -13807,10 +13810,10 @@
     "typeOnlyFilesInCycles": 2,
     "totalClasses": 18,
     "totalInterfaces": 173,
-    "totalFunctions": 476,
+    "totalFunctions": 477,
     "totalTypeGuards": 15,
     "totalEnums": 0,
-    "totalConstants": 115,
+    "totalConstants": 116,
     "totalReExports": 9
   },
   "reachability": {

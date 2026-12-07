@@ -209,7 +209,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 153
+      "loc": 174
     },
     {
       "file": "src/derived-text.ts",
@@ -349,7 +349,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 98
+      "loc": 116
     },
     {
       "file": "src/index-cli.ts",
@@ -1119,7 +1119,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 238
+      "loc": 275
     },
     {
       "file": "test/derived-text.test.ts",
@@ -1406,7 +1406,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 160
+      "loc": 186
     },
     {
       "file": "test/helpers/forbid-modules.mjs",

@@ -4,7 +4,7 @@
 
 # episodic-memory - Dependency Graph
 
-**Version**: 1.16.0
+**Version**: 1.17.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -739,7 +739,8 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Interfaces: `GpuReservation`
-- Functions: `reservationPath`, `readGpuReservation`, `gpuReservationBlock`
+- Functions: `reservationPath`, `localGpuReservationBlock`, `readGpuReservation`, `gpuReservationBlock`
+- Constants: `NO_RESERVATION`
 
 ---
 
@@ -998,7 +999,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./api-endpoint.js` | `validateApiBaseUrl` | Import |
-| `./gpu-reservation.js` | `gpuReservationBlock` | Import |
+| `./gpu-reservation.js` | `localGpuReservationBlock` | Import |
 | `./constants.js` | `envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT` | Import |
 | `./models.js` | `ollamaHostUrl, summarizeRole` | Import |
 
@@ -1332,7 +1333,7 @@ The codebase is organized into the following modules:
 | `./types.js` | `ConversationExchange` | Import (type-only) |
 | `./exclusion-marker.js` | `scanExclusionMarkers, shouldSkipConversation` | Import |
 | `./paths.js` | `getExcludedProjects, findJsonlFiles, statIfExists` | Import |
-| `./gpu-reservation.js` | `gpuReservationBlock` | Import |
+| `./gpu-reservation.js` | `localGpuReservationBlock` | Import |
 | `./ollama-backend.js` | `summarizerBackend` | Import |
 | `./deferral.js` | `deferralDetail` | Import |
 | `./fs-retry.js` | `renameWithRetry, isSharingViolation` | Import |
@@ -2443,12 +2444,12 @@ graph TD
 |----------|-------|
 | Total Source Files | 346 |
 | Subsystems | 4 |
-| Total Lines of Code | 73756 |
-| Total Exports | 838 |
+| Total Lines of Code | 73858 |
+| Total Exports | 840 |
 | Total Re-exports | 9 |
 | Total Classes | 18 |
 | Total Interfaces | 173 |
-| Total Functions | 476 |
+| Total Functions | 477 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 118 |
@@ -2459,4 +2460,4 @@ graph TD
 
 ---
 
-*Version*: 1.16.0
+*Version*: 1.17.0

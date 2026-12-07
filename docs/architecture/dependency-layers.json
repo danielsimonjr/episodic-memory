@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "episodic-memory",
-    "version": "1.16.0",
+    "version": "1.17.0",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -1998,6 +1998,8 @@
         "workspaceDependencies": [],
         "exports": [
           "reservationPath",
+          "NO_RESERVATION",
+          "localGpuReservationBlock",
           "readGpuReservation",
           "gpuReservationBlock"
         ],
@@ -2006,8 +2008,12 @@
         ],
         "functions": [
           "reservationPath",
+          "localGpuReservationBlock",
           "readGpuReservation",
           "gpuReservationBlock"
+        ],
+        "constants": [
+          "NO_RESERVATION"
         ]
       },
       "src/index-cli.ts": {
@@ -2763,7 +2769,7 @@
           {
             "file": "./gpu-reservation.js",
             "imports": [
-              "gpuReservationBlock"
+              "localGpuReservationBlock"
             ]
           },
           {
@@ -3722,7 +3728,7 @@
           {
             "file": "./gpu-reservation.js",
             "imports": [
-              "gpuReservationBlock"
+              "localGpuReservationBlock"
             ]
           },
           {

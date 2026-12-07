@@ -19,7 +19,7 @@ beforeEach(() => {
   process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = 'ollama';
   process.env.EPISODIC_MEMORY_OLLAMA_URL = 'http://localhost:11434';
   process.env.EPISODIC_MEMORY_OLLAMA_MODEL = 'm';
-  delete process.env.FLEET_GPU_RESERVATION;
+  process.env.FLEET_GPU_RESERVATION = 'none'; // no fleet reservation on this test host
 });
 
 afterEach(() => {

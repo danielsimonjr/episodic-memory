@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Fixed
+
+- **An unset `FLEET_GPU_RESERVATION` no longer reads as a free GPU for the ollama backend.** `callOllama` and the summary step of `sync` use `localGpuReservationBlock()`. With the variable unset, the GPU counts as reserved and the message names the variable. The value `none` states that the host has no fleet reservation. Before, a ZBOOK without the variable sent 23 summary calls to a model on the EVO while the benchmark held the GPU (2026-12-04 17:02 to 17:09). The Claude backend is unchanged.
+- **The dependency check finds a package that lost a file of its `exports` map.** `brokenSentinelPackages` checks each file that the `exports` map names (not a `*` pattern and not a type declaration), and `@modelcontextprotocol/core` is a sentinel. A half-unpacked `@modelcontextprotocol/core` kept `main` and lost `dist/internal.mjs`: the server crashed at every start, Claude Code showed `CONNECT_TIMEOUT`, and the wrapper saw a healthy tree.
+
 ### Documentation
 
 - EmbodiEvo-inspired experience-composition theme in `docs/roadmap/`: `later.md` Theme H, a deep dive in `docs/roadmap/focus-areas/experience-composition.md`, and index links in `docs/roadmap/README.md` and the `next.md` parking lot. The note audits arXiv:2612.03276 against this repo and only proposes work the code does not already do (a state-to-outcome lesson shape, path search on top of `search.ts`, and an adopt/reject-plus-outcome use log). Recursa, `gateEntry` / `validateCandidate`, and existing semantic search are listed as already present. Planning only; no code changes.

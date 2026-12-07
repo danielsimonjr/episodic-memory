@@ -19,7 +19,7 @@
  */
 
 import { validateApiBaseUrl } from './api-endpoint.js';
-import { gpuReservationBlock } from './gpu-reservation.js';
+import { localGpuReservationBlock } from './gpu-reservation.js';
 import { envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT } from './constants.js';
 import { ollamaHostUrl, summarizeRole } from './models.js';
 
@@ -225,7 +225,7 @@ export function ollamaMaxPromptChars(): number {
  * @param opts Per-call overrides. See `OllamaCallOptions`.
  */
 export async function callOllama(prompt: string, opts: OllamaCallOptions = {}): Promise<string> {
-  const reserved = gpuReservationBlock();
+  const reserved = localGpuReservationBlock();
   if (reserved) throw new GpuReservedError(reserved);
   const role = summarizeRole();
   const check = validateApiBaseUrl(ollamaHostUrl(role));

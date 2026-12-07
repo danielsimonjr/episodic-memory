@@ -15,7 +15,7 @@ This report lists each source file that the map census finds, with a disposition
 | Disposition | Count | Meaning |
 | --- | --: | --- |
 | `reachable` | 56 | A `src`-area file that an entry root reaches. |
-| `build-entry` | 4 | A `src`-area file that is an entry root. |
+| `build-entry` | 4 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 46 | A `src`-area file that only a test reaches. |
 | `orphan` | 15 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
 | `test` | 218 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
@@ -71,7 +71,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/credential-env.ts` | episodic-memory | src | reachable | 40 |
 | `src/db.ts` | episodic-memory | src | reachable | 735 |
 | `src/deferral.ts` | episodic-memory | src | reachable | 74 |
-| `src/deps-health.ts` | episodic-memory | src | test-only | 153 |
+| `src/deps-health.ts` | episodic-memory | src | test-only | 174 |
 | `src/derived-text.ts` | episodic-memory | src | reachable | 142 |
 | `src/digest-compress.ts` | episodic-memory | src | test-only | 133 |
 | `src/digest-db.ts` | episodic-memory | src | reachable | 259 |
@@ -91,7 +91,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/exclusion-marker.ts` | episodic-memory | src | reachable | 120 |
 | `src/fs-retry.ts` | episodic-memory | src | reachable | 46 |
 | `src/fts-query.ts` | episodic-memory | src | reachable | 14 |
-| `src/gpu-reservation.ts` | episodic-memory | src | reachable | 98 |
+| `src/gpu-reservation.ts` | episodic-memory | src | reachable | 116 |
 | `src/index-cli.ts` | episodic-memory | src | build-entry | 306 |
 | `src/index.ts` | episodic-memory | src | build-entry | 10 |
 | `src/indexer.ts` | episodic-memory | src | reachable | 478 |
@@ -201,7 +201,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/dangling-project-link.test.ts` | (root) | tests | test | 145 |
 | `test/db-helpers.test.ts` | (root) | tests | test | 102 |
 | `test/db.test.ts` | (root) | tests | test | 123 |
-| `test/deps-health.test.ts` | (root) | tests | test | 238 |
+| `test/deps-health.test.ts` | (root) | tests | test | 275 |
 | `test/derived-text.test.ts` | (root) | tests | test | 164 |
 | `test/digest-compress.test.ts` | (root) | tests | test | 170 |
 | `test/digest-db.test.ts` | (root) | tests | test | 153 |
@@ -242,7 +242,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/exclude-nested.test.ts` | (root) | tests | test | 124 |
 | `test/global-setup.test.ts` | (root) | tests | test | 18 |
 | `test/global-setup.ts` | (root) | tests | test | 15 |
-| `test/gpu-reservation.test.ts` | (root) | tests | test | 160 |
+| `test/gpu-reservation.test.ts` | (root) | tests | test | 186 |
 | `test/helpers/forbid-modules.mjs` | (root) | tests | test | 40 |
 | `test/helpers/model-names.ts` | (root) | tests | test | 164 |
 | `test/hooks.test.ts` | (root) | tests | test | 41 |

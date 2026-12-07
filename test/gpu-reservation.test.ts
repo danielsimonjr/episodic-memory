@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { gpuReservationBlock, readGpuReservation, reservationPath } from '../src/gpu-reservation.js';
+import { gpuReservationBlock, localGpuReservationBlock, readGpuReservation, reservationPath } from '../src/gpu-reservation.js';
 import { GpuReservedError, callOllama } from '../src/ollama-backend.js';
 import { safeRmSync } from './test-utils.js';
 
@@ -156,5 +156,31 @@ describe('callOllama under a reservation', () => {
     const fetchImpl = okFetch();
     await expect(callOllama('hello', { fetchImpl: fetchImpl as any })).resolves.toBe('<summary>x</summary>');
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('localGpuReservationBlock (a backend that loads a model on the shared GPU)', () => {
+  it('blocks when FLEET_GPU_RESERVATION is unset, because an unknown reservation is not a free GPU', () => {
+    delete process.env.FLEET_GPU_RESERVATION;
+    expect(localGpuReservationBlock()).toMatch(/FLEET_GPU_RESERVATION is not set/);
+  });
+
+  it('is free when FLEET_GPU_RESERVATION is none, the explicit opt-out for a host with no fleet reservation', () => {
+    process.env.FLEET_GPU_RESERVATION = 'none';
+    expect(localGpuReservationBlock()).toBeNull();
+    expect(gpuReservationBlock()).toBeNull();
+  });
+
+  it('follows the reservation file when the path is set', () => {
+    expect(localGpuReservationBlock()).toBeNull();
+    writeFileSync(file, JSON.stringify({ holder: 'bench' }));
+    expect(localGpuReservationBlock()).toMatch(/reserved by bench/);
+  });
+
+  it('makes callOllama refuse with an unset path, before any request', async () => {
+    delete process.env.FLEET_GPU_RESERVATION;
+    const fetchImpl = vi.fn();
+    await expect(callOllama('p', { fetchImpl: fetchImpl as unknown as typeof fetch })).rejects.toBeInstanceOf(GpuReservedError);
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });

@@ -10,9 +10,9 @@
 - **Dormant files**: 61
   - **Orphaned (reachable from nothing)**: 15
   - **Test-only (only a test reaches them)**: 46
-- **Potentially unused exports**: 115
+- **Potentially unused exports**: 116
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 111
+  - **Referenced in their own module**: 112
   - **Not classified**: 0
 
 ## Caveats
@@ -140,7 +140,7 @@ No other file imports these names, but their own module uses them.
 - `src/digest-validate.ts`: `CitedLines`
 - `src/doctor-learn.ts`: `LearnEntryCounts`, `LearnLatestRunSummary`
 - `src/doctor.ts`: `CodexDoctorInputs`, `DoctorInputs`, `DoctorReport`, `ModelDoctorSection`, `StructuredDoctorReport`
-- `src/gpu-reservation.ts`: `GpuReservation`
+- `src/gpu-reservation.ts`: `GpuReservation`, `NO_RESERVATION`
 - `src/learn/agent-backend.ts`: `ollamaBaseUrl`
 - `src/learn/agent-runner.ts`: `AgentRunOptions`, `AgentRunResult`, `BuildAgentQueryOptionsArgs`, `DISALLOWED_TOOLS`, `ProcessLister`, `addressFromResultText`, `isAgentSpawnTree`, `looksKilled`
 - `src/learn/cited-ids.ts`: `DropReason`, `IdCitedLines`

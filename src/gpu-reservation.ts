@@ -46,7 +46,25 @@ export interface GpuReservation {
  * The `FLEET_GPU_RESERVATION` environment variable sets the path. The function returns `null` when the variable is empty or unset. The package holds no default path, so the GPU is then never reserved.
  */
 export function reservationPath(): string | null {
-  return process.env.FLEET_GPU_RESERVATION || null;
+  const path = process.env.FLEET_GPU_RESERVATION;
+  return path && path !== NO_RESERVATION ? path : null;
+}
+
+/** The value of `FLEET_GPU_RESERVATION` that states: this host has no fleet reservation. */
+export const NO_RESERVATION = 'none';
+
+/**
+ * The reservation check of a backend that loads a model on the shared GPU (the ollama backend).
+ *
+ * An unset `FLEET_GPU_RESERVATION` blocks: the reservation is unknown, and an unknown reservation
+ * is not a free GPU. Set the variable to the reservation file, or to `none` on a host with no
+ * fleet reservation. A set path follows `gpuReservationBlock`.
+ */
+export function localGpuReservationBlock(): string | null {
+  if (!process.env.FLEET_GPU_RESERVATION) {
+    return `FLEET_GPU_RESERVATION is not set: a local model backend needs the reservation file path, or "${NO_RESERVATION}" on a host with no fleet reservation`;
+  }
+  return gpuReservationBlock();
 }
 
 /**

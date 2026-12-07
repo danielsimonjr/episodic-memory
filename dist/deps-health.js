@@ -8,6 +8,7 @@ import { dirname, join } from 'path';
 export const JS_SENTINELS = [
     '@anthropic-ai/claude-agent-sdk/package.json',
     '@huggingface/tokenizers/package.json',
+    '@modelcontextprotocol/core/package.json',
     '@modelcontextprotocol/server/package.json',
     'onnxruntime-common/package.json',
     'onnxruntime-node/package.json',
@@ -79,13 +80,31 @@ function isFile(path) {
         return false;
     }
 }
+/** A type declaration file. No runtime import loads one, so a missing one does not break the package. */
+const TYPE_DECLARATION = /\.d\.[cm]?ts$/;
+/**
+ * The file paths that an `exports` map names. The list leaves out a target with a `*` pattern,
+ * the value of a `types` condition and a type declaration file.
+ */
+function exportTargets(exports) {
+    if (typeof exports === 'string')
+        return exports.includes('*') || TYPE_DECLARATION.test(exports) ? [] : [exports];
+    if (Array.isArray(exports))
+        return exports.flatMap(exportTargets);
+    if (exports !== null && typeof exports === 'object') {
+        return Object.entries(exports).flatMap(([key, value]) => (key === 'types' ? [] : exportTargets(value)));
+    }
+    return [];
+}
 /**
  * Return the directories of the JS sentinel packages whose entry file is absent.
  *
  * An interrupted `npm install` can leave a package with its `package.json` and without its `dist/`. A `package.json`
- * alone does not show that the package is complete. A package is broken when its manifest parses, names a `main` file,
- * and neither that path, nor that path with `.js`, nor `<main>/index.js` is a file. A sentinel that is absent is not
- * listed (the sentinel check reports it). A manifest that cannot be parsed, or that has no `main`, is not judged.
+ * alone does not show that the package is complete. A package is broken in two cases:
+ * - The manifest names a `main` file, and neither that path, nor that path with `.js`, nor `<main>/index.js` is a file.
+ * - A file that the `exports` map names is absent. A `*` pattern and a type declaration are not checked.
+ * A half-unpacked package can keep its `main` and lose an ESM file of its `exports` map: the server then crashes at start.
+ * A sentinel that is absent is not listed (the sentinel check reports it). A manifest that cannot be parsed is not judged.
  * The function reads file names and manifests only and loads no package.
  */
 export function brokenSentinelPackages(nodeModulesPath) {
@@ -94,18 +113,19 @@ export function brokenSentinelPackages(nodeModulesPath) {
         const manifest = join(nodeModulesPath, rel);
         if (!existsSync(manifest))
             continue;
-        let main;
+        let pkg;
         try {
-            main = JSON.parse(readFileSync(manifest, 'utf-8'))?.main;
+            pkg = JSON.parse(readFileSync(manifest, 'utf-8'));
         }
         catch {
             continue;
         }
-        if (typeof main !== 'string' || main === '')
-            continue;
         const dir = dirname(manifest);
-        const entry = join(dir, main);
-        if (![entry, `${entry}.js`, join(entry, 'index.js')].some(isFile))
+        const main = pkg?.main;
+        const mainBroken = typeof main === 'string' && main !== '' &&
+            ![join(dir, main), `${join(dir, main)}.js`, join(dir, main, 'index.js')].some(isFile);
+        const exportBroken = exportTargets(pkg?.exports).some((t) => !isFile(join(dir, t)));
+        if (mainBroken || exportBroken)
             broken.push(dir);
     }
     return broken;

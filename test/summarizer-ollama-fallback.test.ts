@@ -29,7 +29,7 @@ function ollamaReply(text: string) {
 
 beforeEach(() => {
   queryMock.mockReset();
-  delete process.env.FLEET_GPU_RESERVATION;
+  process.env.FLEET_GPU_RESERVATION = 'none'; // no fleet reservation on this test host
   process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = 'ollama';
   process.env.EPISODIC_MEMORY_OLLAMA_URL = 'http://127.0.0.1:11434';
   process.env.EPISODIC_MEMORY_OLLAMA_MODEL = 'qwen3.8:27b';

@@ -18,7 +18,7 @@
  * - EPISODIC_MEMORY_API_TIMEOUT_MS  per-call timeout, shared with the Claude backend (default 120 s).
  */
 import { validateApiBaseUrl } from './api-endpoint.js';
-import { gpuReservationBlock } from './gpu-reservation.js';
+import { localGpuReservationBlock } from './gpu-reservation.js';
 import { envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT } from './constants.js';
 import { ollamaHostUrl, summarizeRole } from './models.js';
 /**
@@ -196,7 +196,7 @@ export function ollamaMaxPromptChars() {
  * @param opts Per-call overrides. See `OllamaCallOptions`.
  */
 export async function callOllama(prompt, opts = {}) {
-    const reserved = gpuReservationBlock();
+    const reserved = localGpuReservationBlock();
     if (reserved)
         throw new GpuReservedError(reserved);
     const role = summarizeRole();

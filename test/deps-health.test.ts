@@ -229,10 +229,47 @@ describe('the entry file of a JS sentinel package', () => {
     expect(nodeModulesIsHealthy(nm)).toBe(true);
   });
 
-  it('does not judge a manifest that has no main or cannot be parsed', () => {
+  it('does not judge a manifest that cannot be parsed or names no entry file', () => {
     fs.writeFileSync(path.join(nm, JS_SENTINELS[0]), 'x', 'utf-8');
-    fs.writeFileSync(path.join(nm, JS_SENTINELS[1]), JSON.stringify({ exports: './dist/a.js' }), 'utf-8');
+    fs.writeFileSync(path.join(nm, JS_SENTINELS[1]), JSON.stringify({ name: 'no-entry' }), 'utf-8');
     expect(nodeModulesIsHealthy(nm)).toBe(true);
     expect(brokenSentinelPackages(nm)).toEqual([]);
+  });
+
+  it('is broken when a file that the exports map names is absent, also with main present', () => {
+    // A half-unpacked @modelcontextprotocol/core kept its .cjs files and lost dist/internal.mjs:
+    // main resolved, and the ESM import of the server crashed at start.
+    const dir = pkgDir(JS_SENTINELS[1]);
+    fs.writeFileSync(path.join(nm, JS_SENTINELS[1]), JSON.stringify({
+      main: './dist/index.cjs',
+      exports: {
+        '.': { import: './dist/index.mjs', require: './dist/index.cjs' },
+        './internal': { import: { types: './dist/internal.d.mts', default: './dist/internal.mjs' }, require: './dist/internal.cjs' },
+        './ext/*': './dist/ext/*.mjs',
+      },
+    }), 'utf-8');
+    fs.mkdirSync(path.join(dir, 'dist'), { recursive: true });
+    for (const f of ['index.cjs', 'index.mjs', 'internal.cjs', 'internal.d.mts']) fs.writeFileSync(path.join(dir, 'dist', f), '', 'utf-8');
+    expect(brokenSentinelPackages(nm)).toEqual([dir]);
+    expect(nodeModulesIsHealthy(nm)).toBe(false);
+
+    fs.writeFileSync(path.join(dir, 'dist', 'internal.mjs'), '', 'utf-8');
+    expect(brokenSentinelPackages(nm)).toEqual([]);
+    expect(nodeModulesIsHealthy(nm)).toBe(true);
+  });
+
+  it('ignores type declaration targets, which no runtime import loads', () => {
+    // The installed @huggingface/tokenizers 0.1.3 lacks its types/ folder and runs.
+    const dir = pkgDir(JS_SENTINELS[1]);
+    fs.writeFileSync(path.join(nm, JS_SENTINELS[1]), JSON.stringify({
+      exports: { '.': { types: './types/index.d.ts', import: './dist/index.mjs' }, './x': './types/x.d.cts' },
+    }), 'utf-8');
+    fs.mkdirSync(path.join(dir, 'dist'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'dist', 'index.mjs'), '', 'utf-8');
+    expect(brokenSentinelPackages(nm)).toEqual([]);
+  });
+
+  it('checks @modelcontextprotocol/core, which the MCP server imports directly', () => {
+    expect(JS_SENTINELS).toContain('@modelcontextprotocol/core/package.json');
   });
 });

@@ -3,7 +3,7 @@ import { writeNoExchangeSummary } from './summary-sentinel.js';
 import path from 'path';
 import { scanExclusionMarkers, shouldSkipConversation } from './exclusion-marker.js';
 import { getExcludedProjects, findJsonlFiles, statIfExists } from './paths.js';
-import { gpuReservationBlock } from './gpu-reservation.js';
+import { localGpuReservationBlock } from './gpu-reservation.js';
 import { summarizerBackend } from './ollama-backend.js';
 import { deferralDetail } from './deferral.js';
 import { renameWithRetry, isSharingViolation } from './fs-retry.js';
@@ -426,7 +426,7 @@ export async function syncConversations(sourceDir, destDir, options = {}) {
     }
     // The ollama backend loads a model on the shared GPU, so it asks for no summary while another
     // agent holds the GPU. The conversations stay queued and the attempt counters do not move.
-    const gpuHeld = summarizerBackend() === 'ollama' ? gpuReservationBlock() : null;
+    const gpuHeld = summarizerBackend() === 'ollama' ? localGpuReservationBlock() : null;
     // Generate summaries for files that need them
     if (gpuHeld && !options.skipSummaries && filesToSummarize.length > 0) {
         result.summariesDeferred = gpuHeld;

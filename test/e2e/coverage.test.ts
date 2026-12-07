@@ -467,7 +467,7 @@ const NON_READ_FORMS: readonly string[] = [
   'src/win-command.ts: process.env,',                                 // default env of the command lookup
   'src/models-file.ts: process.env): string {',                       // default parameter of resolveModelsPath; it reads EPISODIC_MEMORY_MODELS_FILE by name
   'src/models.ts: process.env): ModelsFile {',                        // default parameter of loadModels; the path comes from resolveModelsPath
-  'src/models.ts: process.env, opts: { optIn?: boolean } = {}): ResolvedRole {',                      // default parameter of summarizeRole; it reads the OLLAMA_MODEL and OLLAMA_NUM_CTX names
+  'src/models.ts: process.env): ResolvedRole {',       // default parameter of summarizeRole; it reads the OLLAMA_MODEL and OLLAMA_NUM_CTX names
   'src/models.ts: process.env): string {',                            // default parameter of the model helpers; each reads its names through the env argument
   'src/models.ts: process.env): string {',                            // default parameter of apiModel
   'src/models.ts: process.env): string {',                            // default parameter of learnApiModel

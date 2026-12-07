@@ -8,7 +8,7 @@ import { commandInvocation } from './win-command.js';
 import { codexVersionRequirementMessage, parseCodexCliVersion, versionMeetsMinimum, } from './codex-support.js';
 import { validateApiBaseUrl } from './api-endpoint.js';
 import { summarizerBackend, callOllama, GpuReservedError, OllamaModelNotFoundError, SummarizerOffError, ollamaMaxPromptChars } from './ollama-backend.js';
-import { ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, SummarizerNotConfiguredError, apiModel, summarizeRole } from './models.js';
+import { ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, apiModel, summarizeRole } from './models.js';
 import { ModelsFileError } from './models-file.js';
 import { ClaudeBinError, claudeExecutableOption } from './claude-bin.js';
 import { ClaudeAuthError, deferralDetail, isClaudeAuthFailure } from './deferral.js';
@@ -340,8 +340,7 @@ async function callOllamaWithFallback(prompt, opts = {}) {
         // A reservation or a configuration error defers the work: the fallback model must not take it.
         const configuration = err instanceof GpuReservedError ||
             err instanceof ModelsFileError ||
-            err instanceof OllamaModelNotFoundError ||
-            err instanceof SummarizerNotConfiguredError;
+            err instanceof OllamaModelNotFoundError;
         if (!fallback || configuration)
             throw err;
         console.error(`    ollama call failed (${err.message}); retrying with ${fallback}`);

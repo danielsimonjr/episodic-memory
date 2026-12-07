@@ -4,7 +4,7 @@ metadata:
   language: typescript
   totalFiles: 346
   totalModules: 4
-  totalExports: 840
+  totalExports: 839
 modules:
   src:
     cli/digest-hook.js:
@@ -343,10 +343,6 @@ modules:
         - file: src/models-file.ts
           imports:
             - ModelsFileError
-          typeOnly: false
-        - file: src/models.ts
-          imports:
-            - SummarizerNotConfiguredError
           typeOnly: false
         - file: src/ollama-backend.ts
           imports:
@@ -1200,7 +1196,6 @@ modules:
             - ollamaHostUrl
             - summarizeRole
             - learnOllamaModel
-            - SummarizerNotConfiguredError
           typeOnly: false
         - file: src/learn/learn-config.ts
           imports:
@@ -2864,7 +2859,6 @@ modules:
         - ROLE_LEARN_API
         - ROLE_CODEX_E2E
         - OLLAMA_NUM_CTX_ENV
-        - SummarizerNotConfiguredError
         - resetModelsCache
         - loadModels
         - summarizeRole
@@ -3213,7 +3207,6 @@ modules:
             - ROLE_LEARN_API
             - ROLE_SUMMARIZE_API
             - ROLE_SUMMARIZE_API_FALLBACK
-            - SummarizerNotConfiguredError
             - apiModel
             - summarizeRole
           typeOnly: false
@@ -7464,9 +7457,9 @@ modules:
           typeOnly: false
         - file: src/models.ts
           imports:
-            - SummarizerNotConfiguredError
             - resetModelsCache
             - summarizeRole
+            - '*'
           typeOnly: false
         - file: src/ollama-backend.ts
           imports:
@@ -9189,8 +9182,8 @@ statistics:
   totalTypeScriptFiles: 346
   totalSourceFiles: 346
   totalModules: 4
-  totalLinesOfCode: 73858
-  totalExports: 840
+  totalLinesOfCode: 73826
+  totalExports: 839
   entryRoots: 6
   reachableFiles: 60
   dormantFiles: 61
@@ -9206,7 +9199,7 @@ statistics:
   typeOnlyCyclicComponents: 1
   runtimeFilesInCycles: 0
   typeOnlyFilesInCycles: 2
-  totalClasses: 18
+  totalClasses: 17
   totalInterfaces: 173
   totalFunctions: 477
   totalTypeGuards: 15

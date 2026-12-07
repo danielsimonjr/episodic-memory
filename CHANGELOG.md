@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-07
+
+### Changed
+
+- **The models file is the default source of the model.** With no `EPISODIC_MEMORY_SUMMARIZER_BACKEND` and no `EPISODIC_MEMORY_OLLAMA_MODEL`, the ollama backend uses the `summarize` role of `models.yaml` (or of `EPISODIC_MEMORY_MODELS_FILE`). Before, that install deferred every model call with `SummarizerNotConfiguredError`. The error class and the `optIn` option of `summarizeRole` are removed. The variables still replace the values of the file. A host still needs `FLEET_GPU_RESERVATION` (a path or `none`) before a local model call runs.
+
 ### Fixed
 
 - **An unset `FLEET_GPU_RESERVATION` no longer reads as a free GPU for the ollama backend.** `callOllama` and the summary step of `sync` use `localGpuReservationBlock()`. With the variable unset, the GPU counts as reserved and the message names the variable. The value `none` states that the host has no fleet reservation. Before, a ZBOOK without the variable sent 23 summary calls to a model on the EVO while the benchmark held the GPU (2026-12-04 17:02 to 17:09). The Claude backend is unchanged.

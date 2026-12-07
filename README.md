@@ -245,10 +245,10 @@ export EPISODIC_MEMORY_CLAUDE_BIN=/absolute/path/to/claude   # claude.exe on Win
 
 ### Local-model summarization (Ollama)
 
-The local backend runs only after you opt in: set `EPISODIC_MEMORY_SUMMARIZER_BACKEND` (to `ollama`) or `EPISODIC_MEMORY_OLLAMA_MODEL`. With neither set, every model call defers and counts no attempt, so a new install loads no model. With the backend set, the model comes from the `summarize` role of the file; with the model variable set, from the variable. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude` selects the Claude subscription backend instead. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off` turns the model work off: the summaries, the digest, the topic documents and the learn text calls defer and count no attempt, and the queue waits. A value other than `ollama`, `claude` or `off` is an error that names the variable and the value. The SessionStart hook catches that error, logs it, and still repairs `node_modules` and runs the sync with the summaries off.
+The local backend is the default, and the models file is the default source of its model. With no variable set, the model, the host URL and the context length come from the `summarize` role of the file. Each variable below replaces one value. The backend also needs `FLEET_GPU_RESERVATION`: set it to the reservation file, or to `none` on a host with no shared GPU. Without it, every local model call defers and counts no attempt. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=claude` selects the Claude subscription backend instead. `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off` turns the model work off: the summaries, the digest, the topic documents and the learn text calls defer and count no attempt, and the queue waits. A value other than `ollama`, `claude` or `off` is an error that names the variable and the value. The SessionStart hook catches that error, logs it, and still repairs `node_modules` and runs the sync with the summaries off.
 
 ```bash
-export EPISODIC_MEMORY_SUMMARIZER_BACKEND=ollama        # the opt-in; claude selects the subscription backend; off defers all model work
+export EPISODIC_MEMORY_SUMMARIZER_BACKEND=ollama        # the default; claude selects the subscription backend; off defers all model work
 export EPISODIC_MEMORY_OLLAMA_MODEL=<model>   # replaces the model of the summarize role
 export EPISODIC_MEMORY_OLLAMA_URL=<url>       # replaces the URL of the host of the summarize role
 export EPISODIC_MEMORY_OLLAMA_NUM_CTX=<n>     # replaces the context length of the summarize role

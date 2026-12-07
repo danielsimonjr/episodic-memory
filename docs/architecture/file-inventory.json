@@ -202,7 +202,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 74
+      "loc": 72
     },
     {
       "file": "src/deps-health.ts",
@@ -678,7 +678,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 167
+      "loc": 144
     },
     {
       "file": "src/node-floor.ts",
@@ -797,7 +797,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 954
+      "loc": 953
     },
     {
       "file": "src/summary-sentinel.ts",
@@ -1840,7 +1840,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 195
+      "loc": 189
     },
     {
       "file": "test/models.test.ts",

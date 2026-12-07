@@ -8,7 +8,7 @@ const { queryMock } = vi.hoisted(() => ({ queryMock: vi.fn() }));
 vi.mock('@anthropic-ai/claude-agent-sdk', () => ({ query: queryMock }));
 
 import { ModelsFileError } from '../src/models-file.js';
-import { SummarizerNotConfiguredError, resetModelsCache, summarizeRole } from '../src/models.js';
+import { resetModelsCache, summarizeRole } from '../src/models.js';
 import { callOllama, OllamaModelNotFoundError } from '../src/ollama-backend.js';
 import { deferralDetail } from '../src/deferral.js';
 import { callDigestModel } from '../src/summarizer.js';
@@ -74,22 +74,20 @@ const okFetch = (capture: Array<{ url: string; body: any }>) =>
     return { ok: true, status: 200, json: async () => ({ response: '<summary>x</summary>' }) } as any;
   }) as any;
 
-describe('an install that has not opted in', () => {
-  it('defers the work and counts no attempt when neither the backend nor the model variable is set', async () => {
+describe('the models file is the default source of the model', () => {
+  it('uses the summarize role of the file when neither the backend nor the model variable is set', async () => {
     use(FILE());
     const cap: Array<{ url: string; body: any }> = [];
-    const error = await callOllama('hi', { fetchImpl: okFetch(cap) }).catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(SummarizerNotConfiguredError);
-    expect(cap).toEqual([]);
-    expect(deferralDetail(error)).toMatch(/EPISODIC_MEMORY_SUMMARIZER_BACKEND/);
-    expect(deferralDetail(error)).toMatch(/EPISODIC_MEMORY_OLLAMA_MODEL/);
+    await callOllama('hi', { fetchImpl: okFetch(cap) });
+    expect(cap[0]!.body.model).toBe('alpha:1');
+    expect(cap[0]!.body.options.num_ctx).toBe(2048);
   });
 
-  it('treats blank variables as absent', async () => {
+  it('treats blank variables as absent and uses the file', () => {
     use(FILE());
     process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND = '  ';
     process.env.EPISODIC_MEMORY_OLLAMA_MODEL = ' ';
-    expect(() => summarizeRole()).toThrow(SummarizerNotConfiguredError);
+    expect(summarizeRole().model).toBe('alpha:1');
   });
 
   it('uses the model of the file when the backend variable is set and the model variable is not', async () => {
@@ -98,10 +96,9 @@ describe('an install that has not opted in', () => {
     const cap: Array<{ url: string; body: any }> = [];
     await callOllama('hi', { fetchImpl: okFetch(cap) });
     expect(cap[0]!.body.model).toBe('alpha:1');
-    expect(cap[0]!.body.options.num_ctx).toBe(2048);
   });
 
-  it('uses the model of the variable when only the model variable is set', async () => {
+  it('lets the model variable replace the model of the file', async () => {
     use(FILE());
     process.env.EPISODIC_MEMORY_OLLAMA_MODEL = 'beta:2';
     const cap: Array<{ url: string; body: any }> = [];
@@ -109,12 +106,9 @@ describe('an install that has not opted in', () => {
     expect(cap[0]!.body.model).toBe('beta:2');
   });
 
-  it('does not send the work to the Claude fallback, even when a fallback model is set', async () => {
-    use(FILE());
-    process.env.EPISODIC_MEMORY_OLLAMA_FALLBACK_MODEL = 'haiku';
-    const error = await callDigestModel('p').catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(SummarizerNotConfiguredError);
-    expect(queryMock).not.toHaveBeenCalled();
+  it('has no opt-in error any more', async () => {
+    const models = await import('../src/models.js');
+    expect('SummarizerNotConfiguredError' in models).toBe(false);
   });
 });
 

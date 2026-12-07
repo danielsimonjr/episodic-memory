@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-07
+
 ### Changed
 
 - **The models file is the default source of the model.** With no `EPISODIC_MEMORY_SUMMARIZER_BACKEND` and no `EPISODIC_MEMORY_OLLAMA_MODEL`, the ollama backend uses the `summarize` role of `models.yaml` (or of `EPISODIC_MEMORY_MODELS_FILE`). Before, that install deferred every model call with `SummarizerNotConfiguredError`. The error class and the `optIn` option of `summarizeRole` are removed. The variables still replace the values of the file. A host still needs `FLEET_GPU_RESERVATION` (a path or `none`) before a local model call runs.

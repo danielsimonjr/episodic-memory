@@ -13,7 +13,7 @@ import {
 } from './codex-support.js';
 import { validateApiBaseUrl } from './api-endpoint.js';
 import { summarizerBackend, callOllama, GpuReservedError, OllamaModelNotFoundError, SummarizerOffError, ollamaMaxPromptChars, type OllamaCallOptions } from './ollama-backend.js';
-import { ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, SummarizerNotConfiguredError, apiModel, summarizeRole } from './models.js';
+import { ROLE_LEARN_API, ROLE_SUMMARIZE_API, ROLE_SUMMARIZE_API_FALLBACK, apiModel, summarizeRole } from './models.js';
 import { ModelsFileError } from './models-file.js';
 import { ClaudeBinError, claudeExecutableOption } from './claude-bin.js';
 import { ClaudeAuthError, deferralDetail, isClaudeAuthFailure } from './deferral.js';
@@ -414,8 +414,7 @@ async function callOllamaWithFallback(prompt: string, opts: OllamaCallOptions = 
     const configuration =
       err instanceof GpuReservedError ||
       err instanceof ModelsFileError ||
-      err instanceof OllamaModelNotFoundError ||
-      err instanceof SummarizerNotConfiguredError;
+      err instanceof OllamaModelNotFoundError;
     if (!fallback || configuration) throw err;
     console.error(`    ollama call failed (${(err as Error).message}); retrying with ${fallback}`);
     try {

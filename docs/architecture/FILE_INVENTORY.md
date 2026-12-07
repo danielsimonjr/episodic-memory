@@ -70,7 +70,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/content-text.ts` | episodic-memory | src | reachable | 33 |
 | `src/credential-env.ts` | episodic-memory | src | reachable | 40 |
 | `src/db.ts` | episodic-memory | src | reachable | 735 |
-| `src/deferral.ts` | episodic-memory | src | reachable | 74 |
+| `src/deferral.ts` | episodic-memory | src | reachable | 72 |
 | `src/deps-health.ts` | episodic-memory | src | test-only | 174 |
 | `src/derived-text.ts` | episodic-memory | src | reachable | 142 |
 | `src/digest-compress.ts` | episodic-memory | src | test-only | 133 |
@@ -138,7 +138,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/mcp-tools.ts` | episodic-memory | src | reachable | 178 |
 | `src/model-cli.ts` | episodic-memory | src | orphan | 75 |
 | `src/models-file.ts` | episodic-memory | src | reachable | 268 |
-| `src/models.ts` | episodic-memory | src | reachable | 167 |
+| `src/models.ts` | episodic-memory | src | reachable | 144 |
 | `src/node-floor.ts` | episodic-memory | src | build-entry | 43 |
 | `src/ollama-backend.ts` | episodic-memory | src | reachable | 298 |
 | `src/orphan-reaper.ts` | episodic-memory | src | test-only | 56 |
@@ -155,7 +155,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/sqlite.ts` | episodic-memory | src | reachable | 357 |
 | `src/stats-cli.ts` | episodic-memory | src | orphan | 36 |
 | `src/stats.ts` | episodic-memory | src | test-only | 190 |
-| `src/summarizer.ts` | episodic-memory | src | reachable | 954 |
+| `src/summarizer.ts` | episodic-memory | src | reachable | 953 |
 | `src/summary-sentinel.ts` | episodic-memory | src | reachable | 32 |
 | `src/sync-banner.ts` | episodic-memory | src | test-only | 65 |
 | `src/sync-cli.ts` | episodic-memory | src | orphan | 300 |
@@ -304,7 +304,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/mcp-tools.test.ts` | (root) | tests | test | 154 |
 | `test/model-names.test.ts` | (root) | tests | test | 214 |
 | `test/models-file.test.ts` | (root) | tests | test | 209 |
-| `test/models-opt-in.test.ts` | (root) | tests | test | 195 |
+| `test/models-opt-in.test.ts` | (root) | tests | test | 189 |
 | `test/models.test.ts` | (root) | tests | test | 257 |
 | `test/multi-concept.test.ts` | (root) | tests | test | 68 |
 | `test/no-native-sqlite.test.ts` | (root) | tests | test | 33 |

@@ -12,7 +12,6 @@
 
 import { ClaudeBinError } from './claude-bin.js';
 import { ModelsFileError } from './models-file.js';
-import { SummarizerNotConfiguredError } from './models.js';
 import { GpuReservedError, OllamaModelNotFoundError, OllamaUnavailableError, SummarizerOffError } from './ollama-backend.js';
 
 /**
@@ -64,8 +63,7 @@ export function deferralDetail(error: unknown): string | null {
     error instanceof ClaudeAuthError ||
     error instanceof OllamaUnavailableError ||
     error instanceof OllamaModelNotFoundError ||
-    error instanceof SummarizerOffError ||
-    error instanceof SummarizerNotConfiguredError
+    error instanceof SummarizerOffError
   ) {
     return error.detail;
   }

@@ -255,7 +255,7 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 | Claim | Value | Source |
 |---|---|---|
 | totalSourceFiles | 346 | repo-tools map |
-| totalClasses | 18 | repo-tools map |
+| totalClasses | 17 | repo-tools map |
 | totalInterfaces | 173 | repo-tools map |
 | totalFunctions | 477 | repo-tools map |
 | totalConstants | 116 | repo-tools map |

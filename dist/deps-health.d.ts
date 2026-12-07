@@ -36,9 +36,11 @@ export declare function onnxBindingState(nodeModulesPath: string, platform?: str
  * Return the directories of the JS sentinel packages whose entry file is absent.
  *
  * An interrupted `npm install` can leave a package with its `package.json` and without its `dist/`. A `package.json`
- * alone does not show that the package is complete. A package is broken when its manifest parses, names a `main` file,
- * and neither that path, nor that path with `.js`, nor `<main>/index.js` is a file. A sentinel that is absent is not
- * listed (the sentinel check reports it). A manifest that cannot be parsed, or that has no `main`, is not judged.
+ * alone does not show that the package is complete. A package is broken in two cases:
+ * - The manifest names a `main` file, and neither that path, nor that path with `.js`, nor `<main>/index.js` is a file.
+ * - A file that the `exports` map names is absent. A `*` pattern and a type declaration are not checked.
+ * A half-unpacked package can keep its `main` and lose an ESM file of its `exports` map: the server then crashes at start.
+ * A sentinel that is absent is not listed (the sentinel check reports it). A manifest that cannot be parsed is not judged.
  * The function reads file names and manifests only and loads no package.
  */
 export declare function brokenSentinelPackages(nodeModulesPath: string): string[];

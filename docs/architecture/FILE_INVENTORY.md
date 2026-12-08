@@ -52,7 +52,7 @@ This report lists each source file that the map census finds, with a disposition
 | `cli/index-conversations.js` | (root) | src | orphan | 165 |
 | `cli/mcp-server-wrapper.js` | (root) | src | orphan | 106 |
 | `cli/search-conversations.js` | (root) | src | orphan | 8 |
-| `cli/sync-hook.js` | (root) | src | orphan | 209 |
+| `cli/sync-hook.js` | (root) | src | orphan | 212 |
 | `scripts/claude-e2e.js` | (root) | tools | tool | 253 |
 | `scripts/codex-e2e.js` | (root) | tools | tool | 374 |
 | `scripts/cpu-class.mjs` | (root) | tools | tool | 54 |
@@ -222,7 +222,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/e2e/env-learn-topics.test.ts` | (root) | tests | test | 433 |
 | `test/e2e/fake-proc-lister.mjs` | (root) | tests | test | 62 |
 | `test/e2e/harness.ts` | (root) | tests | test | 1104 |
-| `test/e2e/hooks.test.ts` | (root) | tests | test | 398 |
+| `test/e2e/hooks.test.ts` | (root) | tests | test | 399 |
 | `test/e2e/install-versions.test.ts` | (root) | tests | test | 23 |
 | `test/e2e/isolation.ts` | (root) | tests | test | 86 |
 | `test/e2e/learn.test.ts` | (root) | tests | test | 496 |
@@ -361,7 +361,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/sync-gpu-reservation.test.ts` | (root) | tests | test | 142 |
 | `test/sync-helpers.test.ts` | (root) | tests | test | 41 |
 | `test/sync-hook-deps-order.test.ts` | (root) | tests | test | 104 |
-| `test/sync-hook-gpu-reservation.test.ts` | (root) | tests | test | 90 |
+| `test/sync-hook-gpu-reservation.test.ts` | (root) | tests | test | 99 |
 | `test/sync-hook-learn-pids.test.ts` | (root) | tests | test | 151 |
 | `test/sync-hook-logging.test.ts` | (root) | tests | test | 27 |
 | `test/sync-incremental-and-db.test.ts` | (root) | tests | test | 187 |

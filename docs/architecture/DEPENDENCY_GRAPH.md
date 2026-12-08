@@ -4,7 +4,7 @@
 
 # episodic-memory - Dependency Graph
 
-**Version**: 1.17.0
+**Version**: 1.18.1
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -2442,7 +2442,7 @@ graph TD
 |----------|-------|
 | Total Source Files | 346 |
 | Subsystems | 4 |
-| Total Lines of Code | 73826 |
+| Total Lines of Code | 73839 |
 | Total Exports | 839 |
 | Total Re-exports | 9 |
 | Total Classes | 17 |
@@ -2458,4 +2458,4 @@ graph TD
 
 ---
 
-*Version*: 1.17.0
+*Version*: 1.18.1

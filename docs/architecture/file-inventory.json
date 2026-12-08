@@ -76,7 +76,7 @@
       "package": "(root)",
       "area": "src",
       "disposition": "orphan",
-      "loc": 209
+      "loc": 212
     },
     {
       "file": "scripts/claude-e2e.js",
@@ -1266,7 +1266,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 398
+      "loc": 399
     },
     {
       "file": "test/e2e/install-versions.test.ts",
@@ -2239,7 +2239,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 90
+      "loc": 99
     },
     {
       "file": "test/sync-hook-learn-pids.test.ts",

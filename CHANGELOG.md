@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-07
+
+### Fixed
+
+- **A GPU reservation no longer stops the whole SessionStart sync.** While another agent holds the GPU and the backend is ollama, the hook runs the sync with `EPISODIC_MEMORY_SUMMARIZER_BACKEND=off`. The archive copy and the search index run on the CPU, so new conversations stay searchable. Only the summaries, the digest and the topic documents wait, and they count no attempt. Before, the hook exited at once: on 2026-12-06 and 12-07 a benchmark reservation of more than a day left every new conversation out of the index.
+
 ## [1.18.0] - 2026-12-07
 
 ### Changed

@@ -805,10 +805,10 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `./reentrancy.js` | `shouldSkipReentrantSync` | Import |
 | `./learn/learn-config.js` | `learnEnabled, LEARN_OFF_MESSAGE` | Import |
-| `./learn/usage.js` | `LEARN_USAGE, learnOptionRefusal` | Import |
-| `./gpu-reservation.js` | `gpuReservationBlock` | Import |
+| `./learn/usage.js` | `LEARN_USAGE, learnNeedsModel, learnOptionRefusal` | Import |
 | `./priority.js` | `BACKGROUND_WORKER_ENV, lowerPriorityIfBackgroundWorker` | Import |
 | `./logging.js` | `formatLogLine, getLearnLogPath` | Import |
+| `./ollama-backend.js` | `*` | Import |
 | `./learn/cli-main.js` | `*` | Import |
 
 ---
@@ -997,14 +997,14 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./api-endpoint.js` | `validateApiBaseUrl` | Import |
-| `./gpu-reservation.js` | `localGpuReservationBlock` | Import |
+| `./gpu-reservation.js` | `gpuReservationBlock, localGpuReservationBlock` | Import |
 | `./constants.js` | `envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT` | Import |
 | `./models.js` | `ollamaHostUrl, summarizeRole` | Import |
 
 **Exports:**
 - Classes: `OllamaModelNotFoundError`, `GpuReservedError`, `OllamaUnavailableError`, `SummarizerOffError`
 - Interfaces: `OllamaCallOptions`
-- Functions: `ollamaOutageHost`, `summarizeHostOwnsGpu`, `summarizerBackend`, `stripThinking`, `ollamaMaxPromptChars`, `callOllama`
+- Functions: `ollamaOutageHost`, `summarizeHostOwnsGpu`, `learnGpuReservationBlock`, `summarizerBackend`, `stripThinking`, `ollamaMaxPromptChars`, `callOllama`
 - Constants: `OLLAMA_UNAVAILABLE_PREFIX`
 
 ---
@@ -1587,6 +1587,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `../api-endpoint.js` | `validateApiBaseUrl` | Import |
 | `../gpu-reservation.js` | `gpuReservationBlock` | Import |
+| `../ollama-backend.js` | `summarizeHostOwnsGpu` | Import |
 | `../credential-env.js` | `isApiKeySource, STRIPPED_CREDENTIAL_ENV, withoutCredentials` | Import |
 | `../models-file.js` | `ModelsFileError` | Import |
 | `../models.js` | `ollamaHostUrl, summarizeRole, learnOllamaModel` | Import |
@@ -2266,7 +2267,7 @@ The codebase is organized into the following modules:
 ### `src/learn/usage.ts` - Help text for `episodic-memory learn`.
 
 **Exports:**
-- Functions: `learnOptionRefusal`
+- Functions: `learnNeedsModel`, `learnOptionRefusal`
 - Constants: `LEARN_USAGE`, `LEARN_OPTIONS_BY_COMMAND`
 
 ---
@@ -2314,22 +2315,22 @@ The codebase is organized into the following modules:
 | `src/sync-cli` | 16 files | 0 files |
 | `src/sync` | 14 files | 2 files |
 | `src/learn/learn-config` | 0 files | 15 files |
+| `src/ollama-backend` | 4 files | 10 files |
 | `src/topic-job` | 13 files | 1 file |
 | `src/digest-job` | 11 files | 2 files |
 | `src/indexer` | 10 files | 2 files |
 | `src/learn/agent-runner` | 7 files | 5 files |
 | `src/learn/learning-db` | 3 files | 9 files |
 | `src/mcp-tools` | 10 files | 2 files |
-| `src/ollama-backend` | 4 files | 8 files |
 | `src/types` | 0 files | 12 files |
 | `src/constants` | 0 files | 11 files |
 | `src/doctor` | 10 files | 1 file |
+| `src/learn/agent-backend` | 7 files | 4 files |
 | `src/learn/knowledge-db` | 4 files | 7 files |
 | `src/learn/validate` | 9 files | 2 files |
 | `src/search` | 7 files | 4 files |
 | `src/digest-db` | 2 files | 8 files |
 | `src/embeddings` | 3 files | 7 files |
-| `src/learn/agent-backend` | 6 files | 4 files |
 | `src/learn/knowledge-store` | 4 files | 6 files |
 | `src/learn/learn-handlers` | 9 files | 1 file |
 | `src/learn/learned-block` | 6 files | 4 files |
@@ -2440,14 +2441,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 347 |
+| Total Source Files | 348 |
 | Subsystems | 4 |
-| Total Lines of Code | 73970 |
-| Total Exports | 842 |
+| Total Lines of Code | 74086 |
+| Total Exports | 844 |
 | Total Re-exports | 9 |
 | Total Classes | 17 |
 | Total Interfaces | 173 |
-| Total Functions | 478 |
+| Total Functions | 480 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 118 |

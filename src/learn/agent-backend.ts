@@ -16,6 +16,7 @@
 
 import { validateApiBaseUrl } from '../api-endpoint.js';
 import { gpuReservationBlock } from '../gpu-reservation.js';
+import { summarizeHostOwnsGpu } from '../ollama-backend.js';
 import { isApiKeySource, STRIPPED_CREDENTIAL_ENV, withoutCredentials } from '../credential-env.js';
 import { ModelsFileError } from '../models-file.js';
 import { ollamaHostUrl, summarizeRole, learnOllamaModel } from '../models.js';
@@ -92,8 +93,13 @@ export function learnAgentModel(
   }
 }
 
+/** The reservation that holds the ollama learn calls: none when the summarize host has its own GPU. */
+function learnHostReservation(): string | null {
+  return summarizeHostOwnsGpu() ? null : gpuReservationBlock();
+}
+
 /** Throws `LearnStop` when the ollama backend would compete with a fleet GPU reservation. */
-export function assertGpuFree(backend: LearnBackend, block: () => string | null = gpuReservationBlock): void {
+export function assertGpuFree(backend: LearnBackend, block: () => string | null = learnHostReservation): void {
   if (backend !== 'ollama') return;
   const held = block();
   if (held) throw new LearnStop(`${held}; the local model call was not sent`);

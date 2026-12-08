@@ -263,4 +263,31 @@ describe('ollama preconditions', () => {
       safeRmSync(dir);
     }
   });
+
+  it('a held reservation does not stop the ollama backend when the summarize host has its own GPU', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-own-gpu-'));
+    const saved = { r: process.env.FLEET_GPU_RESERVATION, m: process.env.EPISODIC_MEMORY_MODELS_FILE, u: process.env.EPISODIC_MEMORY_OLLAMA_URL };
+    try {
+      const file = path.join(dir, 'reservation.json');
+      fs.writeFileSync(file, JSON.stringify({ holder: 'bench' }));
+      const models = path.join(dir, 'models.yaml');
+      fs.writeFileSync(models, [
+        'schema: 1',
+        'hosts:',
+        '  box: { provider: ollama, url: "http://127.0.0.1:9", gpu: own }',
+        'roles:',
+        '  summarize: { model: "qwen-test", num_ctx: 8192, host: box }',
+        '',
+      ].join('\n'));
+      process.env.FLEET_GPU_RESERVATION = file;
+      process.env.EPISODIC_MEMORY_MODELS_FILE = models;
+      process.env.EPISODIC_MEMORY_OLLAMA_URL = '';
+      expect(() => assertGpuFree('ollama')).not.toThrow();
+    } finally {
+      for (const [k, v] of [['FLEET_GPU_RESERVATION', saved.r], ['EPISODIC_MEMORY_MODELS_FILE', saved.m], ['EPISODIC_MEMORY_OLLAMA_URL', saved.u]] as const) {
+        if (v === undefined) delete process.env[k]; else process.env[k] = v;
+      }
+      safeRmSync(dir);
+    }
+  });
 });

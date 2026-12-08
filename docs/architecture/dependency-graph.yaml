@@ -2,9 +2,9 @@ metadata:
   name: episodic-memory
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 347
+  totalFiles: 348
   totalModules: 4
-  totalExports: 842
+  totalExports: 844
 modules:
   src:
     cli/digest-hook.js:
@@ -1182,6 +1182,10 @@ modules:
         - file: src/gpu-reservation.ts
           imports:
             - gpuReservationBlock
+          typeOnly: false
+        - file: src/ollama-backend.ts
+          imports:
+            - summarizeHostOwnsGpu
           typeOnly: false
         - file: src/credential-env.ts
           imports:
@@ -2544,6 +2548,7 @@ modules:
       exports:
         - LEARN_USAGE
         - LEARN_OPTIONS_BY_COMMAND
+        - learnNeedsModel
         - learnOptionRefusal
     src/learn/validate.ts:
       externalDependencies: []
@@ -2616,11 +2621,8 @@ modules:
         - file: src/learn/usage.ts
           imports:
             - LEARN_USAGE
+            - learnNeedsModel
             - learnOptionRefusal
-          typeOnly: false
-        - file: src/gpu-reservation.ts
-          imports:
-            - gpuReservationBlock
           typeOnly: false
         - file: src/priority.ts
           imports:
@@ -2631,6 +2633,10 @@ modules:
           imports:
             - formatLogLine
             - getLearnLogPath
+          typeOnly: false
+        - file: src/ollama-backend.ts
+          imports:
+            - '*'
           typeOnly: false
         - file: src/learn/cli-main.ts
           imports:
@@ -2887,6 +2893,7 @@ modules:
           typeOnly: false
         - file: src/gpu-reservation.ts
           imports:
+            - gpuReservationBlock
             - localGpuReservationBlock
           typeOnly: false
         - file: src/constants.ts
@@ -2907,6 +2914,7 @@ modules:
         - OllamaUnavailableError
         - SummarizerOffError
         - summarizeHostOwnsGpu
+        - learnGpuReservationBlock
         - summarizerBackend
         - stripThinking
         - OllamaCallOptions
@@ -6494,6 +6502,17 @@ modules:
             - safeRmSync
           typeOnly: false
       exports: []
+    test/learn/learn-needs-model.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies: []
+      internalDependencies:
+        - file: src/learn/usage.ts
+          imports:
+            - LEARN_OPTIONS_BY_COMMAND
+            - learnNeedsModel
+          typeOnly: false
+      exports: []
     test/learn/learn-option-refusal.test.ts:
       externalDependencies:
         - vitest
@@ -9205,11 +9224,11 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 347
-  totalSourceFiles: 347
+  totalTypeScriptFiles: 348
+  totalSourceFiles: 348
   totalModules: 4
-  totalLinesOfCode: 73970
-  totalExports: 842
+  totalLinesOfCode: 74086
+  totalExports: 844
   entryRoots: 6
   reachableFiles: 60
   dormantFiles: 61
@@ -9227,7 +9246,7 @@ statistics:
   typeOnlyFilesInCycles: 2
   totalClasses: 17
   totalInterfaces: 173
-  totalFunctions: 478
+  totalFunctions: 480
   totalTypeGuards: 15
   totalEnums: 0
   totalConstants: 117

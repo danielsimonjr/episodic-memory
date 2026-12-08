@@ -2227,13 +2227,8 @@
             "file": "./learn/usage.js",
             "imports": [
               "LEARN_USAGE",
+              "learnNeedsModel",
               "learnOptionRefusal"
-            ]
-          },
-          {
-            "file": "./gpu-reservation.js",
-            "imports": [
-              "gpuReservationBlock"
             ]
           },
           {
@@ -2248,6 +2243,12 @@
             "imports": [
               "formatLogLine",
               "getLearnLogPath"
+            ]
+          },
+          {
+            "file": "./ollama-backend.js",
+            "imports": [
+              "*"
             ]
           },
           {
@@ -2763,6 +2764,7 @@
           {
             "file": "./gpu-reservation.js",
             "imports": [
+              "gpuReservationBlock",
               "localGpuReservationBlock"
             ]
           },
@@ -2790,6 +2792,7 @@
           "OllamaUnavailableError",
           "SummarizerOffError",
           "summarizeHostOwnsGpu",
+          "learnGpuReservationBlock",
           "summarizerBackend",
           "stripThinking",
           "ollamaMaxPromptChars",
@@ -2807,6 +2810,7 @@
         "functions": [
           "ollamaOutageHost",
           "summarizeHostOwnsGpu",
+          "learnGpuReservationBlock",
           "summarizerBackend",
           "stripThinking",
           "ollamaMaxPromptChars",
@@ -4516,6 +4520,12 @@
             "file": "../gpu-reservation.js",
             "imports": [
               "gpuReservationBlock"
+            ]
+          },
+          {
+            "file": "../ollama-backend.js",
+            "imports": [
+              "summarizeHostOwnsGpu"
             ]
           },
           {
@@ -6855,9 +6865,11 @@
         "exports": [
           "LEARN_USAGE",
           "LEARN_OPTIONS_BY_COMMAND",
+          "learnNeedsModel",
           "learnOptionRefusal"
         ],
         "functions": [
+          "learnNeedsModel",
           "learnOptionRefusal"
         ],
         "constants": [

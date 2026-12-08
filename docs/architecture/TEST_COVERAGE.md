@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 121 |
-| Total Test Files | 207 |
+| Total Test Files | 208 |
 | Source Files with Tests | 98 |
 | Source Files without Tests | 23 |
 | Coverage (raw, direct-import) | **81.0%** |
@@ -116,7 +116,7 @@ The following 23 source files are not directly imported by any test file:
 | `learn/solver.ts` | `bootstrap.test.ts`, `leaf-learner.test.ts`, `learner.test.ts`, `relay-task8-challenger.test.ts`, `relay-task9-findings.test.ts`, `solver.test.ts`, `validate.test.ts` |
 | `learn/tasks.ts` | `relay-task4-findings.test.ts`, `tasks.test.ts` |
 | `learn/types.ts` | `doctor.test.ts`, `bootstrap.test.ts`, `cited-ids.test.ts`, `export.test.ts`, `grade.test.ts`, `knowledge-db.test.ts`, `knowledge-gate.test.ts`, `knowledge-store.test.ts`, `leaf-learner.test.ts`, `learn-cli.test.ts`, `learn-inject.test.ts`, `learned-block.test.ts`, `learner.test.ts`, `learning-db.test.ts`, `prompts.test.ts`, `relay-findings.test.ts`, `relay-task6-findings.test.ts`, `relay-task8-challenger.test.ts`, `relay-task9-findings.test.ts`, `report.test.ts`, `sdk-tools.test.ts`, `skills-tool.test.ts`, `solver.test.ts`, `validate.test.ts` |
-| `learn/usage.ts` | `learn-option-refusal.test.ts` |
+| `learn/usage.ts` | `learn-needs-model.test.ts`, `learn-option-refusal.test.ts` |
 | `learn/validate.ts` | `validate.test.ts` |
 | `src/lockfile.ts` | `index-cli-sync-lock.test.ts`, `learn-cli.test.ts`, `lockfile.test.ts` |
 | `src/logging.ts` | `doctor.test.ts`, `logging-append.test.ts`, `logging.test.ts`, `paths-no-create.test.ts`, `sync-cli-disable-auto-sync.test.ts`, `sync-cli-lock.test.ts`, `sync-hook-logging.test.ts` |
@@ -251,6 +251,7 @@ The following 23 source files are not directly imported by any test file:
 | `learn/learn-handlers.test.ts` | 8 files |
 | `learn/learn-inject.test.ts` | 4 files |
 | `learn/learn-lock.test.ts` | 2 files |
+| `learn/learn-needs-model.test.ts` | 1 files |
 | `learn/learn-option-refusal.test.ts` | 1 files |
 | `learn/learned-block.test.ts` | 6 files |
 | `learn/learned-text-screen.test.ts` | 1 files |

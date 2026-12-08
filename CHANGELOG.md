@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.19.1] - 2026-12-08
+
 ### Fixed
 
 - The learn agent tools (`search`, `read`, `digest`, `skills`) accept `null` for an optional field and treat it as absent. A small local model (qwen2.5:3b) sent `null` for each unused field, and the schema refused every search call.

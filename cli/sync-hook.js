@@ -124,7 +124,7 @@ async function main() {
   // src/gpu-reservation.ts), a bad backend value is set, or an import fails, the indexing still runs:
   // the hook logs the reason and runs the sync with the summaries off. The summaries then stay
   // queued and count no attempt.
-  let syncEnv = process.env;
+  let summariesOffReason = null;
   try {
     const { summarizerBackend } = await import('../dist/ollama-backend.js');
     if (summarizerBackend() === 'ollama') {
@@ -134,7 +134,7 @@ async function main() {
         // Only the summaries load a model. The archive copy and the index run on the CPU, so the
         // sync runs with the summaries off, and the summaries stay queued until the GPU is free.
         fs.appendFileSync(logPath, formatLogLine('info', `SessionStart sync runs with the summaries off: ${reserved}`), 'utf-8');
-        syncEnv = { ...process.env, EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'off' };
+        summariesOffReason = reserved;
       }
     }
   } catch (err) {
@@ -143,8 +143,9 @@ async function main() {
       formatLogLine('error', `SessionStart sync runs with the summaries off: ${err.message}`),
       'utf-8'
     );
-    syncEnv = { ...process.env, EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'off' };
+    summariesOffReason = err.message;
   }
+  const syncEnv = summariesOffReason === null ? process.env : { ...process.env, EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'off' };
 
   // Baseline BEFORE launch - the rule that makes reaping safe. Anything already running is
   // never ours, however much it looks like plumbing.

@@ -184,7 +184,7 @@ describe('hooks: auto-sync off', () => {
 });
 
 describe('hooks: GPU reservation', () => {
-  it('a reservation that names a holder defers the SessionStart sync: the log names the holder, and no worker, lock or archive appears', async () => {
+  it('a reservation that names a holder runs the SessionStart sync with the summaries off: the log names the holder, and the transcript is archived', async () => {
     const sb = makeSandbox();
     try {
       const cwd = path.join(sb.root, 'work');
@@ -196,10 +196,11 @@ describe('hooks: GPU reservation', () => {
         env: { FLEET_GPU_RESERVATION: reserved }, timeoutMs: HOOK_MS,
       });
       expect(hook.code, hook.stderr).toBe(0);
-      expect(readHookLog(sb)).toContain('SessionStart sync skipped: fleet GPU reserved by e2e-bench');
-      expect(newSyncWorkers(before, syncWorkerPids())).toEqual([]);
-      expect(existsSync(syncLockPath(sb))).toBe(false);
-      expect(archivedCopies(sb, name)).toEqual([]);
+      expect(readHookLog(sb)).toContain('SessionStart sync runs with the summaries off: fleet GPU reserved by e2e-bench');
+      // The archive copy and the index run on the CPU, so the reservation does not stop them.
+      await waitForBackgroundSync(sb, before, WORKER_MS, () => {
+        expect(archivedCopies(sb, name)).toHaveLength(1);
+      });
     } finally {
       dropSandbox(sb);
     }

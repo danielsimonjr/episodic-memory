@@ -449,8 +449,8 @@ const HELPER_PARAM_READS = [
 const NON_READ_FORMS: readonly string[] = [
   // The whole environment is passed on, not read by name. The child or the callee reads its keys.
   'cli/ensure-deps.js: process.env, rm = rmSync, spawn } = options;',  // default env of the npm runner
-  'cli/sync-hook.js: process.env;',                                   // env of the detached sync spawn, as the hook got it
-  "cli/sync-hook.js: process.env, EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'off' };", // the same env with the summaries off, after a bad backend value
+  "cli/sync-hook.js: process.env : { ...process.env, EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'off' };", // env of the detached sync spawn: as the hook got it, or with the summaries off (GPU reserved or a bad backend value)
+  "cli/sync-hook.js: process.env, EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'off' };",         // the spread in the same line: the summaries-off env of the sync spawn
   'src/claude-bin.ts: process.env;',                                  // default env of the probe
   'src/codex-hook-trust.ts: process.env, CODEX_HOME: codexHome };',   // spread into the codex child env
   'src/learn/learn-config.ts: process.env[PREFIX + suffix];',         // raw/count/amount read; form 5 names the suffixes

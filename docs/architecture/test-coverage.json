@@ -363,6 +363,8 @@
     ],
     "src/learn/agent-backend.ts": [
       "test/learn/agent-backend.test.ts",
+      "test/learn/learn-cli.test.ts",
+      "test/learn/solver.test.ts",
       "test/models-opt-in.test.ts"
     ],
     "src/learn/agent-runner.ts": [
@@ -1288,6 +1290,7 @@
       "src/learn/knowledge-db.ts",
       "src/learn/learning-db.ts",
       "src/claude-bin.ts",
+      "src/learn/agent-backend.ts",
       "src/models.ts",
       "src/lockfile.ts",
       "src/learn/learn-lock.ts",
@@ -1445,6 +1448,7 @@
       "src/learn/learning-store.ts",
       "src/learn/learning-db.ts",
       "src/learn/types.ts",
+      "src/learn/agent-backend.ts",
       "src/paths.ts"
     ],
     "test/learn/tasks.test.ts": [

@@ -100,7 +100,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/learn/agent-runner.ts` | episodic-memory | src | test-only | 656 |
 | `src/learn/bootstrap.ts` | episodic-memory | src | test-only | 858 |
 | `src/learn/cited-ids.ts` | episodic-memory | src | test-only | 267 |
-| `src/learn/cli-main.ts` | episodic-memory | src | test-only | 908 |
+| `src/learn/cli-main.ts` | episodic-memory | src | test-only | 918 |
 | `src/learn/entry-order.ts` | episodic-memory | src | test-only | 57 |
 | `src/learn/export.ts` | episodic-memory | src | test-only | 406 |
 | `src/learn/grade.ts` | episodic-memory | src | test-only | 340 |
@@ -124,7 +124,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/learn/sdk-tools.ts` | episodic-memory | src | test-only | 292 |
 | `src/learn/semaphore.ts` | episodic-memory | src | test-only | 163 |
 | `src/learn/skills-tool.ts` | episodic-memory | src | reachable | 168 |
-| `src/learn/solver.ts` | episodic-memory | src | test-only | 440 |
+| `src/learn/solver.ts` | episodic-memory | src | test-only | 447 |
 | `src/learn/tasks.ts` | episodic-memory | src | test-only | 522 |
 | `src/learn/types.ts` | episodic-memory | src | reachable | 229 |
 | `src/learn/usage.ts` | episodic-memory | src | test-only | 112 |
@@ -206,7 +206,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/digest-compress.test.ts` | (root) | tests | test | 170 |
 | `test/digest-db.test.ts` | (root) | tests | test | 153 |
 | `test/digest-gpu-reservation.test.ts` | (root) | tests | test | 247 |
-| `test/digest-hook.test.ts` | (root) | tests | test | 417 |
+| `test/digest-hook.test.ts` | (root) | tests | test | 423 |
 | `test/digest-inject.test.ts` | (root) | tests | test | 106 |
 | `test/digest-job.test.ts` | (root) | tests | test | 133 |
 | `test/digest-mcp.test.ts` | (root) | tests | test | 127 |
@@ -265,7 +265,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/learn/knowledge-store-write-lock.test.ts` | (root) | tests | test | 88 |
 | `test/learn/knowledge-store.test.ts` | (root) | tests | test | 604 |
 | `test/learn/leaf-learner.test.ts` | (root) | tests | test | 606 |
-| `test/learn/learn-cli.test.ts` | (root) | tests | test | 766 |
+| `test/learn/learn-cli.test.ts` | (root) | tests | test | 786 |
 | `test/learn/learn-config.test.ts` | (root) | tests | test | 185 |
 | `test/learn/learn-handlers.test.ts` | (root) | tests | test | 324 |
 | `test/learn/learn-inject.test.ts` | (root) | tests | test | 310 |
@@ -291,13 +291,13 @@ This report lists each source file that the map census finds, with a disposition
 | `test/learn/sdk-tools.test.ts` | (root) | tests | test | 233 |
 | `test/learn/semaphore.test.ts` | (root) | tests | test | 115 |
 | `test/learn/skills-tool.test.ts` | (root) | tests | test | 233 |
-| `test/learn/solver.test.ts` | (root) | tests | test | 800 |
+| `test/learn/solver.test.ts` | (root) | tests | test | 823 |
 | `test/learn/tasks.test.ts` | (root) | tests | test | 469 |
 | `test/learn/validate.test.ts` | (root) | tests | test | 473 |
 | `test/lockfile.test.ts` | (root) | tests | test | 163 |
 | `test/logging-append.test.ts` | (root) | tests | test | 27 |
 | `test/logging.test.ts` | (root) | tests | test | 73 |
-| `test/markdown-html.test.ts` | (root) | tests | test | 417 |
+| `test/markdown-html.test.ts` | (root) | tests | test | 418 |
 | `test/mcp-auth.test.ts` | (root) | tests | test | 34 |
 | `test/mcp-protocol.test.ts` | (root) | tests | test | 345 |
 | `test/mcp-read-redaction.test.ts` | (root) | tests | test | 48 |

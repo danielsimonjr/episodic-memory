@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "episodic-memory",
-    "version": "1.19.0",
+    "version": "1.19.1",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -5026,6 +5026,12 @@
               "CallBudget",
               "solveMany",
               "SolveOptions"
+            ]
+          },
+          {
+            "file": "./agent-backend.js",
+            "imports": [
+              "LearnStop"
             ]
           },
           {

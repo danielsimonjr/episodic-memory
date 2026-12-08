@@ -12,6 +12,13 @@ export declare const LEARN_USAGE = "Usage: episodic-memory learn <command> [opti
  */
 export declare const LEARN_OPTIONS_BY_COMMAND: Readonly<Record<string, readonly string[]>>;
 /**
+ * Tell if a learn subcommand calls a model. A GPU reservation defers only such a subcommand.
+ * An unknown subcommand counts as one that calls a model, so the reservation still guards it.
+ *
+ * @param command The learn subcommand, for example `status`.
+ */
+export declare function learnNeedsModel(command: string): boolean;
+/**
  * Returns the usage error line for the first option that `command` does not read, or undefined.
  *
  * Without the check, a misspelled option runs the command with the default value and says nothing.

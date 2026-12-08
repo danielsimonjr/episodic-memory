@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Fixed
+
+- `learn status`, `report`, `approve`, `export` and `render` no longer defer on a held GPU reservation. These subcommands call no model. Before the fix, a reservation of a different ship blocked even `learn status`.
+
 ## [1.19.0] - 2026-12-08
 
 ### Added

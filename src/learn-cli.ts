@@ -21,7 +21,7 @@
 
 import { shouldSkipReentrantSync } from './reentrancy.js';
 import { learnEnabled, LEARN_OFF_MESSAGE } from './learn/learn-config.js';
-import { LEARN_USAGE, learnOptionRefusal } from './learn/usage.js';
+import { LEARN_USAGE, learnNeedsModel, learnOptionRefusal } from './learn/usage.js';
 import { gpuReservationBlock } from './gpu-reservation.js';
 import { BACKGROUND_WORKER_ENV, lowerPriorityIfBackgroundWorker } from './priority.js';
 import { formatLogLine, getLearnLogPath } from './logging.js';
@@ -53,7 +53,7 @@ if (refusal !== undefined) {
   process.exit(2);
 }
 
-const reserved = gpuReservationBlock();
+const reserved = learnNeedsModel(argv[0] ?? '') ? gpuReservationBlock() : null;
 if (reserved) {
   console.error(`episodic-memory: learn deferred: ${reserved}`);
   process.exit(0);

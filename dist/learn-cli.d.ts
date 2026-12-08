@@ -13,7 +13,7 @@
  * 3. `learnEnabled()` — flag off exits 0 with the same message every `learn`
  *    subcommand gives.
  * 4. `learnOptionRefusal()` — an option the subcommand does not read. Exit 2, one line.
- * 5. `gpuReservationBlock()` — the fleet rule: do not compete. Exit 0, deferred.
+ * 5. `learnGpuReservationBlock()` — the fleet rule: do not compete, unless the summarize host has its own GPU. Only the subcommands that call a model check it. Exit 0, deferred.
  *
  * Only then is the process marked a background worker and dropped in priority,
  * so the heavy import that follows never runs at normal priority.

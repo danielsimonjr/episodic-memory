@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 121,
-    "totalTestFiles": 207,
+    "totalTestFiles": 208,
     "testedCount": 98,
     "untestedCount": 23,
     "coveragePercent": "81.0",
@@ -574,6 +574,7 @@
       "test/learn/validate.test.ts"
     ],
     "src/learn/usage.ts": [
+      "test/learn/learn-needs-model.test.ts",
       "test/learn/learn-option-refusal.test.ts"
     ],
     "src/learn/validate.ts": [
@@ -1315,6 +1316,9 @@
     "test/learn/learn-lock.test.ts": [
       "src/learn/learn-lock.ts",
       "src/paths.ts"
+    ],
+    "test/learn/learn-needs-model.test.ts": [
+      "src/learn/usage.ts"
     ],
     "test/learn/learn-option-refusal.test.ts": [
       "src/learn/usage.ts"

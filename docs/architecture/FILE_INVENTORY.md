@@ -8,7 +8,7 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 347
+**Total files**: 348
 
 ## Disposition counts
 
@@ -18,12 +18,12 @@ This report lists each source file that the map census finds, with a disposition
 | `build-entry` | 4 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
 | `test-only` | 46 | A `src`-area file that only a test reaches. |
 | `orphan` | 15 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 219 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 220 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 5 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 2 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **347** | |
+| **Total** | **348** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 2 |
 | `src` | 121 |
-| `tests` | 219 |
+| `tests` | 220 |
 | `tools` | 5 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 234 |
+| `(root)` | 235 |
 | `episodic-memory` | 113 |
 
 ## All files
@@ -95,8 +95,8 @@ This report lists each source file that the map census finds, with a disposition
 | `src/index-cli.ts` | episodic-memory | src | build-entry | 306 |
 | `src/index.ts` | episodic-memory | src | build-entry | 10 |
 | `src/indexer.ts` | episodic-memory | src | reachable | 478 |
-| `src/learn-cli.ts` | episodic-memory | src | orphan | 102 |
-| `src/learn/agent-backend.ts` | episodic-memory | src | test-only | 147 |
+| `src/learn-cli.ts` | episodic-memory | src | orphan | 103 |
+| `src/learn/agent-backend.ts` | episodic-memory | src | test-only | 153 |
 | `src/learn/agent-runner.ts` | episodic-memory | src | test-only | 656 |
 | `src/learn/bootstrap.ts` | episodic-memory | src | test-only | 858 |
 | `src/learn/cited-ids.ts` | episodic-memory | src | test-only | 267 |
@@ -127,7 +127,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/learn/solver.ts` | episodic-memory | src | test-only | 440 |
 | `src/learn/tasks.ts` | episodic-memory | src | test-only | 522 |
 | `src/learn/types.ts` | episodic-memory | src | reachable | 229 |
-| `src/learn/usage.ts` | episodic-memory | src | test-only | 99 |
+| `src/learn/usage.ts` | episodic-memory | src | test-only | 112 |
 | `src/learn/validate.ts` | episodic-memory | src | test-only | 349 |
 | `src/lockfile.ts` | episodic-memory | src | reachable | 197 |
 | `src/logging.ts` | episodic-memory | src | reachable | 106 |
@@ -140,7 +140,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/models-file.ts` | episodic-memory | src | reachable | 289 |
 | `src/models.ts` | episodic-memory | src | reachable | 144 |
 | `src/node-floor.ts` | episodic-memory | src | build-entry | 43 |
-| `src/ollama-backend.ts` | episodic-memory | src | reachable | 310 |
+| `src/ollama-backend.ts` | episodic-memory | src | reachable | 319 |
 | `src/orphan-reaper.ts` | episodic-memory | src | test-only | 56 |
 | `src/parser.ts` | episodic-memory | src | reachable | 554 |
 | `src/paths.ts` | episodic-memory | src | reachable | 244 |
@@ -253,7 +253,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/indexer-db-close.test.ts` | (root) | tests | test | 84 |
 | `test/ingest-redaction.test.ts` | (root) | tests | test | 114 |
 | `test/integration.test.ts` | (root) | tests | test | 253 |
-| `test/learn/agent-backend.test.ts` | (root) | tests | test | 266 |
+| `test/learn/agent-backend.test.ts` | (root) | tests | test | 293 |
 | `test/learn/agent-runner.test.ts` | (root) | tests | test | 688 |
 | `test/learn/bootstrap.test.ts` | (root) | tests | test | 927 |
 | `test/learn/cited-ids.test.ts` | (root) | tests | test | 211 |
@@ -265,11 +265,12 @@ This report lists each source file that the map census finds, with a disposition
 | `test/learn/knowledge-store-write-lock.test.ts` | (root) | tests | test | 88 |
 | `test/learn/knowledge-store.test.ts` | (root) | tests | test | 604 |
 | `test/learn/leaf-learner.test.ts` | (root) | tests | test | 606 |
-| `test/learn/learn-cli.test.ts` | (root) | tests | test | 728 |
+| `test/learn/learn-cli.test.ts` | (root) | tests | test | 766 |
 | `test/learn/learn-config.test.ts` | (root) | tests | test | 185 |
 | `test/learn/learn-handlers.test.ts` | (root) | tests | test | 324 |
 | `test/learn/learn-inject.test.ts` | (root) | tests | test | 310 |
 | `test/learn/learn-lock.test.ts` | (root) | tests | test | 165 |
+| `test/learn/learn-needs-model.test.ts` | (root) | tests | test | 22 |
 | `test/learn/learn-option-refusal.test.ts` | (root) | tests | test | 26 |
 | `test/learn/learned-block.test.ts` | (root) | tests | test | 146 |
 | `test/learn/learned-text-screen.test.ts` | (root) | tests | test | 369 |

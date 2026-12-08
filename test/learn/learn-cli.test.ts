@@ -690,7 +690,45 @@ describe('dist/learn-cli.js early exits', () => {
     expect(run.stderr).not.toMatch(/forbidden module loaded/);
   });
 
-  it('a held GPU reservation defers with exit 0', () => {
+  it('a held GPU reservation defers a model subcommand with exit 0', () => {
+    const reservation = path.join(dir, 'gpu-reserved.json');
+    fs.writeFileSync(reservation, JSON.stringify({ holder: 'Starship', why: 'benchmark' }));
+
+    const run = runCli(['solve'], {
+      EPISODIC_MEMORY_LEARN: '1',
+      FLEET_GPU_RESERVATION: reservation,
+    });
+
+    expect(run.status).toBe(0);
+    expect(run.stderr).toMatch(/deferred/i);
+    expect(run.stderr).toContain('Starship');
+  });
+
+  it('a held GPU reservation does not defer a model subcommand when the summarize host has its own GPU', () => {
+    const reservation = path.join(dir, 'gpu-reserved.json');
+    fs.writeFileSync(reservation, JSON.stringify({ holder: 'Starship', why: 'benchmark' }));
+    const models = path.join(dir, 'models.yaml');
+    fs.writeFileSync(models, [
+      'schema: 1',
+      'hosts:',
+      '  box: { provider: ollama, url: "http://127.0.0.1:9", gpu: own }',
+      'roles:',
+      '  summarize: { model: "gemma3:4b", num_ctx: 8192, host: box }',
+      '',
+    ].join('\n'));
+
+    const run = runCli(['solve'], {
+      EPISODIC_MEMORY_LEARN: '1',
+      FLEET_GPU_RESERVATION: reservation,
+      EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'ollama',
+      EPISODIC_MEMORY_MODELS_FILE: models,
+      EPISODIC_MEMORY_OLLAMA_URL: '',
+    });
+
+    expect(run.stderr).not.toMatch(/deferred/i);
+  });
+
+  it('a held GPU reservation does not defer status, which calls no model', () => {
     const reservation = path.join(dir, 'gpu-reserved.json');
     fs.writeFileSync(reservation, JSON.stringify({ holder: 'Starship', why: 'benchmark' }));
 
@@ -700,8 +738,8 @@ describe('dist/learn-cli.js early exits', () => {
     });
 
     expect(run.status).toBe(0);
-    expect(run.stderr).toMatch(/deferred/i);
-    expect(run.stderr).toContain('Starship');
+    expect(run.stderr).not.toMatch(/deferred/i);
+    expect(run.stdout).toContain('EPISODIC_MEMORY_LEARN=on');
   });
 
   it('--help works with the flag off', () => {

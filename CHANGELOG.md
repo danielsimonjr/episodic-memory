@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Fixed
+
+- `learn status`, `report`, `approve`, `export` and `render` no longer defer on a held GPU reservation. These subcommands call no model. Before the fix, a reservation of a different ship blocked even `learn status`.
+- The learn commands honour `gpu: own`. With the ollama backend and a summarize host that has its own GPU, the fleet GPU reservation no longer defers `learn tasks`, `solve`, `bootstrap` or `improve`. The summaries already followed this rule. The learn agent backend follows it too, so `learn solve` runs on such a host.
+
 ## [1.19.0] - 2026-12-08
 
 ### Added

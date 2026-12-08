@@ -13,15 +13,14 @@
  * 3. `learnEnabled()` — flag off exits 0 with the same message every `learn`
  *    subcommand gives.
  * 4. `learnOptionRefusal()` — an option the subcommand does not read. Exit 2, one line.
- * 5. `gpuReservationBlock()` — the fleet rule: do not compete. Exit 0, deferred.
+ * 5. `learnGpuReservationBlock()` — the fleet rule: do not compete, unless the summarize host has its own GPU. Only the subcommands that call a model check it. Exit 0, deferred.
  *
  * Only then is the process marked a background worker and dropped in priority,
  * so the heavy import that follows never runs at normal priority.
  */
 import { shouldSkipReentrantSync } from './reentrancy.js';
 import { learnEnabled, LEARN_OFF_MESSAGE } from './learn/learn-config.js';
-import { LEARN_USAGE, learnOptionRefusal } from './learn/usage.js';
-import { gpuReservationBlock } from './gpu-reservation.js';
+import { LEARN_USAGE, learnNeedsModel, learnOptionRefusal } from './learn/usage.js';
 import { BACKGROUND_WORKER_ENV, lowerPriorityIfBackgroundWorker } from './priority.js';
 import { formatLogLine, getLearnLogPath } from './logging.js';
 import fs from 'fs';
@@ -46,7 +45,9 @@ if (refusal !== undefined) {
     console.error(refusal);
     process.exit(2);
 }
-const reserved = gpuReservationBlock();
+const reserved = learnNeedsModel(argv[0] ?? '')
+    ? (await import('./ollama-backend.js')).learnGpuReservationBlock()
+    : null;
 if (reserved) {
     console.error(`episodic-memory: learn deferred: ${reserved}`);
     process.exit(0);

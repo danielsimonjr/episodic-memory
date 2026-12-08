@@ -19,7 +19,7 @@
  */
 
 import { validateApiBaseUrl } from './api-endpoint.js';
-import { localGpuReservationBlock } from './gpu-reservation.js';
+import { gpuReservationBlock, localGpuReservationBlock } from './gpu-reservation.js';
 import { envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT } from './constants.js';
 import { ollamaHostUrl, summarizeRole } from './models.js';
 
@@ -168,6 +168,15 @@ export function summarizeHostOwnsGpu(): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * The fleet GPU reservation message that defers a learn run, or `null`. The learn calls of the
+ * ollama backend use the summarize host, so a host with its own GPU is never deferred.
+ */
+export function learnGpuReservationBlock(): string | null {
+  if (summarizerBackend() === 'ollama' && summarizeHostOwnsGpu()) return null;
+  return gpuReservationBlock();
 }
 
 /**

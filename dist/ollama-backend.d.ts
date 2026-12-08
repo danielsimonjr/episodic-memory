@@ -72,6 +72,11 @@ export declare class SummarizerOffError extends Error {
  */
 export declare function summarizeHostOwnsGpu(): boolean;
 /**
+ * The fleet GPU reservation message that defers a learn run, or `null`. The learn calls of the
+ * ollama backend use the summarize host, so a host with its own GPU is never deferred.
+ */
+export declare function learnGpuReservationBlock(): string | null;
+/**
  * The backend that `EPISODIC_MEMORY_SUMMARIZER_BACKEND` selects, ignoring letter case and surrounding spaces.
  *
  * `ollama` is the default for an unset or blank variable. `claude` selects the Claude subscription login.

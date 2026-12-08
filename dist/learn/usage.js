@@ -72,6 +72,17 @@ export const LEARN_OPTIONS_BY_COMMAND = {
     render: ['project'],
     report: ['run', 'json'],
 };
+/** The subcommands that only read or write the learn stores. They call no model. */
+const MODEL_FREE_COMMANDS = new Set(['status', 'report', 'approve', 'export', 'render']);
+/**
+ * Tell if a learn subcommand calls a model. A GPU reservation defers only such a subcommand.
+ * An unknown subcommand counts as one that calls a model, so the reservation still guards it.
+ *
+ * @param command The learn subcommand, for example `status`.
+ */
+export function learnNeedsModel(command) {
+    return !MODEL_FREE_COMMANDS.has(command);
+}
 /**
  * Returns the usage error line for the first option that `command` does not read, or undefined.
  *

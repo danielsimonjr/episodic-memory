@@ -121,7 +121,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/learn/prng.ts` | episodic-memory | src | test-only | 25 |
 | `src/learn/prompts.ts` | episodic-memory | src | test-only | 504 |
 | `src/learn/report.ts` | episodic-memory | src | test-only | 317 |
-| `src/learn/sdk-tools.ts` | episodic-memory | src | test-only | 282 |
+| `src/learn/sdk-tools.ts` | episodic-memory | src | test-only | 292 |
 | `src/learn/semaphore.ts` | episodic-memory | src | test-only | 163 |
 | `src/learn/skills-tool.ts` | episodic-memory | src | reachable | 168 |
 | `src/learn/solver.ts` | episodic-memory | src | test-only | 440 |
@@ -288,7 +288,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/learn/relay-task8-challenger.test.ts` | (root) | tests | test | 368 |
 | `test/learn/relay-task9-findings.test.ts` | (root) | tests | test | 385 |
 | `test/learn/report.test.ts` | (root) | tests | test | 299 |
-| `test/learn/sdk-tools.test.ts` | (root) | tests | test | 209 |
+| `test/learn/sdk-tools.test.ts` | (root) | tests | test | 233 |
 | `test/learn/semaphore.test.ts` | (root) | tests | test | 115 |
 | `test/learn/skills-tool.test.ts` | (root) | tests | test | 233 |
 | `test/learn/solver.test.ts` | (root) | tests | test | 800 |

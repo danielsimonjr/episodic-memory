@@ -412,7 +412,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 908
+      "loc": 918
     },
     {
       "file": "src/learn/entry-order.ts",
@@ -580,7 +580,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 440
+      "loc": 447
     },
     {
       "file": "src/learn/tasks.ts",
@@ -1154,7 +1154,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 417
+      "loc": 423
     },
     {
       "file": "test/digest-inject.test.ts",
@@ -1567,7 +1567,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 766
+      "loc": 786
     },
     {
       "file": "test/learn/learn-config.test.ts",
@@ -1749,7 +1749,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 800
+      "loc": 823
     },
     {
       "file": "test/learn/tasks.test.ts",
@@ -1791,7 +1791,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 417
+      "loc": 418
     },
     {
       "file": "test/mcp-auth.test.ts",

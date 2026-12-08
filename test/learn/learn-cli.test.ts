@@ -11,6 +11,7 @@ import { openKnowledgeStore, type KnowledgeStore } from '../../src/learn/knowled
 import { insertKnowledgeEntry } from '../../src/learn/knowledge-db.js';
 import { createRun, listTasks, listAttempts, getRun, latestRun } from '../../src/learn/learning-db.js';
 import { ClaudeBinError } from '../../src/claude-bin.js';
+import { LearnStop } from '../../src/learn/agent-backend.js';
 import { resetModelsCache } from '../../src/models.js';
 import { acquireLock, releaseLock } from '../../src/lockfile.js';
 import { getLearnLockPath } from '../../src/learn/learn-lock.js';
@@ -149,6 +150,25 @@ afterEach(() => {
 });
 
 describe('runLearnCli', () => {
+  it('a LearnStop from the agent ends the command with one line and exit 1, not a stack trace', async () => {
+    const first = capture();
+    expect(
+      await runLearnCli(['tasks', '--per-project', '2', '--seed', '7'], {
+        ...first.deps,
+        dbs,
+        generateModel: fakeGenerateModel(),
+      })
+    ).toBe(0);
+    const second = capture();
+    const stop = async () => {
+      throw new LearnStop('fleet GPU reserved by bench; the local model call was not sent');
+    };
+    const code = await runLearnCli(['solve', '--split', 'train'], { ...second.deps, dbs, runAgent: stop as any, model: 'm' });
+    expect(code).toBe(1);
+    expect(second.stderr()).toMatch(/episodic-memory learn: stopped: fleet GPU reserved by bench/);
+    expect(second.stderr()).not.toMatch(/budget exhausted/i);
+  });
+
   it('tasks then solve writes tasks and attempts with a fake model and run agent', async () => {
     const first = capture();
     const tasksCode = await runLearnCli(['tasks', '--per-project', '2', '--seed', '7'], {

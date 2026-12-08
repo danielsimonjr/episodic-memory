@@ -4,7 +4,7 @@
 
 # episodic-memory - Dependency Graph
 
-**Version**: 1.19.0
+**Version**: 1.19.1
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -1707,6 +1707,7 @@ The codebase is organized into the following modules:
 | `./report.js` | `latestRunId, buildReport, formatReport` | Import |
 | `./types.js` | `isValidSlug, KnowledgeEntry, KnowledgeKind` | Import |
 | `./solver.js` | `BudgetExhausted, CallBudget, solveMany, SolveOptions` | Import |
+| `./agent-backend.js` | `LearnStop` | Import |
 | `./learner.js` | `runLearn` | Import |
 | `./usage.js` | `LEARN_USAGE, learnOptionRefusal` | Import |
 | `./types.js` | `LearnDbs` | Import (type-only) |
@@ -2304,9 +2305,9 @@ The codebase is organized into the following modules:
 | `src/sqlite` | 1 file | 29 files |
 | `src/paths` | 0 files | 27 files |
 | `src/summarizer` | 14 files | 13 files |
+| `src/learn/cli-main` | 23 files | 1 file |
 | `src/learn/types` | 2 files | 22 files |
 | `src/db` | 8 files | 15 files |
-| `src/learn/cli-main` | 22 files | 1 file |
 | `src/learn/bootstrap` | 17 files | 3 files |
 | `src/learn/leaf-learner` | 16 files | 1 file |
 | `src/learn/learner` | 16 files | 1 file |
@@ -2319,13 +2320,13 @@ The codebase is organized into the following modules:
 | `src/topic-job` | 13 files | 1 file |
 | `src/digest-job` | 11 files | 2 files |
 | `src/indexer` | 10 files | 2 files |
+| `src/learn/agent-backend` | 7 files | 5 files |
 | `src/learn/agent-runner` | 7 files | 5 files |
 | `src/learn/learning-db` | 3 files | 9 files |
 | `src/mcp-tools` | 10 files | 2 files |
 | `src/types` | 0 files | 12 files |
 | `src/constants` | 0 files | 11 files |
 | `src/doctor` | 10 files | 1 file |
-| `src/learn/agent-backend` | 7 files | 4 files |
 | `src/learn/knowledge-db` | 4 files | 7 files |
 | `src/learn/validate` | 9 files | 2 files |
 | `src/search` | 7 files | 4 files |
@@ -2427,6 +2428,7 @@ graph TD
     N24 --> N12
     N24 --> N28
     N24 --> N26
+    N24 --> N20
     N24 --> N25
     N24 --> N22
     N26 --> N25
@@ -2443,7 +2445,7 @@ graph TD
 |----------|-------|
 | Total Source Files | 348 |
 | Subsystems | 4 |
-| Total Lines of Code | 74120 |
+| Total Lines of Code | 74187 |
 | Total Exports | 844 |
 | Total Re-exports | 9 |
 | Total Classes | 17 |
@@ -2459,4 +2461,4 @@ graph TD
 
 ---
 
-*Version*: 1.19.0
+*Version*: 1.19.1

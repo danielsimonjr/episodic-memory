@@ -1502,6 +1502,10 @@ modules:
             - solveMany
             - SolveOptions
           typeOnly: false
+        - file: src/learn/agent-backend.ts
+          imports:
+            - LearnStop
+          typeOnly: false
         - file: src/learn/learner.ts
           imports:
             - runLearn
@@ -6344,6 +6348,10 @@ modules:
           imports:
             - ClaudeBinError
           typeOnly: false
+        - file: src/learn/agent-backend.ts
+          imports:
+            - LearnStop
+          typeOnly: false
         - file: src/models.ts
           imports:
             - resetModelsCache
@@ -7187,6 +7195,10 @@ modules:
           imports:
             - safeRmSync
             - suppressConsole
+          typeOnly: false
+        - file: src/learn/agent-backend.ts
+          imports:
+            - LearnStop
           typeOnly: false
         - file: src/paths.ts
           imports:
@@ -9227,7 +9239,7 @@ statistics:
   totalTypeScriptFiles: 348
   totalSourceFiles: 348
   totalModules: 4
-  totalLinesOfCode: 74120
+  totalLinesOfCode: 74187
   totalExports: 844
   entryRoots: 6
   reachableFiles: 60

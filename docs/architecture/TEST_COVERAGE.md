@@ -86,7 +86,7 @@ The following 23 source files are not directly imported by any test file:
 | `src/fs-retry.ts` | `sync-copy-retry.test.ts` |
 | `src/gpu-reservation.ts` | `gpu-reservation.test.ts` |
 | `src/indexer.ts` | `dangling-project-link.test.ts`, `exclude-nested.test.ts`, `incremental-indexing.test.ts`, `index-honours-marker.test.ts`, `indexer-db-close.test.ts`, `learn-handlers.test.ts`, `search-metadata-filters.test.ts`, `vanished-transcript.test.ts` |
-| `learn/agent-backend.ts` | `agent-backend.test.ts`, `models-opt-in.test.ts` |
+| `learn/agent-backend.ts` | `agent-backend.test.ts`, `learn-cli.test.ts`, `solver.test.ts`, `models-opt-in.test.ts` |
 | `learn/agent-runner.ts` | `agent-backend.test.ts`, `agent-runner.test.ts` |
 | `learn/bootstrap.ts` | `bootstrap.test.ts`, `relay-task7-findings.test.ts` |
 | `learn/cited-ids.ts` | `cited-ids.test.ts`, `relay-challenger.test.ts` |
@@ -246,7 +246,7 @@ The following 23 source files are not directly imported by any test file:
 | `learn/knowledge-store-write-lock.test.ts` | 1 files |
 | `learn/knowledge-store.test.ts` | 5 files |
 | `learn/leaf-learner.test.ts` | 8 files |
-| `learn/learn-cli.test.ts` | 12 files |
+| `learn/learn-cli.test.ts` | 13 files |
 | `learn/learn-config.test.ts` | 1 files |
 | `learn/learn-handlers.test.ts` | 8 files |
 | `learn/learn-inject.test.ts` | 4 files |
@@ -272,7 +272,7 @@ The following 23 source files are not directly imported by any test file:
 | `learn/sdk-tools.test.ts` | 2 files |
 | `learn/semaphore.test.ts` | 1 files |
 | `learn/skills-tool.test.ts` | 6 files |
-| `learn/solver.test.ts` | 8 files |
+| `learn/solver.test.ts` | 9 files |
 | `learn/tasks.test.ts` | 4 files |
 | `learn/validate.test.ts` | 8 files |
 | `test/lockfile.test.ts` | 1 files |

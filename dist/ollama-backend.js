@@ -18,7 +18,7 @@
  * - EPISODIC_MEMORY_API_TIMEOUT_MS  per-call timeout, shared with the Claude backend (default 120 s).
  */
 import { validateApiBaseUrl } from './api-endpoint.js';
-import { localGpuReservationBlock } from './gpu-reservation.js';
+import { gpuReservationBlock, localGpuReservationBlock } from './gpu-reservation.js';
 import { envPositiveInt, OLLAMA_MAX_PROMPT_CHARS_DEFAULT } from './constants.js';
 import { ollamaHostUrl, summarizeRole } from './models.js';
 /**
@@ -157,6 +157,15 @@ export function summarizeHostOwnsGpu() {
     catch {
         return false;
     }
+}
+/**
+ * The fleet GPU reservation message that defers a learn run, or `null`. The learn calls of the
+ * ollama backend use the summarize host, so a host with its own GPU is never deferred.
+ */
+export function learnGpuReservationBlock() {
+    if (summarizerBackend() === 'ollama' && summarizeHostOwnsGpu())
+        return null;
+    return gpuReservationBlock();
 }
 /**
  * The backend that `EPISODIC_MEMORY_SUMMARIZER_BACKEND` selects, ignoring letter case and surrounding spaces.

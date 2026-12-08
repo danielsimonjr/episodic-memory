@@ -48,6 +48,7 @@ import { writeLearnedBlocks } from './learned-block.js';
 import { latestRunId, buildReport, formatReport } from './report.js';
 import { isValidSlug, type KnowledgeEntry, type KnowledgeKind } from './types.js';
 import { BudgetExhausted, CallBudget, solveMany, type SolveOptions } from './solver.js';
+import { LearnStop } from './agent-backend.js';
 import { runLearn } from './learner.js';
 import { LEARN_USAGE, learnOptionRefusal } from './usage.js';
 import type { LearnDbs } from './types.js';
@@ -882,25 +883,34 @@ export async function runLearnCli(argv: string[], deps: LearnCliDeps): Promise<n
   let owned: LearnDbs | null = null;
   try {
     const dbs = deps.dbs ?? (owned = await openDbs());
-    switch (command) {
-      case 'tasks':
-        return await commandTasks(dbs, argv.slice(1), deps);
-      case 'solve':
-        return await commandSolve(dbs, argv.slice(1), deps);
-      case 'bootstrap':
-        return await commandBootstrap(dbs, argv.slice(1), deps);
-      case 'improve':
-        return await commandImprove(dbs, argv.slice(1), deps);
-      case 'status':
-        return await commandStatus(dbs, deps);
-      case 'approve':
-        return await commandApprove(dbs, argv.slice(1), deps);
-      case 'export':
-        return await commandExport(dbs, argv.slice(1), deps);
-      case 'render':
-        return await commandRender(dbs, argv.slice(1), deps);
-      default:
-        return await commandReport(dbs, argv.slice(1), deps);
+    try {
+      switch (command) {
+        case 'tasks':
+          return await commandTasks(dbs, argv.slice(1), deps);
+        case 'solve':
+          return await commandSolve(dbs, argv.slice(1), deps);
+        case 'bootstrap':
+          return await commandBootstrap(dbs, argv.slice(1), deps);
+        case 'improve':
+          return await commandImprove(dbs, argv.slice(1), deps);
+        case 'status':
+          return await commandStatus(dbs, deps);
+        case 'approve':
+          return await commandApprove(dbs, argv.slice(1), deps);
+        case 'export':
+          return await commandExport(dbs, argv.slice(1), deps);
+        case 'render':
+          return await commandRender(dbs, argv.slice(1), deps);
+        default:
+          return await commandReport(dbs, argv.slice(1), deps);
+      }
+    } catch (error) {
+      // A stop is an expected refusal (a GPU reservation, no executable): one line and exit 1.
+      if (error instanceof LearnStop) {
+        deps.stderr(`episodic-memory learn: stopped: ${error.message}\n`);
+        return 1;
+      }
+      throw error;
     }
   } finally {
     if (owned) closeDbs(owned);

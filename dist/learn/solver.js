@@ -267,6 +267,10 @@ export async function solveTask(dbs, task, options) {
         }
     }
     catch (error) {
+        // A LearnStop is raised before the call is sent: release its reservation, or the held estimates
+        // make every later task fail with a false BudgetExhausted.
+        if (error instanceof LearnStop && !settled)
+            options.budget?.charge(0, estimateUsd);
         if (error instanceof BudgetExhausted || error instanceof LearnStop)
             throw error;
         // The call was admitted and failed with no reply: its cost is unknown, so charge its estimate.
@@ -331,6 +335,7 @@ export async function solveMany(dbs, tasks, options) {
     const settled = await Promise.allSettled(tasks.map(task => semaphore.run(async () => solveFn(dbs, task, { ...options, budget: options.budget }))));
     const attempts = [];
     let budgetError = null;
+    let stopError = null;
     let firstError = null;
     for (const result of settled) {
         if (result.status === 'fulfilled') {
@@ -338,11 +343,16 @@ export async function solveMany(dbs, tasks, options) {
             continue;
         }
         const reason = result.reason;
-        if (reason instanceof BudgetExhausted)
+        if (reason instanceof LearnStop)
+            stopError = stopError ?? reason;
+        else if (reason instanceof BudgetExhausted)
             budgetError = budgetError ?? reason;
         else
             firstError = firstError ?? reason;
     }
+    // A stop names the cause (a GPU reservation, no executable); a budget error after it is a symptom.
+    if (stopError)
+        throw stopError;
     if (budgetError)
         throw budgetError;
     if (firstError)

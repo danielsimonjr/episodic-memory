@@ -24,6 +24,7 @@ import type {
   TraceStep,
 } from '../../src/learn/types.js';
 import { safeRmSync, suppressConsole } from '../test-utils.js';
+import { LearnStop } from '../../src/learn/agent-backend.js';
 import { getArchiveDir } from '../../src/paths.js';
 
 suppressConsole();
@@ -693,6 +694,28 @@ describe('solveMany', () => {
   });
 
   const pids = { add() {}, remove() {} };
+
+  it('a LearnStop releases its reservation and wins over the budget errors it would cause', async () => {
+    const snapshotId = await createSnapshot(learning, 'run-many', []);
+    // Room for two reservations only: a leaked reservation makes the later tasks fail with BudgetExhausted.
+    const budget = new CallBudget(100, 2);
+    const stop = async () => {
+      throw new LearnStop('fleet GPU reserved by bench');
+    };
+    await expect(
+      solveMany(dbs, tasks(5), {
+        snapshotId,
+        runId: 'run-many',
+        role: 'solve',
+        runAgent: stop as any,
+        model: 'm',
+        pids,
+        budget,
+        maxBudgetUsd: 1,
+      })
+    ).rejects.toBeInstanceOf(LearnStop);
+    expect(budget.reservedUsd).toBe(0);
+  });
 
   it('runs every task when the budget allows it', async () => {
     const snapshotId = await createSnapshot(learning, 'run-many', []);

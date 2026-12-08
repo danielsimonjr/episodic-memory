@@ -252,11 +252,12 @@ describe('markdownToHtml - hostile input', () => {
   ];
   for (const [name, make] of adversaries) {
     it(`scales linearly on ${name}`, () => {
-      // The fastest of three runs: load from parallel test workers only adds time, so the minimum is stable.
+      // The fastest of five runs: load from parallel test workers only adds time, so the minimum is stable.
+      // Three runs read 658 ms for a linear render under a full suite plus a local model run.
       const time = (n: number) => {
         const input = make(n);
         let best = Infinity;
-        for (let k = 0; k < 3; k += 1) {
+        for (let k = 0; k < 5; k += 1) {
           const t = performance.now();
           markdownToHtml(input);
           best = Math.min(best, performance.now() - t);

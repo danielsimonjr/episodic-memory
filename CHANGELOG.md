@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.19.2] - 2026-12-08
+
 ### Fixed
 
 - `learn`: a `LearnStop` (for example a held GPU reservation) released no budget reservation, so later tasks failed with a false "USD budget exhausted" and the run reported that instead of the stop. The solver now releases the reservation, `solveMany` reports the stop first, and the CLI prints one `stopped:` line and exits 1.

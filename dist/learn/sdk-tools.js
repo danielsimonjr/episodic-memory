@@ -78,10 +78,17 @@ const proposalShape = {
     targets: z.array(z.number().int()).optional(),
 };
 /**
+ * Remove each field whose value is null. A small local model sends null for an optional field
+ * that it does not use. The schemas accept null, and the tool bodies see the field as absent.
+ */
+function withoutNulls(args) {
+    return Object.fromEntries(Object.entries(args).filter(([, v]) => v !== null));
+}
+/**
  * Build the server.
  *
  * `tool()` takes a raw Zod shape (`{ query: z.string() }`), not a `z.object`.
- * So the schemas below are plain shape objects.
+ * So the schemas below are plain shape objects. Each optional field is `nullish`: see `withoutNulls`.
  */
 export function buildLearnToolServer(options) {
     const searchCtx = { hideExchangeIds: options.hideExchangeIds };
@@ -92,18 +99,18 @@ export function buildLearnToolServer(options) {
     const tools = [
         tool('search', 'Search past conversations. Summaries are off and the task\'s own source exchanges are excluded.', {
             query: z.union([z.string().min(2), z.array(z.string().min(2)).min(2).max(5)]),
-            mode: z.enum(['vector', 'text', 'both']).optional(),
-            limit: z.number().int().min(1).max(50).optional(),
-            after: z.string().optional(),
-            before: z.string().optional(),
-            project: z.string().min(1).optional(),
-            session_id: z.string().min(1).optional(),
-            git_branch: z.string().min(1).optional(),
+            mode: z.enum(['vector', 'text', 'both']).nullish(),
+            limit: z.number().int().min(1).max(50).nullish(),
+            after: z.string().nullish(),
+            before: z.string().nullish(),
+            project: z.string().min(1).nullish(),
+            session_id: z.string().min(1).nullish(),
+            git_branch: z.string().min(1).nullish(),
         }, async (args) => {
             if (searchSpent(options.searchGate))
                 return fail(SEARCH_BUDGET_SPENT_MESSAGE);
             try {
-                return ok(await learnSearch(args, searchCtx));
+                return ok(await learnSearch(withoutNulls(args), searchCtx));
             }
             catch (error) {
                 return fail(errorText(error));
@@ -111,40 +118,40 @@ export function buildLearnToolServer(options) {
         }),
         tool('read', 'Read a conversation JSONL by archive path and optional line range.', {
             path: z.string().min(1),
-            startLine: z.number().int().min(1).optional(),
-            endLine: z.number().int().min(1).optional(),
+            startLine: z.number().int().min(1).nullish(),
+            endLine: z.number().int().min(1).nullish(),
         }, async (args) => {
             try {
-                return ok(await learnRead(args));
+                return ok(await learnRead(withoutNulls(args)));
             }
             catch (error) {
                 return fail(errorText(error));
             }
         }),
         tool('digest', 'The project digest, read-only. Lines citing the task\'s source exchanges are removed and their ids cannot be expanded.', {
-            query: z.string().min(1).optional(),
-            expand: z.string().min(1).optional(),
-            limit: z.number().int().min(1).max(50).optional(),
+            query: z.string().min(1).nullish(),
+            expand: z.string().min(1).nullish(),
+            limit: z.number().int().min(1).max(50).nullish(),
         }, async (args) => {
             if (searchSpent(options.searchGate))
                 return fail(SEARCH_BUDGET_SPENT_MESSAGE);
             try {
-                return ok(await learnDigest(args, digestCtx));
+                return ok(await learnDigest(withoutNulls(args), digestCtx));
             }
             catch (error) {
                 return fail(errorText(error));
             }
         }),
         tool('skills', 'List, load or search learned skills. Read-only.', {
-            get: z.string().min(1).optional(),
-            query: z.string().min(1).optional(),
-            project: z.string().min(1).optional(),
-            limit: z.number().int().min(1).max(50).optional(),
+            get: z.string().min(1).nullish(),
+            query: z.string().min(1).nullish(),
+            project: z.string().min(1).nullish(),
+            limit: z.number().int().min(1).max(50).nullish(),
         }, async (args) => {
             if (searchSpent(options.searchGate))
                 return fail(SEARCH_BUDGET_SPENT_MESSAGE);
             try {
-                return ok(await learnSkills(args));
+                return ok(await learnSkills(withoutNulls(args)));
             }
             catch (error) {
                 return fail(errorText(error));

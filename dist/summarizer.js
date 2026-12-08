@@ -130,12 +130,6 @@ Exclude:
 - Raw logs or debug output
 - Generic descriptions - focus on what makes THIS conversation unique
 
-Good:
-<summary>Built JWT authentication for React app with refresh tokens and protected routes. Fixed token expiration bug by implementing refresh-during-request logic.</summary>
-
-Bad:
-<summary>I apologize. The conversation discussed authentication and various approaches were considered...</summary>
-
 ${conversationText}`;
 }
 /**
@@ -197,13 +191,7 @@ Include:
 Exclude:
 - Apologies, meta-commentary, or your questions
 - Raw logs or debug output
-- Generic descriptions - focus on what makes THIS conversation unique
-
-Good:
-<summary>Built JWT authentication for React app with refresh tokens and protected routes. Fixed token expiration bug by implementing refresh-during-request logic.</summary>
-
-Bad:
-<summary>I apologize. The conversation discussed authentication and various approaches were considered...</summary>`;
+- Generic descriptions - focus on what makes THIS conversation unique`;
 }
 /**
  * Build the command that starts a Codex app server for one summary.
@@ -817,12 +805,6 @@ Please write a concise, factual summary that synthesizes these part-summaries in
 
 Part summaries:
 ${chunkSummaries.map((s, i) => `${i + 1}. ${s}`).join('\n')}
-
-Good:
-<summary>Built conversation search system with JavaScript, SQLite, and local embeddings. Implemented hierarchical summarization for long conversations. System archives conversations permanently and provides semantic search via CLI.</summary>
-
-Bad:
-<summary>This conversation synthesizes several topics discussed across multiple parts...</summary>
 
 Your summary (max 200 words):`;
     console.log(`  Synthesizing final summary...`);

@@ -126,8 +126,8 @@ async function main() {
   // queued and count no attempt.
   let summariesOffReason = null;
   try {
-    const { summarizerBackend } = await import('../dist/ollama-backend.js');
-    if (summarizerBackend() === 'ollama') {
+    const { summarizeHostOwnsGpu, summarizerBackend } = await import('../dist/ollama-backend.js');
+    if (summarizerBackend() === 'ollama' && !summarizeHostOwnsGpu()) {
       const { gpuReservationBlock } = await import('../dist/gpu-reservation.js');
       const reserved = gpuReservationBlock();
       if (reserved) {

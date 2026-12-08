@@ -34,7 +34,20 @@ export interface Host {
   provider: Provider;
   /** The base URL. An `ollama` host must have one. */
   url?: string;
+  /**
+   * The GPU of an `ollama` host. `shared` (the default): the fleet GPU, so the model work waits
+   * while another agent holds the GPU reservation. `own`: a GPU that no other agent reserves, so
+   * the reservation does not apply.
+   */
+  gpu?: GpuKind;
+  /** The time limit of one request to the host, in milliseconds. */
+  timeout_ms?: number;
 }
+
+/** The GPU kinds of a host. */
+export const GPU_KINDS = ["shared", "own"] as const;
+/** One of {@link GPU_KINDS}. */
+export type GpuKind = (typeof GPU_KINDS)[number];
 
 /** The model of one task role. */
 export interface Role {
@@ -153,7 +166,7 @@ export function parseModelsFile(text: string, path: string): ModelsFile {
     const where = `host "${name}"`;
     if (!NAME.test(name)) fail(`${where}: a name has lower-case letters, digits and hyphens only`);
     const h = asMapping(raw, where, fail);
-    onlyKeys(h, ["provider", "url"], where, fail);
+    onlyKeys(h, ["provider", "url", "gpu", "timeout_ms"], where, fail);
     const provider = h["provider"];
     if (typeof provider !== "string" || !(PROVIDERS as readonly string[]).includes(provider)) {
       fail(`${where}: provider must be one of ${PROVIDERS.join(", ")}`);
@@ -162,6 +175,14 @@ export function parseModelsFile(text: string, path: string): ModelsFile {
     if (h["url"] !== undefined || provider === "ollama") {
       if (!isHttpUrl(h["url"])) fail(`${where}: url must be an http or https URL`);
       host.url = h["url"] as string;
+    }
+    if (h["gpu"] !== undefined) {
+      if (!(GPU_KINDS as readonly unknown[]).includes(h["gpu"])) fail(`${where}: gpu must be one of ${GPU_KINDS.join(", ")}`);
+      host.gpu = h["gpu"] as GpuKind;
+    }
+    if (h["timeout_ms"] !== undefined) {
+      if (!isNumCtx(h["timeout_ms"])) fail(`${where}: timeout_ms must be a whole number from 1 to ${MAX_NUM_CTX}`);
+      host.timeout_ms = h["timeout_ms"] as number;
     }
     hosts[name] = host;
   }

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "episodic-memory",
-    "version": "1.18.1",
+    "version": "1.19.0",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -442,6 +442,7 @@
           {
             "file": "./ollama-backend.js",
             "imports": [
+              "summarizeHostOwnsGpu",
               "summarizerBackend"
             ]
           },
@@ -1114,6 +1115,7 @@
           {
             "file": "./ollama-backend.js",
             "imports": [
+              "summarizeHostOwnsGpu",
               "summarizerBackend"
             ]
           },
@@ -2639,6 +2641,7 @@
           "SCHEMA_VERSION",
           "PROVIDERS",
           "MAX_NUM_CTX",
+          "GPU_KINDS",
           "ModelsFileError",
           "shippedModelsPath",
           "resolveModelsPath",
@@ -2667,7 +2670,8 @@
           "MODELS_FILE_ENV",
           "SCHEMA_VERSION",
           "PROVIDERS",
-          "MAX_NUM_CTX"
+          "MAX_NUM_CTX",
+          "GPU_KINDS"
         ]
       },
       "src/models.ts": {
@@ -2785,6 +2789,7 @@
           "ollamaOutageHost",
           "OllamaUnavailableError",
           "SummarizerOffError",
+          "summarizeHostOwnsGpu",
           "summarizerBackend",
           "stripThinking",
           "ollamaMaxPromptChars",
@@ -2801,6 +2806,7 @@
         ],
         "functions": [
           "ollamaOutageHost",
+          "summarizeHostOwnsGpu",
           "summarizerBackend",
           "stripThinking",
           "ollamaMaxPromptChars",
@@ -3723,6 +3729,7 @@
           {
             "file": "./ollama-backend.js",
             "imports": [
+              "summarizeHostOwnsGpu",
               "summarizerBackend"
             ]
           },
@@ -3958,6 +3965,7 @@
           {
             "file": "./ollama-backend.js",
             "imports": [
+              "summarizeHostOwnsGpu",
               "summarizerBackend"
             ]
           },

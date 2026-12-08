@@ -2,7 +2,7 @@ import type { Database } from './sqlite.js';
 import type { ConversationExchange } from './types.js';
 import { shouldSkipReentrantSync } from './reentrancy.js';
 import { gpuReservationBlock } from './gpu-reservation.js';
-import { summarizerBackend } from './ollama-backend.js';
+import { summarizeHostOwnsGpu, summarizerBackend } from './ollama-backend.js';
 import { deferralDetail } from './deferral.js';
 import { callDigestModel, digestModelLabel, promptBudgetChars } from './summarizer.js';
 import { buildSessionPrompt } from './digest-prompts.js';
@@ -189,7 +189,7 @@ export async function runDigest(db: Database, opts: DigestOptions = {}): Promise
   const result: DigestResult = { written: 0, skipped: 0, failed: 0 };
   if (!digestEnabled() || shouldSkipReentrantSync()) return result;
   // The default model call loads a model on the shared GPU. Wait while another agent holds it.
-  if (!opts.model && summarizerBackend() === 'ollama') {
+  if (!opts.model && summarizerBackend() === 'ollama' && !summarizeHostOwnsGpu()) {
     const reserved = gpuReservationBlock();
     if (reserved) {
       console.error(`digest: skipped, ${reserved}`);

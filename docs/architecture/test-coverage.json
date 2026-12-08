@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 121,
-    "totalTestFiles": 206,
+    "totalTestFiles": 207,
     "testedCount": 98,
     "untestedCount": 23,
     "coveragePercent": "81.0",
@@ -641,6 +641,7 @@
       "test/models-opt-in.test.ts",
       "test/models.test.ts",
       "test/ollama-backend.test.ts",
+      "test/ollama-own-gpu.test.ts",
       "test/ollama-plain-reply.test.ts",
       "test/ollama-unavailable.test.ts",
       "test/summarizer-backend-off.test.ts",
@@ -1520,6 +1521,9 @@
       "src/models.ts",
       "src/models-file.ts",
       "src/deferral.ts"
+    ],
+    "test/ollama-own-gpu.test.ts": [
+      "src/ollama-backend.ts"
     ],
     "test/ollama-plain-reply.test.ts": [
       "src/ollama-backend.ts",

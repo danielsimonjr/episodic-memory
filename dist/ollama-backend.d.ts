@@ -67,6 +67,11 @@ export declare class SummarizerOffError extends Error {
     constructor();
 }
 /**
+ * True when the ollama backend runs on a GPU that no other agent reserves: the host of the
+ * summarize role has `gpu: own`. A models file that fails to load counts as the shared GPU.
+ */
+export declare function summarizeHostOwnsGpu(): boolean;
+/**
  * The backend that `EPISODIC_MEMORY_SUMMARIZER_BACKEND` selects, ignoring letter case and surrounding spaces.
  *
  * `ollama` is the default for an unset or blank variable. `claude` selects the Claude subscription login.

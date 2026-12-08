@@ -1,11 +1,11 @@
 {
-  "totalFiles": 346,
+  "totalFiles": 347,
   "byDisposition": {
     "reachable": 56,
     "build-entry": 4,
     "test-only": 46,
     "orphan": 15,
-    "test": 218,
+    "test": 219,
     "tool": 5,
     "config": 2,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "src": 121,
     "tools": 5,
-    "tests": 218,
+    "tests": 219,
     "config": 2
   },
   "byPackage": {
-    "(root)": 233,
+    "(root)": 234,
     "episodic-memory": 113
   },
   "files": [
@@ -671,7 +671,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 268
+      "loc": 289
     },
     {
       "file": "src/models.ts",
@@ -692,7 +692,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 298
+      "loc": 310
     },
     {
       "file": "src/orphan-reaper.ts",
@@ -797,7 +797,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 953
+      "loc": 935
     },
     {
       "file": "src/summary-sentinel.ts",
@@ -1833,7 +1833,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 209
+      "loc": 225
     },
     {
       "file": "test/models-opt-in.test.ts",
@@ -1876,6 +1876,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 101
+    },
+    {
+      "file": "test/ollama-own-gpu.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 81
     },
     {
       "file": "test/ollama-plain-reply.test.ts",
@@ -2239,7 +2246,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 99
+      "loc": 118
     },
     {
       "file": "test/sync-hook-learn-pids.test.ts",

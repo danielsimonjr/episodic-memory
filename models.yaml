@@ -7,6 +7,11 @@
 #   - Copy this file to a folder outside the plugin folder, and point EPISODIC_MEMORY_MODELS_FILE
 #     at the copy. A plugin update then does not overwrite your edit.
 #
+# A host can also have these keys:
+#   gpu: shared (the default) or own. A host with gpu: own uses a GPU that no other agent reserves,
+#     so the fleet GPU reservation does not hold its model work.
+#   timeout_ms: the time limit of one request to the host. EPISODIC_MEMORY_API_TIMEOUT_MS replaces it.
+#
 # Each environment variable replaces the value of one role:
 #   EPISODIC_MEMORY_OLLAMA_MODEL, EPISODIC_MEMORY_OLLAMA_NUM_CTX and EPISODIC_MEMORY_OLLAMA_URL
 #     replace the model, the context length and the host URL of the summarize role.

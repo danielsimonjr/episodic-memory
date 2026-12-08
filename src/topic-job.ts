@@ -2,7 +2,7 @@ import type { Database } from './sqlite.js';
 import type { ConversationExchange } from './types.js';
 import { shouldSkipReentrantSync } from './reentrancy.js';
 import { gpuReservationBlock } from './gpu-reservation.js';
-import { summarizerBackend } from './ollama-backend.js';
+import { summarizeHostOwnsGpu, summarizerBackend } from './ollama-backend.js';
 import { deferralDetail } from './deferral.js';
 import { callDigestModel, promptBudgetChars } from './summarizer.js';
 import { QUIET_MS, isTrivial, sessionExchanges } from './digest-job.js';
@@ -276,7 +276,7 @@ export async function runTopics(db: Database, opts: TopicOptions = {}): Promise<
   const now = opts.now ?? new Date();
   const since = sinceTime(db, now);
   // The default model call loads a model on the shared GPU. Wait while another agent holds it.
-  if (!opts.model && summarizerBackend() === 'ollama') {
+  if (!opts.model && summarizerBackend() === 'ollama' && !summarizeHostOwnsGpu()) {
     const reserved = gpuReservationBlock();
     if (reserved) {
       console.error(`topics: skipped, ${reserved}`);

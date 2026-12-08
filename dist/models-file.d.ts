@@ -21,7 +21,19 @@ export interface Host {
     provider: Provider;
     /** The base URL. An `ollama` host must have one. */
     url?: string;
+    /**
+     * The GPU of an `ollama` host. `shared` (the default): the fleet GPU, so the model work waits
+     * while another agent holds the GPU reservation. `own`: a GPU that no other agent reserves, so
+     * the reservation does not apply.
+     */
+    gpu?: GpuKind;
+    /** The time limit of one request to the host, in milliseconds. */
+    timeout_ms?: number;
 }
+/** The GPU kinds of a host. */
+export declare const GPU_KINDS: readonly ["shared", "own"];
+/** One of {@link GPU_KINDS}. */
+export type GpuKind = (typeof GPU_KINDS)[number];
 /** The model of one task role. */
 export interface Role {
     model: string;

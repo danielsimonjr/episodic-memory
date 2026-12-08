@@ -159,6 +159,18 @@ export class SummarizerOffError extends Error {
 }
 
 /**
+ * True when the ollama backend runs on a GPU that no other agent reserves: the host of the
+ * summarize role has `gpu: own`. A models file that fails to load counts as the shared GPU.
+ */
+export function summarizeHostOwnsGpu(): boolean {
+  try {
+    return summarizeRole().host.gpu === 'own';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The backend that `EPISODIC_MEMORY_SUMMARIZER_BACKEND` selects, ignoring letter case and surrounding spaces.
  *
  * `ollama` is the default for an unset or blank variable. `claude` selects the Claude subscription login.
@@ -225,16 +237,16 @@ export function ollamaMaxPromptChars(): number {
  * @param opts Per-call overrides. See `OllamaCallOptions`.
  */
 export async function callOllama(prompt: string, opts: OllamaCallOptions = {}): Promise<string> {
-  const reserved = localGpuReservationBlock();
-  if (reserved) throw new GpuReservedError(reserved);
   const role = summarizeRole();
+  const reserved = role.host.gpu === 'own' ? null : localGpuReservationBlock();
+  if (reserved) throw new GpuReservedError(reserved);
   const check = validateApiBaseUrl(ollamaHostUrl(role));
   if (!check.ok) {
     throw new Error(`EPISODIC_MEMORY_OLLAMA_URL rejected: ${check.reason}`);
   }
 
   const maxChars = opts.maxPromptChars ?? ollamaMaxPromptChars();
-  const timeoutMs = opts.timeoutMs ?? envPositiveInt('EPISODIC_MEMORY_API_TIMEOUT_MS', 120000);
+  const timeoutMs = opts.timeoutMs ?? envPositiveInt('EPISODIC_MEMORY_API_TIMEOUT_MS', role.host.timeout_ms ?? 120000);
   const doFetch = opts.fetchImpl ?? fetch;
 
   const controller = new AbortController();

@@ -14,7 +14,7 @@ import fs from 'fs';
 import path from 'path';
 import { getExcludedProjects } from './paths.js';
 import { gpuReservationBlock } from './gpu-reservation.js';
-import { summarizerBackend } from './ollama-backend.js';
+import { summarizeHostOwnsGpu, summarizerBackend } from './ollama-backend.js';
 import { extractSessionIdFromPath, isTerminalFailRecord, shouldSkipConversation, summarizeOneFile, } from './sync.js';
 function needsSummary(filePath) {
     const summaryPath = filePath.replace(/\.jsonl$/, '-summary.txt');
@@ -85,7 +85,7 @@ export async function backfillArchive(archiveDir, opts) {
     if (opts.dryRun)
         return result;
     // The ollama backend loads a model on the shared GPU. Ask for no summary while another agent holds it.
-    if (summarizerBackend() === 'ollama') {
+    if (summarizerBackend() === 'ollama' && !summarizeHostOwnsGpu()) {
         const reserved = gpuReservationBlock();
         if (reserved) {
             result.deferred = reserved;

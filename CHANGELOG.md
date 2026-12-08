@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-08
+
+### Added
+
+- **A models-file host can have its own GPU.** A host with `gpu: own` uses a GPU that no other agent reserves, for example a small model on the GPU of the same computer. The fleet GPU reservation does not hold its summaries, digest, topic documents or backfill, and the SessionStart hook keeps the summaries on. A host without the key keeps the shared-GPU rule.
+- **A models-file host can set `timeout_ms`**, the time limit of one request. `EPISODIC_MEMORY_API_TIMEOUT_MS` replaces it; the default stays 120000 ms.
+
+### Changed
+
+- **The summary prompts have no sample summary.** The three prompts held a "Good" and a "Bad" sample. Small local models (3B to 4B) copied the "Good" sample, about JWT authentication, into real summaries. With the samples removed, none of four tested models copied text, and the rules of the prompt are unchanged.
+
 ## [1.18.1] - 2026-12-07
 
 ### Fixed

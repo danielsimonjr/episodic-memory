@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 121 |
-| Total Test Files | 206 |
+| Total Test Files | 207 |
 | Source Files with Tests | 98 |
 | Source Files without Tests | 23 |
 | Coverage (raw, direct-import) | **81.0%** |
@@ -127,7 +127,7 @@ The following 23 source files are not directly imported by any test file:
 | `src/models-file.ts` | `model-names.test.ts`, `models-file.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-backend.test.ts` |
 | `src/models.ts` | `digest-model-label.test.ts`, `agent-backend.test.ts`, `learn-cli.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-backend.test.ts`, `summarizer-options.test.ts` |
 | `src/node-floor.ts` | `node-floor.test.ts`, `sqlite-adapter.test.ts` |
-| `src/ollama-backend.ts` | `backfill-gpu-reservation.test.ts`, `claude-bin-deferral.test.ts`, `digest-gpu-reservation.test.ts`, `gpu-reservation.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-backend.test.ts`, `ollama-plain-reply.test.ts`, `ollama-unavailable.test.ts`, `summarizer-backend-off.test.ts`, `summarizer-gpu-reservation.test.ts`, `summarizer-ollama-fallback.test.ts`, `summarizer-prompt-budget.test.ts`, `sync-banner.test.ts`, `sync-gpu-reservation.test.ts`, `topic-job.test.ts` |
+| `src/ollama-backend.ts` | `backfill-gpu-reservation.test.ts`, `claude-bin-deferral.test.ts`, `digest-gpu-reservation.test.ts`, `gpu-reservation.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-backend.test.ts`, `ollama-own-gpu.test.ts`, `ollama-plain-reply.test.ts`, `ollama-unavailable.test.ts`, `summarizer-backend-off.test.ts`, `summarizer-gpu-reservation.test.ts`, `summarizer-ollama-fallback.test.ts`, `summarizer-prompt-budget.test.ts`, `sync-banner.test.ts`, `sync-gpu-reservation.test.ts`, `topic-job.test.ts` |
 | `src/orphan-reaper.ts` | `orphan-reaper.test.ts` |
 | `src/parser.ts` | `codex-transcripts.test.ts`, `index-honours-marker.test.ts`, `integration.test.ts`, `parser-exchange-id.test.ts`, `parser-tool-result.test.ts`, `parser.test.ts` |
 | `src/paths.ts` | `codex-transcripts.test.ts`, `dangling-project-link.test.ts`, `knowledge-db.test.ts`, `knowledge-store.test.ts`, `learn-cli.test.ts`, `learn-handlers.test.ts`, `learn-lock.test.ts`, `learning-store.test.ts`, `skills-tool.test.ts`, `solver.test.ts`, `paths-no-create.test.ts`, `paths.test.ts`, `vanished-transcript.test.ts` |
@@ -291,6 +291,7 @@ The following 23 source files are not directly imported by any test file:
 | `test/no-native-sqlite.test.ts` | 0 files |
 | `test/node-floor.test.ts` | 1 files |
 | `test/ollama-backend.test.ts` | 4 files |
+| `test/ollama-own-gpu.test.ts` | 1 files |
 | `test/ollama-plain-reply.test.ts` | 2 files |
 | `test/ollama-unavailable.test.ts` | 4 files |
 | `test/orphan-reaper.test.ts` | 1 files |

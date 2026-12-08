@@ -3,9 +3,9 @@
     "name": "episodic-memory",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 346,
+    "totalFiles": 347,
     "totalModules": 4,
-    "totalExports": 839
+    "totalExports": 842
   },
   "modules": {
     "src": {
@@ -247,6 +247,7 @@
           {
             "file": "src/ollama-backend.ts",
             "imports": [
+              "summarizeHostOwnsGpu",
               "summarizerBackend"
             ],
             "typeOnly": false
@@ -721,6 +722,7 @@
           {
             "file": "src/ollama-backend.ts",
             "imports": [
+              "summarizeHostOwnsGpu",
               "summarizerBackend"
             ],
             "typeOnly": false
@@ -4115,6 +4117,8 @@
           "Provider",
           "MAX_NUM_CTX",
           "Host",
+          "GPU_KINDS",
+          "GpuKind",
           "Role",
           "ModelsFile",
           "ResolvedRole",
@@ -4219,6 +4223,7 @@
           "ollamaOutageHost",
           "OllamaUnavailableError",
           "SummarizerOffError",
+          "summarizeHostOwnsGpu",
           "summarizerBackend",
           "stripThinking",
           "OllamaCallOptions",
@@ -4941,6 +4946,7 @@
           {
             "file": "src/ollama-backend.ts",
             "imports": [
+              "summarizeHostOwnsGpu",
               "summarizerBackend"
             ],
             "typeOnly": false
@@ -5143,6 +5149,7 @@
           {
             "file": "src/ollama-backend.ts",
             "imports": [
+              "summarizeHostOwnsGpu",
               "summarizerBackend"
             ],
             "typeOnly": false
@@ -11270,6 +11277,35 @@
         ],
         "exports": []
       },
+      "test/ollama-own-gpu.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/ollama-backend.ts",
+            "imports": [
+              "callOllama",
+              "summarizeHostOwnsGpu",
+              "GpuReservedError"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "test/test-utils.ts",
+            "imports": [
+              "safeRmSync"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/ollama-plain-reply.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -13778,11 +13814,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 346,
-    "totalSourceFiles": 346,
+    "totalTypeScriptFiles": 347,
+    "totalSourceFiles": 347,
     "totalModules": 4,
-    "totalLinesOfCode": 73839,
-    "totalExports": 839,
+    "totalLinesOfCode": 73970,
+    "totalExports": 842,
     "entryRoots": 6,
     "reachableFiles": 60,
     "dormantFiles": 61,
@@ -13800,10 +13836,10 @@
     "typeOnlyFilesInCycles": 2,
     "totalClasses": 17,
     "totalInterfaces": 173,
-    "totalFunctions": 477,
+    "totalFunctions": 478,
     "totalTypeGuards": 15,
     "totalEnums": 0,
-    "totalConstants": 116,
+    "totalConstants": 117,
     "totalReExports": 9
   },
   "reachability": {

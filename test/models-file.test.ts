@@ -207,3 +207,19 @@ test("readModelsFile reads a file, and a missing file is an error with the path"
     (err: unknown) => err instanceof ModelsFileError && err.path === missing && /read/.test(err.reason),
   );
 });
+
+test("a host reads gpu and timeout_ms, and resolveRole carries them", () => {
+  const text = GOOD.replace(`local: { provider: ollama, url: "http://ollama.example:11434" }`,
+    `local: { provider: ollama, url: "http://ollama.example:11434", gpu: own, timeout_ms: 180000 }`);
+  const role = resolveRole(parseModelsFile(text, "X:/models.yaml"), "chat");
+  assert.equal(role.host.gpu, "own");
+  assert.equal(role.host.timeout_ms, 180000);
+  assert.equal(resolveRole(parseModelsFile(GOOD, "X:/models.yaml"), "chat").host.gpu, undefined);
+});
+
+test("a bad gpu or timeout_ms value is refused", () => {
+  const swap = (extra: string) => GOOD.replace(`url: "http://ollama.example:11434" }`, `url: "http://ollama.example:11434", ${extra} }`);
+  assert.match(reasonOf(swap("gpu: mine")), /gpu must be one of shared, own/);
+  assert.match(reasonOf(swap("timeout_ms: 0")), /timeout_ms must be a whole number/);
+  assert.match(reasonOf(swap('timeout_ms: "60s"')), /timeout_ms must be a whole number/);
+});

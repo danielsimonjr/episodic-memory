@@ -4,7 +4,7 @@
 
 # episodic-memory - Dependency Graph
 
-**Version**: 1.18.1
+**Version**: 1.19.0
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -220,7 +220,7 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `./paths.js` | `getExcludedProjects` | Import |
 | `./gpu-reservation.js` | `gpuReservationBlock` | Import |
-| `./ollama-backend.js` | `summarizerBackend` | Import |
+| `./ollama-backend.js` | `summarizeHostOwnsGpu, summarizerBackend` | Import |
 | `./sync.js` | `extractSessionIdFromPath, isTerminalFailRecord, shouldSkipConversation, summarizeOneFile` | Import |
 | `./summarizer.js` | `*` | Import |
 
@@ -442,7 +442,7 @@ The codebase is organized into the following modules:
 | `./types.js` | `ConversationExchange` | Import (type-only) |
 | `./reentrancy.js` | `shouldSkipReentrantSync` | Import |
 | `./gpu-reservation.js` | `gpuReservationBlock` | Import |
-| `./ollama-backend.js` | `summarizerBackend` | Import |
+| `./ollama-backend.js` | `summarizeHostOwnsGpu, summarizerBackend` | Import |
 | `./deferral.js` | `deferralDetail` | Import |
 | `./summarizer.js` | `callDigestModel, digestModelLabel, promptBudgetChars` | Import |
 | `./digest-prompts.js` | `buildSessionPrompt` | Import |
@@ -963,9 +963,9 @@ The codebase is organized into the following modules:
 **Exports:**
 - Classes: `ModelsFileError`
 - Interfaces: `Host`, `Role`, `ModelsFile`, `ResolvedRole`, `RoleOverride`
-- Types: `Provider`
+- Types: `Provider`, `GpuKind`
 - Functions: `shippedModelsPath`, `resolveModelsPath`, `readModelsFile`, `parseModelsFile`, `resolveRole`
-- Constants: `MODELS_FILE_ENV`, `SCHEMA_VERSION`, `PROVIDERS`, `MAX_NUM_CTX`
+- Constants: `MODELS_FILE_ENV`, `SCHEMA_VERSION`, `PROVIDERS`, `MAX_NUM_CTX`, `GPU_KINDS`
 
 ---
 
@@ -1004,7 +1004,7 @@ The codebase is organized into the following modules:
 **Exports:**
 - Classes: `OllamaModelNotFoundError`, `GpuReservedError`, `OllamaUnavailableError`, `SummarizerOffError`
 - Interfaces: `OllamaCallOptions`
-- Functions: `ollamaOutageHost`, `summarizerBackend`, `stripThinking`, `ollamaMaxPromptChars`, `callOllama`
+- Functions: `ollamaOutageHost`, `summarizeHostOwnsGpu`, `summarizerBackend`, `stripThinking`, `ollamaMaxPromptChars`, `callOllama`
 - Constants: `OLLAMA_UNAVAILABLE_PREFIX`
 
 ---
@@ -1332,7 +1332,7 @@ The codebase is organized into the following modules:
 | `./exclusion-marker.js` | `scanExclusionMarkers, shouldSkipConversation` | Import |
 | `./paths.js` | `getExcludedProjects, findJsonlFiles, statIfExists` | Import |
 | `./gpu-reservation.js` | `localGpuReservationBlock` | Import |
-| `./ollama-backend.js` | `summarizerBackend` | Import |
+| `./ollama-backend.js` | `summarizeHostOwnsGpu, summarizerBackend` | Import |
 | `./deferral.js` | `deferralDetail` | Import |
 | `./fs-retry.js` | `renameWithRetry, isSharingViolation` | Import |
 | `./redact.js` | `isSecretRedactionEnabled, redactJsonl` | Import |
@@ -1401,7 +1401,7 @@ The codebase is organized into the following modules:
 | `./types.js` | `ConversationExchange` | Import (type-only) |
 | `./reentrancy.js` | `shouldSkipReentrantSync` | Import |
 | `./gpu-reservation.js` | `gpuReservationBlock` | Import |
-| `./ollama-backend.js` | `summarizerBackend` | Import |
+| `./ollama-backend.js` | `summarizeHostOwnsGpu, summarizerBackend` | Import |
 | `./deferral.js` | `deferralDetail` | Import |
 | `./summarizer.js` | `callDigestModel, promptBudgetChars` | Import |
 | `./digest-job.js` | `QUIET_MS, isTrivial, sessionExchanges` | Import |
@@ -2440,14 +2440,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 346 |
+| Total Source Files | 347 |
 | Subsystems | 4 |
-| Total Lines of Code | 73839 |
-| Total Exports | 839 |
+| Total Lines of Code | 73970 |
+| Total Exports | 842 |
 | Total Re-exports | 9 |
 | Total Classes | 17 |
 | Total Interfaces | 173 |
-| Total Functions | 477 |
+| Total Functions | 478 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 118 |
@@ -2458,4 +2458,4 @@ graph TD
 
 ---
 
-*Version*: 1.18.1
+*Version*: 1.19.0

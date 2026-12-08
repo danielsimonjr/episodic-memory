@@ -79,6 +79,25 @@ describe('SessionStart sync hook', () => {
     expect(startedProcesses()).toMatch(/sync --background backend=off/);
   });
 
+  it('keeps the summaries on under a reservation when the summarize host has its own GPU', () => {
+    writeFileSync(reservation, JSON.stringify({ holder: 'Starship' }));
+    const models = join(dir, 'models.yaml');
+    writeFileSync(models, [
+      'schema: 1',
+      'hosts:',
+      '  box: { provider: ollama, url: "http://127.0.0.1:9", gpu: own }',
+      'roles:',
+      '  summarize: { model: "gemma3:4b", num_ctx: 8192, host: box }',
+      '',
+    ].join('\n'));
+
+    const run = runHook({ EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'ollama', EPISODIC_MEMORY_MODELS_FILE: models, EPISODIC_MEMORY_OLLAMA_URL: '' });
+
+    expect(run.status).toBe(0);
+    expect(readLog()).not.toContain('summaries off');
+    expect(startedProcesses()).toMatch(/sync --background backend=ollama/);
+  });
+
   it('starts the sync when the GPU is free', () => {
     const run = runHook({ EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'ollama' });
 

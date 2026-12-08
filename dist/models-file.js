@@ -19,6 +19,8 @@ export const PROVIDERS = ["ollama", "anthropic", "openai", "google"];
 export const MAX_NUM_CTX = 2147483647;
 /** The form of a role name and of a host name: lower-case letters, digits and hyphens. */
 const NAME = /^[a-z][a-z0-9-]*$/;
+/** The GPU kinds of a host. */
+export const GPU_KINDS = ["shared", "own"];
 /** The one error of this module. `path` is the models file and `reason` says what is wrong. */
 export class ModelsFileError extends Error {
     path;
@@ -103,7 +105,7 @@ export function parseModelsFile(text, path) {
         if (!NAME.test(name))
             fail(`${where}: a name has lower-case letters, digits and hyphens only`);
         const h = asMapping(raw, where, fail);
-        onlyKeys(h, ["provider", "url"], where, fail);
+        onlyKeys(h, ["provider", "url", "gpu", "timeout_ms"], where, fail);
         const provider = h["provider"];
         if (typeof provider !== "string" || !PROVIDERS.includes(provider)) {
             fail(`${where}: provider must be one of ${PROVIDERS.join(", ")}`);
@@ -113,6 +115,16 @@ export function parseModelsFile(text, path) {
             if (!isHttpUrl(h["url"]))
                 fail(`${where}: url must be an http or https URL`);
             host.url = h["url"];
+        }
+        if (h["gpu"] !== undefined) {
+            if (!GPU_KINDS.includes(h["gpu"]))
+                fail(`${where}: gpu must be one of ${GPU_KINDS.join(", ")}`);
+            host.gpu = h["gpu"];
+        }
+        if (h["timeout_ms"] !== undefined) {
+            if (!isNumCtx(h["timeout_ms"]))
+                fail(`${where}: timeout_ms must be a whole number from 1 to ${MAX_NUM_CTX}`);
+            host.timeout_ms = h["timeout_ms"];
         }
         hosts[name] = host;
     }

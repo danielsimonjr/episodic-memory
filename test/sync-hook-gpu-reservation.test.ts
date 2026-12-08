@@ -51,23 +51,32 @@ beforeEach(() => {
   mkdirSync(emptyBin);
   probe = join(dir, 'probe.cjs');
   probeLog = join(dir, 'started.log');
-  writeFileSync(probe, "require('fs').appendFileSync(process.env.EM_PROBE_LOG, process.argv.slice(1).join(' ') + '\\n');");
+  writeFileSync(probe, "require('fs').appendFileSync(process.env.EM_PROBE_LOG, process.argv.slice(1).join(' ') + ' backend=' + (process.env.EPISODIC_MEMORY_SUMMARIZER_BACKEND || '') + '\\n');");
   reservation = join(dir, 'gpu-reserved.json');
   logPath = join(dir, 'sync-errors.log');
 });
 afterEach(() => safeRmSync(dir));
 
 describe('SessionStart sync hook', () => {
-  it('skips the sync and says why while the GPU is reserved and the backend is ollama', () => {
+  it('runs the sync with the summaries off while the GPU is reserved and the backend is ollama', () => {
     writeFileSync(reservation, JSON.stringify({ holder: 'Starship' }));
 
     const run = runHook({ EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'ollama' });
 
     expect(run.status).toBe(0);
-    expect(readLog()).toContain('SessionStart sync skipped: fleet GPU reserved by Starship');
-    // The probe saw the hook itself, so it works; it saw no sync.
-    expect(startedProcesses()).toContain('sync-hook.js');
-    expect(startedProcesses()).not.toContain('sync --background');
+    expect(readLog()).toContain('SessionStart sync runs with the summaries off: fleet GPU reserved by Starship');
+    expect(readLog()).not.toContain('skipped');
+    // The archive copy and the index run on the CPU, so the sync starts; only the summaries wait.
+    expect(startedProcesses()).toMatch(/sync --background backend=off/);
+  });
+
+  it('runs the sync with the summaries off under a reservation when the backend is unset (ollama is the default)', () => {
+    writeFileSync(reservation, JSON.stringify({ holder: 'Starship' }));
+
+    const run = runHook({ EPISODIC_MEMORY_SUMMARIZER_BACKEND: '' });
+
+    expect(run.status).toBe(0);
+    expect(startedProcesses()).toMatch(/sync --background backend=off/);
   });
 
   it('starts the sync when the GPU is free', () => {

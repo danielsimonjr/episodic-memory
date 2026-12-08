@@ -120,10 +120,10 @@ async function main() {
     fs.appendFileSync(logPath, formatLogLine('error', `SessionStart deps repair failed: ${err.message}`), 'utf-8');
   }
 
-  // The ollama backend loads a model on the shared GPU, so the sync waits while another agent
-  // holds the GPU (see src/gpu-reservation.ts). A bad backend value, or a failed import, must not
-  // stop the indexing: the hook logs the reason and runs the sync with the summaries off. The
-  // summaries then stay queued and count no attempt.
+  // The ollama backend loads a model on the shared GPU. While another agent holds the GPU (see
+  // src/gpu-reservation.ts), a bad backend value is set, or an import fails, the indexing still runs:
+  // the hook logs the reason and runs the sync with the summaries off. The summaries then stay
+  // queued and count no attempt.
   let syncEnv = process.env;
   try {
     const { summarizerBackend } = await import('../dist/ollama-backend.js');
@@ -131,8 +131,10 @@ async function main() {
       const { gpuReservationBlock } = await import('../dist/gpu-reservation.js');
       const reserved = gpuReservationBlock();
       if (reserved) {
-        fs.appendFileSync(logPath, formatLogLine('info', `SessionStart sync skipped: ${reserved}`), 'utf-8');
-        process.exit(0);
+        // Only the summaries load a model. The archive copy and the index run on the CPU, so the
+        // sync runs with the summaries off, and the summaries stay queued until the GPU is free.
+        fs.appendFileSync(logPath, formatLogLine('info', `SessionStart sync runs with the summaries off: ${reserved}`), 'utf-8');
+        syncEnv = { ...process.env, EPISODIC_MEMORY_SUMMARIZER_BACKEND: 'off' };
       }
     }
   } catch (err) {

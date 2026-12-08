@@ -55,6 +55,6 @@ export declare function boundToolText(text: string, maxChars: number): string;
  * Build the server.
  *
  * `tool()` takes a raw Zod shape (`{ query: z.string() }`), not a `z.object`.
- * So the schemas below are plain shape objects.
+ * So the schemas below are plain shape objects. Each optional field is `nullish`: see `withoutNulls`.
  */
 export declare function buildLearnToolServer(options: LearnToolServerOptions): McpSdkServerConfigWithInstance;

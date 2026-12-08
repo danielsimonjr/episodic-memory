@@ -2,6 +2,7 @@
 
 ### Fixed
 
+- The learn agent tools (`search`, `read`, `digest`, `skills`) accept `null` for an optional field and treat it as absent. A small local model (qwen2.5:3b) sent `null` for each unused field, and the schema refused every search call.
 - `learn status`, `report`, `approve`, `export` and `render` no longer defer on a held GPU reservation. These subcommands call no model. Before the fix, a reservation of a different ship blocked even `learn status`.
 - The learn commands honour `gpu: own`. With the ollama backend and a summarize host that has its own GPU, the fleet GPU reservation no longer defers `learn tasks`, `solve`, `bootstrap` or `improve`. The summaries already followed this rule. The learn agent backend follows it too, so `learn solve` runs on such a host.
 

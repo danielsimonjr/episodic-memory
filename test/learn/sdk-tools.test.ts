@@ -207,3 +207,27 @@ describe('boundToolText', () => {
     }
   });
 });
+
+describe("learn tools accept null for an optional field", () => {
+  const ctx = { project: "proj-a", hideExchangeIds: [] as string[] };
+
+  it("each optional field of every served tool parses null, as a small model sends it", () => {
+    const server = buildLearnToolServer({ ...ctx, allowPropose: false });
+    const instance = server.instance as unknown as {
+      _registeredTools: Record<string, { inputSchema: { shape: Record<string, { isOptional(): boolean; safeParse(v: unknown): { success: boolean } }> } }>;
+    };
+    for (const [name, t] of Object.entries(instance._registeredTools)) {
+      for (const [field, schema] of Object.entries(t.inputSchema.shape)) {
+        if (!schema.isOptional()) continue;
+        expect(schema.safeParse(null).success, `${name}.${field}`).toBe(true);
+      }
+    }
+  });
+
+  it("the read handler gets no null value", async () => {
+    const server = buildLearnToolServer({ ...ctx, allowPropose: false });
+    const read = handlerFor(server, "read");
+    const result = await read({ path: "not-in-archive.jsonl", startLine: null, endLine: null });
+    expect(textOf(result)).not.toMatch(/null/i);
+  });
+});

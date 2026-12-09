@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Fixed
+
+- `learn`: the agent options passed `allowedTools: ["mcp__episodic-learn__*"]`, which the SDK approves before it consults `canUseTool` (warning CLAUDE_SDK_CAN_USE_TOOL_SHADOWED), so the served-name check never ran. The options now pass no `allowedTools`, and `canUseTool` gates every tool call. A live one-task run on qwen3.8:27b made 10 tool calls with no warning.
+
 ## [1.19.2] - 2026-12-08
 
 ### Fixed

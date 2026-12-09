@@ -31,7 +31,7 @@ import { learnConfig } from './learn-config.js';
 /** The name of the in-process MCP server. The tool names below include the server name, as `mcp__episodic-learn__`. */
 export const SERVER_NAME = 'episodic-learn';
 
-/** The four tools every agent gets, fully qualified as an SDK `allowedTools` entry. */
+/** The four tools every agent gets, fully qualified: the names that `canUseTool` allows. */
 export const SERVED_TOOL_NAMES = [
   'mcp__episodic-learn__search',
   'mcp__episodic-learn__read',
@@ -264,10 +264,9 @@ export function buildLearnToolServer(
 }
 
 /**
- * `allowedTools` is a wildcard (`mcp__episodic-learn__*`).
- * The wildcard would grant a tool registered here but missing from {@link SERVED_TOOL_NAMES}.
- * The grant applies wherever `canUseTool` is not the only gate. Fail at build time
- * instead of discovering the drift from a solver transcript.
+ * `canUseTool` allows only {@link SERVED_TOOL_NAMES}. A tool registered here but missing from that
+ * list would be offered to the model and then denied on every call. Fail at build time instead of
+ * discovering the drift from a solver transcript.
  */
 function assertRegisteredToolsMatchServedList(
   server: McpSdkServerConfigWithInstance,
@@ -286,7 +285,7 @@ function assertRegisteredToolsMatchServedList(
       `episodic-learn tool registration drifted from the served list ` +
         `(registered: ${registered.join(', ') || 'none'}; ` +
         `served: ${expected.join(', ') || 'none'}). ` +
-        `allowedTools uses a wildcard, so an unlisted registration must not pass silently.`
+        `canUseTool denies an unlisted tool, so an unlisted registration must not pass silently.`
     );
   }
 }

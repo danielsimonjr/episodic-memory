@@ -391,7 +391,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 656
+      "loc": 657
     },
     {
       "file": "src/learn/bootstrap.ts",
@@ -559,7 +559,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 292
+      "loc": 291
     },
     {
       "file": "src/learn/semaphore.ts",
@@ -1490,7 +1490,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 688
+      "loc": 691
     },
     {
       "file": "test/learn/bootstrap.test.ts",

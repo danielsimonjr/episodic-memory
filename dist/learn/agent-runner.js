@@ -65,7 +65,8 @@ export function buildAgentQueryOptions(args) {
         persistSession: false,
         cwd: getSummarizerCwd(),
         mcpServers: args.noTools ? {} : { 'episodic-learn': args.server },
-        allowedTools: args.noTools ? [] : ['mcp__episodic-learn__*'],
+        // No allowedTools: an entry there approves a tool before the SDK consults canUseTool, so the
+        // served-name check below would never run. canUseTool is the only gate of every tool call.
         systemPrompt: args.systemPrompt,
         abortController: args.abortController,
         hooks: {

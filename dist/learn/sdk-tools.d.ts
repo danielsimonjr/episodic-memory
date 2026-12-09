@@ -13,7 +13,7 @@ import { type McpSdkServerConfigWithInstance } from '@anthropic-ai/claude-agent-
 import type { ProposedEntry } from './types.js';
 /** The name of the in-process MCP server. The tool names below include the server name, as `mcp__episodic-learn__`. */
 export declare const SERVER_NAME = "episodic-learn";
-/** The four tools every agent gets, fully qualified as an SDK `allowedTools` entry. */
+/** The four tools every agent gets, fully qualified: the names that `canUseTool` allows. */
 export declare const SERVED_TOOL_NAMES: readonly ["mcp__episodic-learn__search", "mcp__episodic-learn__read", "mcp__episodic-learn__digest", "mcp__episodic-learn__skills"];
 /** The write-shaped exception: learners and bootstrappers only. The write-shaped exception stores nothing. */
 export declare const PROPOSE_TOOL_NAME = "mcp__episodic-learn__propose_entry";

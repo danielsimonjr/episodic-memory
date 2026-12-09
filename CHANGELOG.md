@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Documentation
+
+- Roadmap audit (`docs/roadmap/`): mark items shipped on `main` with code/test evidence (summary-in-search, doctor, hook logging, ORT-direct embeddings, dependency PRs 1–7, upstream ports, security doc, FTS5, default secret redaction, test pre-warm). Leave unstarted items unchanged.
+
 ## [1.19.3] - 2026-12-09
 
 ### Fixed

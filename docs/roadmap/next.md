@@ -13,7 +13,7 @@
 - **Progress reporting** — the wrapper currently emits two lines to stderr ("Installing..." / "May take 30-60 seconds"). Replace with structured progress that the Claude Code UI can render (or at least tail meaningfully): per-dep timing, native-build status, hoist verification.
 - **Pre-flight check command** — `npx episodic-memory doctor install` runs the full install dry-run + dep verification + sentinel check, returning structured output. Useful for "before you report a bug" diagnostics.
 - **Failure recovery hints** — when `npm install` fails, the wrapper's error message should suggest concrete next steps (clear cache, manual `npm install`, file an issue). Today it just says "run manually."
-- **Optional dep audit** — done for the embedder: `@huggingface/transformers`, `sharp` and `onnxruntime-web` are gone; `onnxruntime-node` and `@huggingface/tokenizers` run the model (see [ort-direct-embeddings.md](ort-direct-embeddings.md)).
+- **Optional dep audit** — 📦 **done** for the embedder: `@huggingface/transformers`, `sharp` and `onnxruntime-web` are gone; `onnxruntime-node` and `@huggingface/tokenizers` run the model ([ort-direct-embeddings.md](ort-direct-embeddings.md), shipped on `main`; evidence: `src/embeddings.ts`, `src/embedding-model.ts`, `test/embedding-parity.test.ts`, `todo.md` ORT row).
 
 **Definition of "done" (rough):** Fresh install on a clean Windows VM completes in ≤90s with visible progress, and `doctor install` catches all known failure modes without false positives.
 
@@ -26,14 +26,14 @@
 **Why now:** Upstream #74 wants summaries-in-search-results; #46 explores LEANN; both indicate search quality is the most user-visible area where improvements compound. The maintainer has 2,739 indexed exchanges to ground-truth against — a real-world eval set.
 
 **Shape:**
-- **Summary-aware ranking** (upstream #74) — when a conversation has a summary, include it in the search result body. Could also weight scores using summary-level embeddings.
+- **Summary-aware ranking** (upstream #74) — 📦 **shipped:** summaries inline in search results (default on). Remaining experiment: summary-level embeddings for ranking weights.
 - **Multi-concept aggregation tuning** — `searchMultipleConcepts` exists but the dedup + score-merge logic is heuristic. Try BM25-style reciprocal rank fusion; A/B against current behavior on a held-out query set.
 - **LEANN experiment** (upstream #46) — alternative to the exact vector scan in `src/search.ts`. Trade-offs: better recall, lower disk footprint, but adds a non-trivial dep. Feasibility study before commitment.
 - **Eval harness** — shipped 2026-11-06 with Recursa: `learn tasks` / `learn solve` / `learn report` measure pass rate per split and tier against real archive addresses, with a held-out 40% `test` split. What is still missing is user-intent labels: the generated tasks ask "which conversation holds this fact", not "find the conversation where I…". Add ≥50 real recall queries on top of the same harness.
 
 **Definition of "done":**
 - Eval harness lands with ≥50 labeled queries — **half done**: the graded harness exists (`learn`, archive-graded, held-out split); the ≥50 user-intent queries on top of it do not
-- One quality improvement (summary visibility OR rank-fusion) ships with measured improvement on the eval set
+- One quality improvement (summary visibility OR rank-fusion) ships with measured improvement on the eval set — **summary visibility 📦 shipped** (`src/search.ts`, `test/search-with-summary.test.ts`); rank-fusion / RRF not started
 - LEANN experiment produces a written go/no-go recommendation
 
 **Adjacent:** see [focus-areas/search-quality.md](focus-areas/search-quality.md).
@@ -42,10 +42,10 @@
 
 ## Theme 3: Embedding pipeline modernization
 
-**Why now:** Current embedder is `Xenova/all-MiniLM-L6-v2` — fast, small (~80 MB), but the search-quality ceiling is low. Better embedders exist (bge, e5, mxbai) at modest size cost.
+**Why now:** Production embedder is `Xenova/bge-small-en-v1.5` (q8, ORT-direct since the ort-direct embeddings work). Further models (gte-small, mxbai-embed-large) are optional experiments, not the baseline.
 
 **Shape:**
-- **Model comparison** — benchmark MiniLM-L6 vs bge-small-en, gte-small, mxbai-embed-large on the user's eval set. Disk + latency + recall trade-offs documented.
+- **Model comparison** — 📦 **baseline upgraded** to bge-small-en-v1.5 (ORT-direct). **Remaining:** benchmark gte-small, mxbai-embed-large, etc. on the `learn` eval harness; document disk + latency + recall trade-offs.
 - **Reversible upgrade** — if a new model wins, the upgrade path needs:
   - Bump `EMBEDDING_VERSION`
   - Re-embed migration runs incrementally per existing pattern in `embedding-migration.ts`
@@ -68,8 +68,8 @@
 **Why now:** When something breaks (sync hangs, search returns nothing, hook fails silently), there's no good signal trail. Upstream #45 wants debug logs; the maintainer hit silent failures multiple times in May 2026 (the failure-cache bug, the partial-install bug).
 
 **Shape:**
-- **Structured sync log** — write to `~/.config/superpowers/sync.log` with rotation (last 7 days, capped at 50 MB). Lines tagged with PID, harness, project, file. Hook errors land here too (see [now.md § SessionStart silent-fail](now.md)).
-- **`doctor` command expansion** — adds plugin install state, recent errors, EMBEDDING_VERSION drift, DB stats, hook history. (Part of this is queued in `now.md`.)
+- **Structured sync log** — **partially 📦 shipped:** background sync stdout/stderr goes to `logs/episodic-memory.log` with rotation (`src/logging.ts`, `rotateSyncLogIfNeeded` in `src/sync-cli.ts`). **Remaining:** NDJSON event lines, 7-day retention policy, hook lines merged into the same structured stream (hook errors already land in `sync-errors.log` — 📦 shipped in [now.md](now.md)).
+- **`doctor` command expansion** — **mostly 📦 shipped** in default `doctor` / `--json` (`src/doctor.ts`). **Remaining:** `doctor install`, `doctor sync`, `doctor search`, `doctor embed` subcommands from [focus-areas/observability.md](focus-areas/observability.md).
 - **Debug verbosity flag** — `DEBUG=episodic:*` style namespaced logging via the existing `debug` package (already a transitive dep of @modelcontextprotocol/sdk).
 - **Metric counters** (optional) — basic counters in a sidecar JSON file: queries served, sync runs, errors. Read by `doctor`. No external telemetry — local-only.
 
@@ -122,12 +122,14 @@ This is the smaller foundation; the full sync is [later.md § Theme A](later.md)
 **Why now:** The May 2026 audit closed the `read` tool path-traversal vector. The full threat model deserves a deeper sweep.
 
 **Shape:**
-- **Index poisoning analysis** — can a malicious conversation file cause RCE during parse/sync/summarize? What about during search-result rendering?
-- **Hook-script sandboxing** — `hooks.json` invokes a node script with `${PLUGIN_ROOT}`. Confirm `PLUGIN_ROOT` can't be hijacked by env-var manipulation.
-- **Secret-aware indexing** — many conversations contain API keys, tokens, OAuth secrets. Option to redact them before they hit the embedding model (which may cache or log). Off by default; opt-in.
-- **DB at rest** — `~/.config/superpowers/conversation-index/db.sqlite` is plaintext. Consider an opt-in encryption flag (SQLCipher) for users on shared machines.
+- **Index poisoning analysis** — covered in 📦 **`docs/security.md`** (2026-11+); ongoing spot checks on parse/sync paths.
+- **Hook-script sandboxing** — trust boundary documented in `docs/security.md`; no code change required.
+- **Secret-aware indexing** — 📦 **shipped:** archive copy redaction on by default (`EPISODIC_MEMORY_REDACT_SECRETS=0` opts out); `src/redact.ts`, `src/sync.ts`, `CHANGELOG.md` [1.16.0].
+- **MCP read hardening** — 📦 shipped: archive confinement, realpath, byte cap (`src/archive-path.ts`, fork patch `6cadc20`).
+- **Optional MCP token** — 📦 shipped: `EPISODIC_MEMORY_MCP_TOKEN` (`src/mcp-auth.ts`).
+- **DB at rest** — plaintext; filesystem encryption documented; SQLCipher remains optional/future.
 
-**Definition of "done":** A written threat-model doc (`docs/security.md`) covers the data flow + identified risks + mitigations. At least one of the above ships per the doc's prioritization.
+**Definition of "done":** 📦 **`docs/security.md`** exists; core mitigations above shipped. **Remaining:** SQLCipher opt-in if prioritized.
 
 **Adjacent:** see [focus-areas/security-hardening.md](focus-areas/security-hardening.md).
 

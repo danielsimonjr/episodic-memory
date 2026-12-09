@@ -50,15 +50,15 @@ From recent commit history, open issues, and label set:
 
 | Area | Upstream signals | Fork stance |
 |---|---|---|
-| **MCP server** | Issue #49 (Windows MCP failures), the failing-deps experience is the worst first-run story | **Aggressive fork investment** — partially shipped (4 patches) |
+| **MCP server** | Issue #49 (Windows MCP failures), the failing-deps experience is the worst first-run story | **Aggressive fork investment** — 📦 core patches shipped (4 audit fixes + install hardening); first-run UX still Theme 1 |
 | **Recall trigger reliability** | v1.4.0 + v1.3.1 both bumped this | **Follow upstream** — adopt upstream improvements as they ship |
 | **Cross-harness support** | v1.3.0 added Codex; cross-harness recall is a strong upstream theme | **Follow + contribute** |
 | **Sync correctness** | v1.4.1 fixed zero-exchange drain; #92 open on cross-project summarization | **Follow upstream + watch on Windows** |
 | **Search quality** | #74 wants summaries-always-in-search; #46 explores LEANN | **Fork experiment candidate** (see [focus-areas/search-quality.md](focus-areas/search-quality.md)) |
-| **Embedding model** | Xenova bge-small-en-v1.5 q8, run with `onnxruntime-node` directly and pinned by revision and sha256 | **Fork experiment candidate** (alternate models, see [focus-areas/embeddings.md](focus-areas/embeddings.md)) |
+| **Embedding model** | Xenova bge-small-en-v1.5 q8, ORT-direct + pinned by revision and sha256 | **📦 shipped on fork** ([ort-direct-embeddings.md](ort-direct-embeddings.md)); alternate models remain optional experiments ([focus-areas/embeddings.md](focus-areas/embeddings.md)) |
 | **Sync alternatives** | #44 explores AWS Bedrock | **Watch upstream; contribute if direction matches** |
 | **Observability** | #45 wants debug logs | **Fork-specific** — Windows debug story matters here |
-| **Build/packaging** | v1.4.1 wrapper improvements; #86 fixed npm install flags | **Fork drove this** — sentinel check is the next iteration |
+| **Build/packaging** | v1.4.1 wrapper improvements; #86 fixed npm install flags | **Fork drove this** — 📦 sentinel check + binding repair shipped (`src/deps-health.ts`, `cli/ensure-deps.js`; see `dependency-minimization.md`) |
 
 ## Fork-specific themes (not signaled upstream, but the maintainer wants them)
 

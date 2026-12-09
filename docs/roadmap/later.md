@@ -245,8 +245,7 @@ theme upstream unless a later subset is clearly useful to
 
 Looking across these themes, several foundations recur:
 
-1. **Eval harness** (themes B, D, E depend on it) — quality measurement
-   first, optimization second.
+1. **Eval harness** (themes B, D, E depend on it) — 📦 **partial:** Recursa `learn tasks` / `learn solve` / `learn report` (2026-11-06). **Remaining:** user-intent query labels per [next.md](next.md) Theme 2.
 2. **Pluggable source ingest** (themes A, C, G) — clean separation of
    "where this came from" + "what's the canonical schema."
 3. **Versioned schema migration** (themes A, B, E) — `EMBEDDING_VERSION`

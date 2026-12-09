@@ -2,6 +2,7 @@
 
 This ledger classifies the 40 commits of `obra/episodic-memory` between the fork point and `upstream/main`
 7e06519 (v1.4.2 to v1.6.0, plus three later fixes). The fork side was read at fork `main` 5c4cef1.
+**Port status re-checked against current fork `main` on 2026-12-09** (rows below updated where the port landed).
 
 Each commit has one class:
 
@@ -19,13 +20,13 @@ possible only where the row says so.
 
 | Commit | Upstream change | Class | Fork evidence and port |
 |---|---|---|---|
-| 2fbb2ad (#99) | `getCodexModel` stops reading the model from history and reads `EPISODIC_MEMORY_CODEX_MODEL`. | Port | `getCodexModel` in `src/summarizer.ts` returns the model of the first Codex exchange. A history model such as `gpt-5.2-codex` gets a 400 from the Codex app server. |
+| 2fbb2ad (#99) | `getCodexModel` stops reading the model from history and reads `EPISODIC_MEMORY_CODEX_MODEL`. | In fork | `getCodexModel` in `src/summarizer.ts` reads only `EPISODIC_MEMORY_CODEX_MODEL`; `test/codex-model-env.test.ts`. |
 | 4e89881 (#93) | Pass the session `cwd`, and retry without `resume` when a resume fails. | Skip | The fork never resumes a session. `buildSummarizerQueryOptions` takes no session id, and the short path sends the transcript text. Fork commit bdd520a removed the resume path. |
-| de11f90 (#96) | An `__ERRORED__` sentinel makes a failed summary retryable after one hour. | Partial | The fork has its own retry design: the `-summary.failed` record and `EPISODIC_MEMORY_MAX_SUMMARY_ATTEMPTS` in `src/sync.ts` (fork commits bdd520a, 903c709). Do not port `summary-sentinel.ts`. Port: `getIndexStats` in `src/stats.ts` counts an empty give-up summary as a summary. |
-| 41e135a (#108) | Run the summary with no tools (`tools: []`). | Partial | `buildSummarizerQueryOptions` sets `settingSources: []` and `mcpServers: {}`, but no `tools: []`. Port together with 58363b2. |
-| 58363b2 (#149) | Add `strictMcpConfig: true`, so the summary process loads no MCP server of the user. | Partial | The fork lacks `strictMcpConfig`. Port together with 41e135a. |
+| de11f90 (#96) | An `__ERRORED__` sentinel makes a failed summary retryable after one hour. | In fork | Fork retry design differs (`-summary.failed`, `EPISODIC_MEMORY_MAX_SUMMARY_ATTEMPTS`). `getIndexStats` no longer counts empty give-up summaries (`src/stats.ts`, `test/stats-empty-summary.test.ts`). |
+| 41e135a (#108) | Run the summary with no tools (`tools: []`). | In fork | `buildSummarizerQueryOptions` sets `tools: []` with `strictMcpConfig: true` (`src/summarizer.ts`). |
+| 58363b2 (#149) | Add `strictMcpConfig: true`, so the summary process loads no MCP server of the user. | In fork | Same as 41e135a row. |
 | f06748a (#110, #145, #147, #122, #160, #104) | Keep the SDK error text, stop the batch on an auth failure, add a time limit, and warn once when `ANTHROPIC_API_KEY` bills a metered API. | Partial | The fork has a time limit (`EPISODIC_MEMORY_API_TIMEOUT_MS`) and no resume path. Port: `callClaude` throws `Summarizer SDK call failed (subtype=...)` and drops the result text, so a 401 is not visible. Each auth failure counts as one attempt, so a bad login gives up on every queued conversation. The metered warning is optional. Redact the result text before it reaches a failure record. |
-| 28f0933 (#158, #166) | Send `excludeTurns: true` in the Codex `thread/fork` request. | Port | The fork request has no `excludeTurns`. codex-cli 0.150 and later refuses the ephemeral fork, and the summary falls back to the transcript text. A cherry-pick applies. |
+| 28f0933 (#158, #166) | Send `excludeTurns: true` in the Codex `thread/fork` request. | In fork | Codex fork request sets `excludeTurns: true` (`src/summarizer.ts`). |
 | 07ff8f9 (#44) | Document and test the AWS Bedrock passthrough. | In fork | `getApiEnv` copies `process.env`, so the Bedrock variables reach the SDK. The upstream test is optional. |
 
 ## Sync, indexer and paths
@@ -35,21 +36,21 @@ possible only where the row says so.
 | 6303454 (#97) | A single-instance lock for `sync --background`. | In fork | `src/sync-cli.ts` calls `acquireLock(getSyncLockPath())` (`src/lockfile.ts`). Test: `test/sync-cli-lock.test.ts`. |
 | f5e85f3 (#101) | `busy_timeout` and `foreign_keys` in `db.ts`. | In fork | `initDatabase` and the shared reader set `busy_timeout` (`EPISODIC_MEMORY_DB_BUSY_TIMEOUT_MS`) and `foreign_keys = ON`. |
 | c26c4d1 | Make the upstream single-instance lock test deterministic. | Skip | The fork has neither `src/file-lock.ts` nor that test. |
-| f1bcef6 (#156) | `index` commands take the sync lock, so they cannot run beside a background sync. | Port | `src/index-cli.ts` takes no lock. |
-| cff1946 (#143) | `statIfExists` skips a dangling project link instead of aborting the walk. | Port | Six raw `fs.statSync(...)` calls remain in `src/indexer.ts`, `src/sync.ts`, `src/verify.ts` and `src/index-cli.ts`. |
-| 5bc902b (#132) | Skip a transcript that disappears between the listing and the copy. | Port | The copy and the parse in `indexConversations`, `indexSession` and `indexUnprocessed` (`src/indexer.ts`) have no guard. |
-| 7e0a415 (#137) | When the embedding backend cannot load, sync records an error and still copies and summarizes. | Port | `syncConversations` calls `initEmbeddings()` in a `try/finally` with no `catch`, so a load failure stops the sync before the summaries. `src/sync-cli.ts` imports `embeddings.js` at the top level. |
-| 6dcfed1 (#152) | A: index only the new exchanges of a grown transcript. B: find the DO NOT INDEX marker anywhere in a large file. | Partial | A is in the fork (`getMaxIndexedLine`). Port B: `shouldSkipConversation` reads only the first `SKIP_MARKER_SCAN_BYTES`, but `README.md` says that the marker works anywhere in the content. |
+| f1bcef6 (#156) | `index` commands take the sync lock, so they cannot run beside a background sync. | In fork | `src/index-cli.ts` acquires `getSyncLockPath()`; `test/index-sync-lock.test.ts`. |
+| cff1946 (#143) | `statIfExists` skips a dangling project link instead of aborting the walk. | In fork | `statIfExists` used across indexer/sync/verify/index-cli; `test/dangling-symlink.test.ts`. |
+| 5bc902b (#132) | Skip a transcript that disappears between the listing and the copy. | In fork | Disappearing transcript guarded in `src/indexer.ts`; tests in `test/indexer-vanished-file.test.ts`. |
+| 7e0a415 (#137) | When the embedding backend cannot load, sync records an error and still copies and summarizes. | In fork | `initEmbeddings` failures caught; text/`both` search still works (`test/sync-embeddings-unavailable.test.ts`, `test/search-both-embeddings-unavailable.test.ts`). |
+| 6dcfed1 (#152) | A: index only the new exchanges of a grown transcript. B: find the DO NOT INDEX marker anywhere in a large file. | In fork | A: `getMaxIndexedLine`. B: marker scan across file (`src/exclusion-marker.ts`, `test/exclusion-marker.test.ts`). |
 | 20f6da4 (#139) | Skip a message above `EPISODIC_MEMORY_MAX_MESSAGE_BYTES` (256 KB). | In fork | `MAX_INDEXED_MESSAGE_BYTES` in `src/constants.ts` reads the same variable with the same default. `truncateForIndex` cuts the message instead of dropping it (fork commit 9331084). |
-| c8d0e3f (#159) | `EPISODIC_MEMORY_SKIP_SUMMARIES` turns off the summary step of a sync. | Port | The fork has no such variable. |
-| fd8f839 (#163) | `EPISODIC_MEMORY_DISABLE_AUTO_SYNC` turns off the sync that the SessionStart hook starts. | Port | The fork has no such variable. |
+| c8d0e3f (#159) | `EPISODIC_MEMORY_SKIP_SUMMARIES` turns off the summary step of a sync. | In fork | `buildSyncOptionsFromEnv` / `src/sync-cli.ts`; `test/sync-skip-summaries.test.ts`. |
+| fd8f839 (#163) | `EPISODIC_MEMORY_DISABLE_AUTO_SYNC` turns off the sync that the SessionStart hook starts. | In fork | `sync-cli.ts` background guard; `test/sync-disable-auto-sync.test.ts`. |
 
 ## Search
 
 | Commit | Upstream change | Class | Fork evidence and port |
 |---|---|---|---|
-| 4248fe3 (#144) | A multi-word text query matches each word, not the whole phrase. | Partial | `buildFtsMatchQuery` in `src/search.ts` quotes the whole query as one phrase, and the LIKE fallback matches `%query%`. `toFtsQuery` in `src/fts-query.ts` already quotes each word, but only the digest and topic searches use it. `test/security-speed-helpers.test.ts` pins the phrase form. |
-| 489293b (#128, #126) | Vector search honours the date filters. Sidechain conversations become searchable. | Partial | Port the date fix: `hasMetadataFilters` ignores `after` and `before`, so a date-only vector search takes `limit` neighbours before the date filter and can return nothing. Decision: the fork excludes sidechains in all three search paths. Including them changes the default results and adds an MCP input. |
+| 4248fe3 (#144) | A multi-word text query matches each word, not the whole phrase. | In fork | Text search uses `toFtsQuery` / per-word FTS (`src/fts-query.ts`, `src/search.ts`); `test/search-multiword-text.test.ts`. |
+| 489293b (#128, #126) | Vector search honours the date filters. Sidechain conversations become searchable. | Partial | Date filters on vector search ported (`test/search-metadata-filters.test.ts`). **Decision (unchanged):** sidechains stay excluded unless product chooses inclusion. |
 
 ## Install, build and dependencies
 
@@ -66,7 +67,7 @@ possible only where the row says so.
 
 | Commit | Upstream change | Class | Fork evidence and port |
 |---|---|---|---|
-| 22a82a5 (#131) | Tests use a temporary folder for the config, Claude and Codex directories. | Partial | `test/test-env.ts` pins `EPISODIC_MEMORY_CONFIG_DIR`. Port: it does not pin `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, so a test that reads the source directories without its own values reads the real `~/.claude` and `~/.codex` (`src/paths.ts`). |
+| 22a82a5 (#131) | Tests use a temporary folder for the config, Claude and Codex directories. | In fork | `test/test-env.ts` pins config, `CLAUDE_CONFIG_DIR`, and `CODEX_HOME`; `test/test-env.test.ts`. |
 | 8b261ea (#157) | MCP integration tests through the SDK client. | Skip | `test/mcp-protocol.test.ts` already drives the wrapper over stdio, `tools/call` included. The fork has no MCP client dependency, so the upstream file does not import. |
 | 7e06519 (#169) | Pin a show test to en-US and UTC. | Skip | The fork has no test that asserts that timestamp. |
 | 06d8213 (#164) | CI on every PR, on Node 22 and 24. | In fork | The fork CI runs on `push` to `main` and on `pull_request`. Job `build` runs Node 24. Job `node-floor` runs Node 22.16.0. |

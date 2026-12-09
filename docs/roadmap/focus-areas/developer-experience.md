@@ -35,8 +35,7 @@ file changed. On Windows + my git autocrlf config, this produces 40+
 phantom "modified" files in git status.
 
 **Fixes:**
-- `.gitattributes` setting `dist/* text eol=lf` to force LF endings
-  consistently across platforms
+- 📦 `.gitattributes` + tsconfig `"newLine": "lf"` shipped (`5dd7e3d`)
 - Investigate `tsc -b` (project references) for incremental compilation
   (probably overkill for this codebase size)
 
@@ -86,7 +85,7 @@ In rough priority order:
 
 | Improvement | Effort | Payoff |
 |---|---|---|
-| `.gitattributes` for LF in dist/ | trivial | medium |
+| `.gitattributes` for LF in dist/ | trivial | medium | 📦 done |
 | Document the single-test workflow + cleanup race | trivial | medium |
 | `npm run test:warm` to pre-cache embedder | small | high (tests get fast) |
 | `npm run watch` for src/ changes | small | medium |

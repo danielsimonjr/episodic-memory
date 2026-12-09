@@ -484,13 +484,13 @@ Each PR regenerates `bun.lock` from its own parent commit. Each PR reverts on it
 
 | Order | PR | Section | Verdict | Expected saving (estimate) |
 |---|---|---|---|---|
-| 1 | Quick wins | 3.1 | DO | 12.4 MB on a plugin host |
-| 2 | `--omit=dev` on plugin hosts | 3.2 | DO | 78.4 MB on a plugin host (includes PR 1) |
-| 3 | `onnxruntime-web` stub override | 3.3a | DO | 140.7 MB (measured) |
-| 4 | Prune idle `onnxruntime-node` binaries | 3.3b | DO | 158.1 MB on Windows x64 |
-| 5 | SDK platform package, opt-in | 3.4 | DO | 269.2 MB on opt-in hosts; 0 by default |
-| 6 | Embedding option B, with parity gate | 3.5 | DO LATER | 65.5 MB |
-| 7 | better-sqlite3 to `node:sqlite` | 3.6 | DONE | 27.7 MB |
+| 1 | Quick wins | 3.1 | **DONE** | 12.4 MB on a plugin host |
+| 2 | `--omit=dev` on plugin hosts | 3.2 | **DONE** | 78.4 MB on a plugin host (includes PR 1) |
+| 3 | `onnxruntime-web` stub override | 3.3a | **DONE** (removed with transformers) | 140.7 MB (measured at time of PR 3) |
+| 4 | Prune idle `onnxruntime-node` binaries | 3.3b | **DONE** | 158.1 MB on Windows x64 |
+| 5 | SDK platform package, opt-in | 3.4 | **DONE** | 269.2 MB on opt-in hosts; 0 by default |
+| 6 | Embedding option B, with parity gate | 3.5 | **DONE** | 65.5 MB (transformers tree); evidence: [ort-direct-embeddings.md](ort-direct-embeddings.md), `src/embeddings.ts`, `todo.md` |
+| 7 | better-sqlite3 to `node:sqlite` | 3.6 | **DONE** | 27.7 MB |
 
 Order reasons:
 

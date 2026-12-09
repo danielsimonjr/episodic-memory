@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.19.3] - 2026-12-09
+
 ### Fixed
 
 - `read`: a line window drifted from the index numbering when the file had blank lines, because the formatter dropped blank lines before it sliced. The window now uses file line numbers, as the parser does.

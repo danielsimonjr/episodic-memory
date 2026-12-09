@@ -95,9 +95,12 @@ describe('buildAgentQueryOptions', () => {
     expect(options.mcpServers['episodic-learn'].type).toBe('sdk');
   });
 
-  it('allows only the served wildcard', () => {
+  it('grants no tool through allowedTools, so canUseTool gates every call', () => {
+    // An allowedTools entry approves a tool before the SDK consults canUseTool (SDK warning
+    // CLAUDE_SDK_CAN_USE_TOOL_SHADOWED), which would make the served-name check dead code.
     const options = optionsFor();
-    expect(options.allowedTools).toEqual(['mcp__episodic-learn__*']);
+    expect(options.allowedTools).toBeUndefined();
+    expect(typeof options.canUseTool).toBe('function');
   });
 
   it('carries the summarizer guard in env', () => {
@@ -384,7 +387,7 @@ describe('runAgent', () => {
       noTools: true,
     }) as Record<string, unknown>;
     expect(options.mcpServers).toEqual({});
-    expect(options.allowedTools).toEqual([]);
+    expect(options.allowedTools).toBeUndefined();
     expect(options.tools).toEqual([]);
   });
 

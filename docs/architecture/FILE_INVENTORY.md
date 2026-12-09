@@ -97,7 +97,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/indexer.ts` | episodic-memory | src | reachable | 478 |
 | `src/learn-cli.ts` | episodic-memory | src | orphan | 103 |
 | `src/learn/agent-backend.ts` | episodic-memory | src | test-only | 153 |
-| `src/learn/agent-runner.ts` | episodic-memory | src | test-only | 656 |
+| `src/learn/agent-runner.ts` | episodic-memory | src | test-only | 657 |
 | `src/learn/bootstrap.ts` | episodic-memory | src | test-only | 858 |
 | `src/learn/cited-ids.ts` | episodic-memory | src | test-only | 267 |
 | `src/learn/cli-main.ts` | episodic-memory | src | test-only | 918 |
@@ -121,7 +121,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/learn/prng.ts` | episodic-memory | src | test-only | 25 |
 | `src/learn/prompts.ts` | episodic-memory | src | test-only | 504 |
 | `src/learn/report.ts` | episodic-memory | src | test-only | 317 |
-| `src/learn/sdk-tools.ts` | episodic-memory | src | test-only | 292 |
+| `src/learn/sdk-tools.ts` | episodic-memory | src | test-only | 291 |
 | `src/learn/semaphore.ts` | episodic-memory | src | test-only | 163 |
 | `src/learn/skills-tool.ts` | episodic-memory | src | reachable | 168 |
 | `src/learn/solver.ts` | episodic-memory | src | test-only | 447 |
@@ -254,7 +254,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/ingest-redaction.test.ts` | (root) | tests | test | 114 |
 | `test/integration.test.ts` | (root) | tests | test | 253 |
 | `test/learn/agent-backend.test.ts` | (root) | tests | test | 293 |
-| `test/learn/agent-runner.test.ts` | (root) | tests | test | 688 |
+| `test/learn/agent-runner.test.ts` | (root) | tests | test | 691 |
 | `test/learn/bootstrap.test.ts` | (root) | tests | test | 927 |
 | `test/learn/cited-ids.test.ts` | (root) | tests | test | 211 |
 | `test/learn/entry-order.test.ts` | (root) | tests | test | 62 |

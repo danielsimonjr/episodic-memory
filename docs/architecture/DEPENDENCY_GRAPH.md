@@ -4,7 +4,7 @@
 
 # episodic-memory - Dependency Graph
 
-**Version**: 1.19.1
+**Version**: 1.19.2
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -13,15 +13,14 @@ This document provides a comprehensive dependency graph of all files, components
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Package Dependencies](#package-dependencies)
-3. [Cli Dependencies](#cli-dependencies)
-4. [Root Dependencies](#root-dependencies)
-5. [Entry Dependencies](#entry-dependencies)
-6. [Learn Dependencies](#learn-dependencies)
-7. [Dependency Matrix](#dependency-matrix)
-8. [Circular Dependency Analysis](#circular-dependency-analysis)
-9. [Visual Dependency Graph](#visual-dependency-graph)
-10. [Summary Statistics](#summary-statistics)
+2. [Cli Dependencies](#cli-dependencies)
+3. [Root Dependencies](#root-dependencies)
+4. [Entry Dependencies](#entry-dependencies)
+5. [Learn Dependencies](#learn-dependencies)
+6. [Dependency Matrix](#dependency-matrix)
+7. [Circular Dependency Analysis](#circular-dependency-analysis)
+8. [Visual Dependency Graph](#visual-dependency-graph)
+9. [Summary Statistics](#summary-statistics)
 
 ---
 
@@ -2445,7 +2444,7 @@ graph TD
 |----------|-------|
 | Total Source Files | 348 |
 | Subsystems | 4 |
-| Total Lines of Code | 74187 |
+| Total Lines of Code | 74190 |
 | Total Exports | 844 |
 | Total Re-exports | 9 |
 | Total Classes | 17 |
@@ -2461,4 +2460,4 @@ graph TD
 
 ---
 
-*Version*: 1.19.1
+*Version*: 1.19.2

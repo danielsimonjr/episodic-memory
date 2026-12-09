@@ -34,8 +34,7 @@ A user hits a symptom and one of three things happens:
 2. **They read the structured log** and see the timeline of events
 3. **They run a targeted diagnostic** (`doctor sync`, `doctor search "<query>"`, `doctor embed <text>`) that reproduces the issue
 
-Today only #1 is partially there (basic `doctor` exists but reports
-minimal info). #2 doesn't exist. #3 doesn't exist.
+Today #1 is **mostly there** (default `doctor` + `--json` reports install health, DB stats, embedding drift, recent `sync-errors.log` lines — 📦 shipped). #2 is **partial** (`logs/episodic-memory.log` with rotation, not NDJSON). #3 (targeted `doctor sync` / `doctor search` / `doctor embed`) doesn't exist.
 
 ## Proposed structure
 
@@ -58,22 +57,17 @@ move to `sync.log.1.gz` etc.
 
 **Reading:** `doctor` reads + tails; `doctor sync --json` returns raw.
 
-### 2. Hook error capture
+### 2. Hook error capture — 📦 shipped
 
-The SessionStart hook today swallows errors (`2>/dev/null || true`).
-This was an upstream choice to avoid blocking session start when sync
-fails, but it makes debugging impossible.
+**Evidence:** `cli/sync-hook.js` writes failures to `sync-errors.log` while always exiting 0 (upstream #94); `src/doctor.ts` shows recent errors. See [now.md](../now.md).
 
-**Proposal:**
-- Don't swallow. Redirect to `sync.log` instead: `... >> ~/.config/superpowers/sync.log 2>&1`
-- Keep the `|| true` (exit code still doesn't propagate to Claude Code's hook system)
-- `doctor` highlights any recent ERROR-level hook lines
+**Remaining:** merge hook noise into the structured sync log stream if NDJSON logging lands.
 
-This addresses upstream #94 — file as PR.
+### 3. `doctor` command expansion — mostly 📦 shipped
 
-### 3. `doctor` command expansion
+Default `doctor` / `--json` now covers (see `src/doctor.ts`, `test/doctor.test.ts`):
 
-Today `doctor` covers config dir + DB path + version. Expand to:
+Expand to (original sketch; **remaining** items marked):
 
 ```
 $ npx episodic-memory doctor
@@ -102,11 +96,12 @@ $ npx episodic-memory doctor
 ```
 
 Subcommands:
-- `doctor sync` — verbose sync diagnostic
-- `doctor search <query>` — show what search does step-by-step
-- `doctor embed <text>` — produce an embedding, show first 5 dims
-- `doctor install` — re-verify install state, suggest fixes
-- `doctor --json` — same data, machine-readable
+- `doctor sync` — verbose sync diagnostic (**not shipped**)
+- `doctor search <query>` — show what search does step-by-step (**not shipped**)
+- `doctor embed <text>` — produce an embedding, show first 5 dims (**not shipped**)
+- `doctor install` — re-verify install state, suggest fixes (**not shipped**)
+- `doctor codex` — 📦 shipped (`src/doctor-cli.ts`)
+- `doctor --json` — 📦 shipped
 
 ### 4. Debug verbosity
 
@@ -160,8 +155,8 @@ inspection.
 
 ## Sequencing
 
-1. **Sync log + hook capture** (`next.md` Theme 4) — foundational; everything else builds on it
-2. **`doctor` expansion** (`now.md` queued) — exposes the log
+1. **Hook capture** — 📦 shipped; **sync log** — partial (`logs/episodic-memory.log`)
+2. **`doctor` default report** — 📦 shipped; subcommands still open
 3. **Debug flag** — coding convenience
 4. **Local metrics** — last; needs the sync log to be reliable first
 

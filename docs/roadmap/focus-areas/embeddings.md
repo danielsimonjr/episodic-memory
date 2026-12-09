@@ -14,16 +14,14 @@
 - **EMBEDDING_VERSION:** 1
 - **Indexed exchanges:** 2,739 (as of 2026-05-18, on the main machine)
 
-## Why upgrade
+## Why further experiments
 
-The MiniLM-L6 model is a 6-layer distilled BERT. It was state-of-the-art
-in 2021-2022; today it's at the floor of what you'd consider for
-semantic search. Modern small embedders measurably outperform it:
+The production stack already runs **bge-small-en-v1.5** (q8, ORT-direct). The table below is for comparing the *next* candidate if recall on the `learn` harness plateaus:
 
 | Model | Size | Dims | MTEB avg (approx) |
 |---|---|---|---|
-| MiniLM-L6-v2 (current) | 80 MB | 384 | ~56 |
-| bge-small-en-v1.5 | 130 MB | 384 | ~62 |
+| MiniLM-L6-v2 (superseded) | 80 MB | 384 | ~56 |
+| bge-small-en-v1.5 (**current**) | ~34 MB q8 ONNX | 384 | ~62 |
 | gte-small | 130 MB | 384 | ~61 |
 | mxbai-embed-large-v1 | 670 MB | 1024 | ~64 |
 | nomic-embed-text-v1.5 | 540 MB | 768 (variable) | ~63 |
@@ -40,10 +38,7 @@ mostly works" and "search nearly always finds it."
 
 Without an eval set, we can't tell if an embedder change helped or hurt.
 
-**Step 1.1: Build a labeled query set.** The maintainer pulls 50 "I'm looking
-for the conversation where I..." queries from his actual workflow,
-labels the correct conversation_id for each. This lives at
-`test/fixtures/eval-queries.json`:
+**Step 1.1: Build a labeled query set.** 📦 **Partial:** Recursa `learn tasks` supplies archive-graded queries with held-out split (`src/learn/tasks.ts`, shipped 2026-11-06). **Remaining:** ≥50 hand-labeled user-intent queries (the "find the conversation where I…" form), e.g. `test/fixtures/eval-queries.json`:
 
 ```json
 [
@@ -60,8 +55,7 @@ labels the correct conversation_id for each. This lives at
 through `searchConversations`, measures whether the expected
 conversation appears in top-K, computes recall@5, recall@10, MRR.
 
-**Step 1.3: Baseline.** Run against current MiniLM-L6 to establish the
-number. Likely somewhere in the 60-75% recall@5 range.
+**Step 1.3: Baseline.** Run `learn solve --split test` against the current bge-small index to establish numbers (mean pooling chosen over CLS per `todo.md` 2026-11-14 measurement).
 
 ### Phase 2: Single-model comparison
 

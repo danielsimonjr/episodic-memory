@@ -1,6 +1,6 @@
 # now — next 1-3 months
 
-> **As of 2026-05-18.** Concrete deliverables with definition-of-done.
+> **As of 2026-12-09.** Concrete deliverables with definition-of-done.
 > Status markers per [README.md § Status conventions](README.md).
 
 Items here are either shipped on the fork (📦) or actively queued (📋).
@@ -12,7 +12,7 @@ section after the next cut.
 ## Recently shipped (last 30 days, fork-only)
 
 ### 📦 Self-improving memory (Recursa) — archive-graded eval harness + learner
-**Shipped:** 2026-11-06
+**Shipped:** 2026-11-06 (Tasks 0–11, see `CHANGELOG.md` [1.7.0] and `todo.md` § Latest shipped)
 
 The archive can now grade itself. `learn tasks` builds `locate` / `recall` / `when` / `multi` questions
 from deterministically sampled exchanges at three tiers, stratifies them 60/40 into `train` and a held-out
@@ -36,101 +36,67 @@ held-out final evaluation, `learn approve` with a diff, skill export, and a `doc
 flag on by default on this machine.
 
 ### 📦 Plugin install hardening for Windows clean machines
-**Shipped:** 2026-05-18 (commit `443db0e`)
+**Shipped:** 2026-05-18 (commit `443db0e`; extended through `src/deps-health.ts`, `cli/ensure-deps.js` through 1.17.0)
 
 The plugin's first-run install workflow couldn't recover from two
 common failure modes on Windows: partial `node_modules` extracts and
 the `@huggingface/transformers` → `onnxruntime-common` hoist gap. Both
 manifested as `× failed` in `/mcp` with `ERR_MODULE_NOT_FOUND` and
-required manual `npm install` recovery. Fork now self-heals.
+required manual `npm install` recovery. Fork now self-heals (sentinel
+files, binding repair, install-failure markers, repair lock).
 
-Filed upstream as obra/episodic-memory#95.
+Filed upstream as obra/episodic-memory#95 (upstream equivalents merged in v1.4.2).
 
 ### 📦 Housekeeping audit: 4 fixes (security + Windows + stdio + tests)
 **Shipped:** 2026-05-18 (commit `6cadc20`)
 
 Single audit pass against v1.4.1 base:
-- **Security:** `read` MCP tool path traversal closed (was: any file Node can read; now: archive-confined `.jsonl` only)
+- **Security:** `read` MCP tool path traversal closed (was: any file Node can read; now: archive-confined `.jsonl` only) — later extended in `src/archive-path.ts` (realpath, size cap)
 - **Windows:** `parseConversationFile` was returning `project='unknown'` for every conversation indexed on Windows due to literal `/`-split — fixed with `path.basename(path.dirname(filePath))`
 - **stdio:** 5 `console.log` calls in `db.ts` migrations were corrupting MCP JSON-RPC on upgrade — switched to `console.error`
-- **Tests:** Added `safeRmSync` helper to handle Windows SQLite WAL cleanup race; wired into 3 affected test files
+- **Tests:** Added `safeRmSync` helper to handle Windows SQLite WAL cleanup race; wired into affected test files
 
 Net: 6 more tests pass, 0 regressions, 0 npm vulnerabilities, 0 hardcoded secrets / SQL injection / eval / unsafe exec found in the codebase.
+
+### 📦 SessionStart sync failures should not be silent (upstream issue #94)
+**Shipped:** v1.8.x — `cli/sync-hook.js` records hook/sync failures to `sync-errors.log`; hook always exits 0.
+
+**Evidence:** `cli/sync-hook.js`, `src/logging.ts` (`syncErrorsLogPath`), `test/sync-hook-logging.test.ts`, `CHANGELOG.md` (SessionStart hook failures logged).
+
+### 📦 `doctor` Windows / install diagnostics
+**Shipped:** v1.8.x+ — default `episodic-memory doctor` and `doctor --json`.
+
+**Evidence:** `src/doctor.ts`, `src/doctor-cli.ts`, `test/doctor.test.ts`, `test/codex-doctor.test.ts`; reports config/archive/index paths, DB size and row counts, `EMBEDDING_VERSION` drift/stale rows, recent `sync-errors.log` lines, plugin `node_modules` sentinel health, embedding model state, Recursa learn section.
+
+**Not shipped (still Theme 1 / observability):** `doctor install` subcommand, `doctor sync` / `doctor search` / `doctor embed` targeted diagnostics.
+
+### 📦 Search-result summary visibility (upstream issue #74)
+**Shipped:** v1.8.x — summaries included in search markdown, MCP JSON, and multi-concept paths by default.
+
+**Evidence:** `src/search.ts` (`EPISODIC_MEMORY_INCLUDE_SUMMARY`, default on), `test/search-with-summary.test.ts`, `test/e2e/env-flags.test.ts`, `CHANGELOG.md` [1.8.0] search results include conversation summaries.
+
+### 📦 Test stability: cold embedding / hook timeouts
+**Shipped:** 2026-06-23 follow-up + ongoing (`vitest.config.ts`, `test/global-setup.ts`)
+
+`integration.test.ts` and related suites no longer flake on cold embedder load: model pre-warm in `beforeAll` / `global-setup`, `hookTimeout: 30000`, repair re-index test at 60s.
+
+**Evidence:** `vitest.config.ts`, `test/global-setup.ts`, `CHANGELOG.md` (test suite no longer flaky on cold/contended machines), `CLAUDE.md` § Current test state.
 
 ---
 
 ## Queued (1-3 months)
 
 ### 📋 Upstream sync after first batch of obra merges
-**Owner:** the maintainer · **ETA:** depends on obra · **Tracking:** [#95](https://github.com/obra/episodic-memory/issues/95)
+**Owner:** the maintainer · **ETA:** depends on obra · **Tracking:** [#95](https://github.com/obra/episodic-memory/issues/95) (closed upstream; fork divergence is broader than the original four patches)
 
-Once obra merges any of the 4 audit fixes (or ships equivalents), drop
-the locally-redundant patches and re-build/test. The merge dance is
-documented in `CLAUDE.md` § Upstream sync workflow.
+The fork has triaged obra v1.4.2–v1.6.0+ in `upstream-triage.md` and ported most fixes as individual PRs. Remaining: owner decisions (sidechain search, extra harnesses), optional upstream items, and ongoing merge hygiene — not a single "drop four patches" merge.
 
 **Definition of done:**
-- `git log --oneline main..upstream/main` is empty after merge
-- `npm test` still passes
-- `dist/` rebuilt + committed
-- Redundant fork patches reverted with commit message naming the upstream commit that obsoletes them
-- todo.md + CHANGELOG.md updated
-
-### 📋 Test stability: hook timeouts in integration.test.ts
-**Owner:** the maintainer · **ETA:** next session
-
-3-6 `beforeEach` hooks in `test/integration.test.ts` exceed the default
-10s timeout on Windows due to cold-start embedding model warm-up.
-Options:
-
-1. Bump per-file `hookTimeout` to 30s (cheap, addresses symptom)
-2. Pre-warm the embedding model in a module-level beforeAll (faster overall but couples tests)
-3. Mock the embedder for these tests (changes coverage shape)
-
-**Definition of done:**
-- Full suite passes ≥9/10 consecutive runs on Windows
-- No test takes >60s in isolation
-- CI documentation in CLAUDE.md updated with expected pass count
-
-### 📋 SessionStart sync failures should not be silent (upstream issue #94)
-**Owner:** the maintainer · **ETA:** ~2 weeks · **Tracking:** [obra#94](https://github.com/obra/episodic-memory/issues/94)
-
-The upstream hook runs `npm rebuild ... 2>/dev/null || true`, which swallows real install
-errors. This item applies to upstream only; the fork has no `npm rebuild` step. Two-part fix:
-1. Log to a known location (`~/.config/superpowers/sync-errors.log`) so failures are diagnosable
-2. Surface in `doctor` output so users know to look
-
-**Definition of done:**
-- Hook exits 0 always (no breaking other plugins) but writes error context to log
-- `doctor` reads + displays last 5 hook errors
-- `test/hooks.test.ts` extended with a failing-rebuild case
-- PR opened upstream
-
-### 📋 doctor command: Windows install diagnostics
-**Owner:** the maintainer · **ETA:** ~3 weeks
-
-Current `doctor` covers config dir + DB path + Claude CLI version. Add:
-- Plugin install path detection (which marketplace, which version)
-- `node_modules` health check (sentinel files, `onnxruntime-node` binding present)
-- DB size + row counts (sanity check)
-- Recent sync errors (from the log added in the previous task)
-- EMBEDDING_VERSION mismatch detection
-
-**Definition of done:**
-- `npx episodic-memory doctor` produces a structured report (markdown + optional `--json` flag)
-- `test/codex-doctor.test.ts`-style coverage extended
-- README mentions the diagnostic flow
-
-### 📋 Search-result summary visibility (upstream issue #74)
-**Owner:** community/the maintainer · **ETA:** flexible · **Tracking:** [obra#74](https://github.com/obra/episodic-memory/issues/74)
-
-When a conversation has a summary, search results currently return
-exchange snippets only. Including the summary in the result inline
-would dramatically improve LLM recall behavior.
-
-**Definition of done:**
-- Search results include summary when available, behind a feature flag (default: on)
-- New test `test/search-with-summary.test.ts`
-- PR opened upstream
+- `upstream-triage.md` reflects current fork behaviour
+- Full suite passes after each upstream cherry-pick or selective merge
+- `dist/` rebuilt + committed when upstream touches runtime
+- Redundant fork-only code reverted when upstream ships equivalents
+- `todo.md` + `CHANGELOG.md` updated
 
 ---
 
@@ -139,13 +105,13 @@ would dramatically improve LLM recall behavior.
 | Item | Status | Notes |
 |---|---|---|
 | Self-improving memory (Recursa) | 📦 shipped | flag off; owner smoke + install check pending |
-| Plugin install hardening | 📦 shipped | `443db0e`, upstream PR pending |
-| Housekeeping audit (4 fixes) | 📦 shipped | `6cadc20`, upstream PR pending |
-| Upstream sync (post-merges) | 📋 queued | Depends on obra |
-| integration.test.ts hook timeouts | 📋 queued | Started next session |
-| SessionStart silent-fail (#94) | 📦 shipped | `cli/sync-hook.js` + `sync-errors.log` + doctor |
-| doctor Windows diagnostics | 📦 shipped | default `doctor` + `--json` |
-| Search summary visibility (#74) | 📦 shipped | default on; env flag |
+| Plugin install hardening | 📦 shipped | `443db0e` + deps-health evolution |
+| Housekeeping audit (4 fixes) | 📦 shipped | `6cadc20` |
+| SessionStart silent-fail (#94) | 📦 shipped | `sync-errors.log` + `cli/sync-hook.js` |
+| doctor (default + `--json`) | 📦 shipped | no `doctor install` yet |
+| Search summary visibility (#74) | 📦 shipped | default on; `EPISODIC_MEMORY_INCLUDE_SUMMARY=0` |
+| Test hook / embedding timeouts | 📦 shipped | pre-warm + `hookTimeout: 30000` |
+| Upstream sync / port hygiene | 📋 queued | see `upstream-triage.md` |
 
 ## What's NOT in `now`
 
@@ -153,7 +119,7 @@ would dramatically improve LLM recall behavior.
 
 - LEANN integration (#46) — too speculative for `now`, see `next.md`
 - AWS Bedrock support (#44) — fork doesn't need it; track upstream
-- Embedding model swap — bigger lift, see `next.md`
+- Embedding model swap beyond current bge-small — see `next.md` (ORT-direct path 📦 shipped)
 - Multi-machine sync — `later.md`
 
 ## See also

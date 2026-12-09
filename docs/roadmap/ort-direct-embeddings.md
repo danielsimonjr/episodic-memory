@@ -1,5 +1,7 @@
 # Plan: embed with onnxruntime-node directly
 
+> **Status: 📦 shipped on `main`.** Implemented per this plan (`src/embedding-model.ts`, `src/embeddings.ts`; `@huggingface/transformers` removed). Evidence: `test/embedding-parity.test.ts`, `todo.md` row "Run the embedding model with onnxruntime-node directly", `dependency-minimization.md` §8a.
+
 ## Goal
 
 Remove `@huggingface/transformers` from the runtime. `src/embeddings.ts` tokenizes with `@huggingface/tokenizers` and runs the model with `onnxruntime-node`. The plan also fixes these defects:

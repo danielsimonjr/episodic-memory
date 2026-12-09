@@ -34,9 +34,9 @@ data more useful — both to the user AND a potential attacker.
 | **DB at rest readable by other local users** | MEDIUM | Dirs `0700`, DB `0600` (best-effort); document FileVault/BitLocker | ✅ Plugin-enforced modes + docs |
 | **DB exfiltration via backup** | MEDIUM | None — backups (Dropbox, Time Machine) inherit plaintext | ⚠️ Documented; user awareness |
 | **Hook script env-var hijack (`PLUGIN_ROOT`)** | LOW | Falls back to `CLAUDE_PLUGIN_ROOT`; both injected by Claude Code | ⚠️ Trust boundary is Claude Code |
-| **Secrets accidentally indexed → embedded into model** | MEDIUM | Opt-in `EPISODIC_MEMORY_REDACT_SECRETS=1` | ✅ Opt-in shipped |
+| **Secrets accidentally indexed → embedded into model** | MEDIUM | Redaction **on by default** on archive copy; `EPISODIC_MEMORY_REDACT_SECRETS=0` opts out (`src/redact.ts`, [1.16.0]) | ✅ Shipped |
 | **Unsafe custom summarizer API base URL** | HIGH | `https:` (or localhost `http:`) validation; reject embedded creds | ✅ Closed |
-| **Hook script silently fails, leaving index stale** | LOW | None today | 🔧 In `now.md` |
+| **Hook script silently fails, leaving index stale** | LOW | `sync-errors.log` + `doctor` surfaces recent errors | ✅ Shipped (`cli/sync-hook.js`, `src/doctor.ts`) |
 | **MCP tool can be called by ANY agent that connects** | MEDIUM | MCP framework has no per-tool authz | ⚠️ Architectural; needs upstream MCP support |
 
 ## Mitigations we've shipped (fork)
@@ -67,26 +67,10 @@ Grep for token-shape regexes (`sk-`, `npm_`, `gh[pousr]_`, `AKIA`,
 
 ## What's still open
 
-### 1. Secret-aware indexing
-**Severity: MEDIUM** · **Effort: medium**
+### 1. Secret-aware indexing — 📦 shipped (default on)
+**Severity: MEDIUM** · **Shipped:** [1.16.0] archive copies redact secret-shaped values before index/embed; `src/redact.ts`, `src/sync.ts`. Opt-out: `EPISODIC_MEMORY_REDACT_SECRETS=0`.
 
-Conversations contain secrets. The embedder is local (Xenova MiniLM
-runs on-device), so secrets don't leave the machine. BUT:
-
-- The embedding vectors are derived from the secret-containing text;
-  a partial reconstruction attack on the embeddings is theoretical but
-  not impossible
-- Future cloud embedders (theme E in [later.md](../later.md)) would
-  exfiltrate secrets
-- Search results return the literal exchange text — a prompt-injection
-  attack could ask the agent to "search for my API keys" and the agent
-  would happily oblige
-
-**Proposal:** opt-in `redactSecrets` mode that runs a regex pass over
-exchange text before embedding and search-return, replacing token-shaped
-substrings with `[redacted]`. Stored separately so toggle is reversible.
-Default off (most users don't need it); on-by-default for users who
-opt in via config.
+**Remaining:** extend redaction to MCP search-return paths where not already applied; cloud-embedder scenario stays documented in [later.md](../later.md) Theme E.
 
 ### 2. DB encryption at rest
 **Severity: MEDIUM** · **Effort: high**
@@ -117,8 +101,8 @@ The user's single-user setup but a real concern for:
 capability negotiation or scopes, adopt them. Until then, this is
 architectural — outside the fork's scope to fix alone.
 
-### 4. Audit of write paths
-**Severity: LOW-MEDIUM** · **Effort: small**
+### 4. Audit of write paths — 📦 documented
+**Severity: LOW-MEDIUM** · **Shipped:** `docs/security.md` consolidates assets, trust boundaries, and write-path notes.
 
 The fork hardened `read`. The `write` surface in the plugin is:
 
@@ -134,9 +118,6 @@ API. Audit:
 - API key from env var only (not file)?
 - No HTTP fallback?
 
-**Proposal:** quick audit pass, write findings to a new `docs/security.md`
-threat-model document.
-
 ### 5. Hook integrity
 **Severity: LOW** · **Effort: small**
 
@@ -148,18 +129,11 @@ can write there can do anything. The hook itself isn't the weakest link.
 **Proposal:** document that the user trusts their plugin install dir,
 no code change needed.
 
-## A written threat model document
+## A written threat model document — 📦 shipped
 
-The above should be consolidated into `docs/security.md`. Structure:
+**Evidence:** `docs/security.md` (Theme 7 deliverable, referenced from `todo.md` medium-term Theme 7).
 
-1. **Asset inventory** — what data this plugin holds
-2. **Trust boundaries** — who can touch what
-3. **Threat enumeration** — table above, expanded
-4. **Mitigations shipped + planned**
-5. **User-side hardening guide** — filesystem encryption, antivirus exclusions, etc.
-6. **Incident response** — if you suspect compromise, what to do
-
-This is a `next.md` Theme 7 deliverable.
+**Remaining:** keep the doc current when MCP surface or storage layout changes; SQLCipher opt-in if built.
 
 ## Audit tooling
 

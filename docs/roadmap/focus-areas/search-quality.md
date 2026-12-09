@@ -40,50 +40,19 @@ results (with L2 distance)       results (no relevance score)
 
 ## What's lossy today
 
-### 1. Summary-blind results (upstream issue #74)
+### 1. Summary-blind results (upstream issue #74) — 📦 shipped
 
-When a conversation has a summary (most do, after the sync flow runs),
-the summary captures the high-level shape better than any individual
-exchange snippet. But the search result returns exchange snippets only,
-ignoring summaries.
+**Shipped:** summaries appear in search markdown, MCP JSON, and multi-concept output by default.
 
-**Impact:** the agent receives a less-useful result. If it then calls
-`read` to get the full conversation (1000+ tokens), it's wasted
-context.
+**Evidence:** `src/search.ts` (`includeSummariesInResults`, `EPISODIC_MEMORY_INCLUDE_SUMMARY`, default on), `test/search-with-summary.test.ts`, `CHANGELOG.md` (search results include conversation summaries).
 
-**Fix:** include the summary in the search result inline. Schema change
-in the `ConversationExchange` returned by `search`:
+**Remaining (not shipped):** optional `summaryWordCount` field; summary-level embeddings for ranking.
 
-```ts
-interface ConversationExchange {
-  // ... existing fields ...
-  summary?: string;        // NEW: the summary if it exists for this conversation
-  summaryWordCount?: number; // NEW: for budget-aware agents
-}
-```
+### 2. Text-branch relevance — 📦 FTS5 shipped; LIKE fallback remains
 
-`searchConversations` already reads summaries opportunistically (see
-`src/search.ts:214`). Just expose them in the return value.
+**Shipped:** text mode prefers FTS5 on `exchanges_fts` (`src/db.ts`, `src/search.ts`, `src/fts-query.ts`); multi-word queries use per-word AND (`toFtsQuery`, ported from upstream `4248fe3`).
 
-**Risk:** larger response sizes. Mitigation: optional `includeSummary`
-parameter, default true; agents can opt out for token-tight contexts.
-
-### 2. Text-branch has no relevance score
-
-The text branch uses `LIKE '%query%'` which is binary — matches or
-doesn't. No scoring. When merged with the vector branch's continuous
-score, text-branch results either dominate (one match wins) or are
-ignored (many matches all tied).
-
-**Fix:** use SQLite FTS5 (full-text search extension) instead of LIKE.
-Provides BM25 scoring out of the box.
-
-**Migration cost:** a new virtual table `fts_exchanges` mirroring
-`exchanges.user_message + assistant_message`. Sync rewrites to maintain
-both tables. Schema migration via `migrateSchema`.
-
-**Recall lift:** moderate; matters most for keyword queries where the
-vector branch underperforms.
+**Remaining:** tighten score fusion when FTS and vector disagree; retire phrase-only `buildFtsMatchQuery` legacy paths where still used.
 
 ### 3. Score fusion is naive
 
@@ -172,7 +141,7 @@ Suggested experiment order (each runs against that eval set):
 1. **Baseline** — current code, current model: `learn tasks`, then
    `learn solve --split train` and `learn solve --split test` for the two
    numbers every later change is compared against
-2. **+ Summary visibility** — should be +3-5 points recall@5
+2. **+ Summary visibility** — 📦 shipped; measure lift on `learn` harness when ready
 3. **+ FTS5 + RRF fusion** — should be +2-5 points recall@5 on
    keyword-shaped queries; might hurt semantic-shaped ones
 4. **+ Time-decay (opt-in)** — measure separately; likely small but

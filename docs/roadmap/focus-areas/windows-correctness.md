@@ -53,17 +53,9 @@ look for unguarded reads.
 
 **Likely fix:** audit + add explicit `'utf-8'` everywhere.
 
-### 3. CRLF line endings
+### 3. CRLF line endings — 📦 mitigated
 
-The user's git config converts LF↔CRLF on checkout. After `npm run build`,
-~40 dist files show as "modified" with line-ending-only diffs. That
-pollutes `git status` and risks polluting commits.
-
-**To investigate:** Add `.gitattributes` setting `dist/* text eol=lf`
-to force LF on dist files regardless of platform.
-
-**Likely fix:** ship the `.gitattributes` change, normalize the repo,
-document in CLAUDE.md.
+**Shipped:** `.gitattributes` (`* text=auto eol=lf`) + `"newLine": "lf"` in tsconfig (`5dd7e3d`, `todo.md`). Windows builds may still show line-ending noise in `dist/`; stage dist files explicitly per `CLAUDE.md`.
 
 ### 4. File-locking races
 
@@ -101,14 +93,12 @@ up in `parser.test.ts` until we fixed it). But:
 
 - CI runs upstream's tests on Linux only
 - The fork has no CI yet (it's a personal project)
-- The flaky Hook timeouts in `integration.test.ts` mask real
-  Windows-specific regressions in the suite output
+- Hook timeouts from cold embedder were addressed (📦 pre-warm + `hookTimeout: 30000`)
 
 **Goal:** Make Windows test reliability ≥99% so a Windows regression
 stands out. Concrete steps:
 
-1. Pre-warm the embedding model before integration tests (fixes Hook
-   timeout flake)
+1. 📦 Pre-warm the embedding model before integration tests (`test/global-setup.ts`, `vitest.config.ts`)
 2. Add a Windows-specific test marker (`describe.skipIf(process.platform !== 'win32')`)
    for tests that exercise platform-specific code paths
 3. Eventually: GitHub Actions CI matrix with Windows + macOS + Linux

@@ -21,6 +21,7 @@ export const SOLVER_ANSWER_FORMAT = [
 ];
 const CITATION_RULES = [
     'Cite an address you actually saw in a tool result. Never guess a path, a line range or a date.',
+    'The read tool prints "line N" after each message heading. For lines, cite the line of the user message that starts the exchange you found through the line of its last reply.',
     'If you cannot find the conversation, say so plainly instead of inventing an address.',
     'You have read-only tools: search, read, digest and skills. Nothing else is available, and nothing you write changes anything.',
 ];

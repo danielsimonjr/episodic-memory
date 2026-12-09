@@ -14,15 +14,23 @@ import { escapeHtml, markdownToHtml } from './markdown-html.js';
  * @param endLine the last line to format, 1-indexed and inclusive. The default is the last line.
  */
 export function formatConversationAsMarkdown(jsonl, startLine, endLine) {
-    const allLines = jsonl.trim().split('\n').filter(line => line.trim());
-    // Apply line range if specified (1-indexed, inclusive)
-    const lines = startLine !== undefined || endLine !== undefined
-        ? allLines.slice(startLine !== undefined ? startLine - 1 : 0, endLine !== undefined ? endLine : undefined)
-        : allLines;
+    // Number the lines as the parser numbers exchanges: every line of the file counts, blank or not,
+    // from 1. The window and the printed line numbers then match the line ranges of the index.
+    const numbered = jsonl
+        .split('\n')
+        .map((text, index) => ({ text, line: index + 1 }))
+        .slice(startLine !== undefined ? startLine - 1 : 0, endLine !== undefined ? endLine : undefined)
+        .filter(entry => entry.text.trim());
+    const lines = numbered.map(entry => entry.text);
+    const lineOf = new Map();
     if (isCodexRollout(lines)) {
         return formatCodexConversationAsMarkdown(lines);
     }
-    const allMessages = lines.map(line => JSON.parse(line));
+    const allMessages = numbered.map(entry => {
+        const parsed = JSON.parse(entry.text);
+        lineOf.set(parsed, entry.line);
+        return parsed;
+    });
     // Filter out system messages and messages with no content
     const messages = allMessages.filter(msg => {
         if (msg.type !== 'user' && msg.type !== 'assistant')
@@ -95,7 +103,7 @@ export function formatConversationAsMarkdown(jsonl, startLine, endLine) {
         else {
             roleLabel = msg.type === 'user' ? 'User' : 'Agent';
         }
-        output += `### **${roleLabel}** (${timestamp}) {#${messageId}}\n\n`;
+        output += `### **${roleLabel}** (${timestamp}) {#${messageId}} · line ${lineOf.get(msg)}\n\n`;
         if (msg.type === 'user') {
             // Handle tool results
             if (msg.toolUseResult) {

@@ -545,7 +545,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 504
+      "loc": 505
     },
     {
       "file": "src/learn/report.ts",
@@ -769,7 +769,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1014
+      "loc": 1018
     },
     {
       "file": "src/sqlite.ts",
@@ -2078,7 +2078,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 353
+      "loc": 380
     },
     {
       "file": "test/sqlite-adapter.test.ts",

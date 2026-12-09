@@ -2706,15 +2706,17 @@ __export(show_exports, {
   formatConversationAsMarkdown: () => formatConversationAsMarkdown
 });
 function formatConversationAsMarkdown(jsonl, startLine, endLine) {
-  const allLines = jsonl.trim().split("\n").filter((line) => line.trim());
-  const lines = startLine !== void 0 || endLine !== void 0 ? allLines.slice(
-    startLine !== void 0 ? startLine - 1 : 0,
-    endLine !== void 0 ? endLine : void 0
-  ) : allLines;
+  const numbered = jsonl.split("\n").map((text, index) => ({ text, line: index + 1 })).slice(startLine !== void 0 ? startLine - 1 : 0, endLine !== void 0 ? endLine : void 0).filter((entry) => entry.text.trim());
+  const lines = numbered.map((entry) => entry.text);
+  const lineOf = /* @__PURE__ */ new Map();
   if (isCodexRollout(lines)) {
     return formatCodexConversationAsMarkdown(lines);
   }
-  const allMessages = lines.map((line) => JSON.parse(line));
+  const allMessages = numbered.map((entry) => {
+    const parsed = JSON.parse(entry.text);
+    lineOf.set(parsed, entry.line);
+    return parsed;
+  });
   const messages = allMessages.filter((msg) => {
     if (msg.type !== "user" && msg.type !== "assistant") return false;
     if (!msg.timestamp) return false;
@@ -2784,7 +2786,7 @@ function formatConversationAsMarkdown(jsonl, startLine, endLine) {
     } else {
       roleLabel = msg.type === "user" ? "User" : "Agent";
     }
-    output2 += `### **${roleLabel}** (${timestamp}) {#${messageId}}
+    output2 += `### **${roleLabel}** (${timestamp}) {#${messageId}} \xB7 line ${lineOf.get(msg)}
 
 `;
     if (msg.type === "user") {

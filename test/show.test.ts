@@ -351,3 +351,30 @@ describe('show command - HTML formatting', () => {
     expect(html).toContain('&lt;b&gt;literal markup&lt;/b&gt;');
   });
 });
+
+describe('formatConversationAsMarkdown line numbers', () => {
+  const msg = (type: 'user' | 'assistant', uuid: string, text: string) =>
+    JSON.stringify({
+      type,
+      uuid,
+      timestamp: '2026-01-01T00:00:00.000Z',
+      message: { role: type, content: text },
+    });
+
+  it('prints the file line of each message, as the index numbers exchanges', () => {
+    // Line 2 is blank: the index counts it, so the third message is on line 3.
+    const jsonl = [msg('user', 'u1', 'first'), '', msg('assistant', 'a1', 'second'), msg('user', 'u2', 'third')].join('\n');
+    const markdown = formatConversationAsMarkdown(jsonl);
+    expect(markdown).toContain('{#u1} · line 1');
+    expect(markdown).toContain('{#a1} · line 3');
+    expect(markdown).toContain('{#u2} · line 4');
+  });
+
+  it('slices by file line, so a window starts at the line it names', () => {
+    const jsonl = [msg('user', 'u1', 'first'), '', msg('assistant', 'a1', 'second'), msg('user', 'u2', 'third')].join('\n');
+    const markdown = formatConversationAsMarkdown(jsonl, 3, 3);
+    expect(markdown).toContain('{#a1} · line 3');
+    expect(markdown).not.toContain('{#u1}');
+    expect(markdown).not.toContain('{#u2}');
+  });
+});

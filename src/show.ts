@@ -38,21 +38,25 @@ interface ConversationMessage {
  * @param endLine the last line to format, 1-indexed and inclusive. The default is the last line.
  */
 export function formatConversationAsMarkdown(jsonl: string, startLine?: number, endLine?: number): string {
-  const allLines = jsonl.trim().split('\n').filter(line => line.trim());
-
-  // Apply line range if specified (1-indexed, inclusive)
-  const lines = startLine !== undefined || endLine !== undefined
-    ? allLines.slice(
-        startLine !== undefined ? startLine - 1 : 0,
-        endLine !== undefined ? endLine : undefined
-      )
-    : allLines;
+  // Number the lines as the parser numbers exchanges: every line of the file counts, blank or not,
+  // from 1. The window and the printed line numbers then match the line ranges of the index.
+  const numbered = jsonl
+    .split('\n')
+    .map((text, index) => ({ text, line: index + 1 }))
+    .slice(startLine !== undefined ? startLine - 1 : 0, endLine !== undefined ? endLine : undefined)
+    .filter(entry => entry.text.trim());
+  const lines = numbered.map(entry => entry.text);
+  const lineOf = new Map<ConversationMessage, number>();
 
   if (isCodexRollout(lines)) {
     return formatCodexConversationAsMarkdown(lines);
   }
 
-  const allMessages: ConversationMessage[] = lines.map(line => JSON.parse(line));
+  const allMessages: ConversationMessage[] = numbered.map(entry => {
+    const parsed: ConversationMessage = JSON.parse(entry.text);
+    lineOf.set(parsed, entry.line);
+    return parsed;
+  });
 
   // Filter out system messages and messages with no content
   const messages = allMessages.filter(msg => {
@@ -130,7 +134,7 @@ export function formatConversationAsMarkdown(jsonl: string, startLine?: number, 
       roleLabel = msg.type === 'user' ? 'User' : 'Agent';
     }
 
-    output += `### **${roleLabel}** (${timestamp}) {#${messageId}}\n\n`;
+    output += `### **${roleLabel}** (${timestamp}) {#${messageId}} · line ${lineOf.get(msg)}\n\n`;
 
     if (msg.type === 'user') {
       // Handle tool results

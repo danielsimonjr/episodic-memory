@@ -119,7 +119,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/learn/learning-store.ts` | episodic-memory | src | test-only | 123 |
 | `src/learn/pii-redactor.ts` | episodic-memory | src | reachable | 60 |
 | `src/learn/prng.ts` | episodic-memory | src | test-only | 25 |
-| `src/learn/prompts.ts` | episodic-memory | src | test-only | 504 |
+| `src/learn/prompts.ts` | episodic-memory | src | test-only | 505 |
 | `src/learn/report.ts` | episodic-memory | src | test-only | 317 |
 | `src/learn/sdk-tools.ts` | episodic-memory | src | test-only | 291 |
 | `src/learn/semaphore.ts` | episodic-memory | src | test-only | 163 |
@@ -151,7 +151,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/search-cli.ts` | episodic-memory | src | orphan | 137 |
 | `src/search.ts` | episodic-memory | src | reachable | 639 |
 | `src/show-cli.ts` | episodic-memory | src | orphan | 67 |
-| `src/show.ts` | episodic-memory | src | reachable | 1014 |
+| `src/show.ts` | episodic-memory | src | reachable | 1018 |
 | `src/sqlite.ts` | episodic-memory | src | reachable | 357 |
 | `src/stats-cli.ts` | episodic-memory | src | orphan | 36 |
 | `src/stats.ts` | episodic-memory | src | test-only | 190 |
@@ -338,7 +338,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/search-with-summary.test.ts` | (root) | tests | test | 107 |
 | `test/security-speed-helpers.test.ts` | (root) | tests | test | 71 |
 | `test/setup-env.ts` | (root) | tests | test | 27 |
-| `test/show.test.ts` | (root) | tests | test | 353 |
+| `test/show.test.ts` | (root) | tests | test | 380 |
 | `test/sqlite-adapter.test.ts` | (root) | tests | test | 356 |
 | `test/stats-format.test.ts` | (root) | tests | test | 29 |
 | `test/stats.test.ts` | (root) | tests | test | 165 |

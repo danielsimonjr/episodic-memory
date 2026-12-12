@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.19.5] - 2026-12-12
+
 ### Fixed
 
 - `read`: an `archive_path` stored before the data dir moved or was copied now resolves. The index stores absolute archive paths, so every read of a moved or copied `EPISODIC_MEMORY_CONFIG_DIR` failed with "Path is outside the conversation archive". A path outside the archive that has a segment equal to the archive folder name now maps the part after that segment into the current archive. The path then passes the same confinement checks, so traversal and symlink escapes stay refused. No migration is needed.

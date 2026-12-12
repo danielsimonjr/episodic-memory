@@ -28,6 +28,29 @@ function normalizeForCompare(p) {
     return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
 }
 /**
+ * Map a stored absolute path from an earlier archive location into the current archive.
+ *
+ * The index stores absolute archive paths. After the data dir moves or is copied, those paths name
+ * the old location. When `resolved` is outside the archive and has a path segment equal to the
+ * archive folder name, the function joins the part after the last such segment to `archiveRoot`.
+ * Otherwise it returns `resolved` unchanged. The caller still runs every confinement check on the
+ * result, so the mapping cannot widen what a read can reach.
+ */
+function rebaseIntoArchive(resolved, archiveRoot, archiveNorm) {
+    const norm = normalizeForCompare(resolved);
+    if (norm === archiveNorm || norm.startsWith(archiveNorm + path.sep))
+        return resolved;
+    const win = process.platform === 'win32';
+    const base = path.basename(archiveRoot);
+    const name = win ? base.toLowerCase() : base;
+    const parts = resolved.split(path.sep);
+    const cmp = win ? parts.map((p) => p.toLowerCase()) : parts;
+    const at = cmp.lastIndexOf(name);
+    if (at < 0 || at === parts.length - 1)
+        return resolved;
+    return path.join(archiveRoot, ...parts.slice(at + 1));
+}
+/**
  * Resolve a candidate path to a real path that is guaranteed to lie inside the conversation archive.
  *
  * The returned path also ends in `.jsonl`. The function rejects path traversal, symlink escapes,
@@ -47,8 +70,8 @@ export function resolveArchiveJsonlPath(candidatePath) {
     }
     // Lexical resolve first so missing files still get a clear "outside archive"
     // error when the path clearly escapes, before we hit realpath ENOENT.
-    const lexical = path.resolve(candidatePath);
     const archiveNorm = normalizeForCompare(archiveReal);
+    const lexical = rebaseIntoArchive(path.resolve(candidatePath), archiveRoot, archiveNorm);
     const lexicalNorm = normalizeForCompare(lexical);
     const lexicalInside = lexicalNorm === archiveNorm ||
         lexicalNorm.startsWith(archiveNorm + path.sep);

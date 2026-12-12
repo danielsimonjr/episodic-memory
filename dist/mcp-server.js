@@ -1162,6 +1162,18 @@ function normalizeForCompare(p) {
   const resolved = path4.resolve(p);
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
 }
+function rebaseIntoArchive(resolved, archiveRoot, archiveNorm) {
+  const norm = normalizeForCompare(resolved);
+  if (norm === archiveNorm || norm.startsWith(archiveNorm + path4.sep)) return resolved;
+  const win = process.platform === "win32";
+  const base = path4.basename(archiveRoot);
+  const name = win ? base.toLowerCase() : base;
+  const parts = resolved.split(path4.sep);
+  const cmp = win ? parts.map((p) => p.toLowerCase()) : parts;
+  const at2 = cmp.lastIndexOf(name);
+  if (at2 < 0 || at2 === parts.length - 1) return resolved;
+  return path4.join(archiveRoot, ...parts.slice(at2 + 1));
+}
 function resolveArchiveJsonlPath(candidatePath) {
   if (!candidatePath || typeof candidatePath !== "string") {
     throw new Error("Path is required");
@@ -1173,8 +1185,8 @@ function resolveArchiveJsonlPath(candidatePath) {
   } catch {
     throw new Error(`Archive directory is not accessible: ${archiveRoot}`);
   }
-  const lexical = path4.resolve(candidatePath);
   const archiveNorm = normalizeForCompare(archiveReal);
+  const lexical = rebaseIntoArchive(path4.resolve(candidatePath), archiveRoot, archiveNorm);
   const lexicalNorm = normalizeForCompare(lexical);
   const lexicalInside = lexicalNorm === archiveNorm || lexicalNorm.startsWith(archiveNorm + path4.sep);
   if (!lexicalInside) {

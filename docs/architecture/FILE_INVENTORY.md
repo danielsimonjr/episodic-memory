@@ -59,7 +59,7 @@ This report lists each source file that the map census finds, with a disposition
 | `scripts/generate-version.js` | (root) | tools | tool | 16 |
 | `scripts/parity-vectors.mjs` | (root) | tools | tool | 64 |
 | `src/api-endpoint.ts` | episodic-memory | src | reachable | 60 |
-| `src/archive-path.ts` | episodic-memory | src | reachable | 212 |
+| `src/archive-path.ts` | episodic-memory | src | reachable | 234 |
 | `src/backfill-cli.ts` | episodic-memory | src | orphan | 105 |
 | `src/backfill.ts` | episodic-memory | src | test-only | 164 |
 | `src/claude-bin.ts` | episodic-memory | src | reachable | 233 |
@@ -175,7 +175,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/allow-scripts-pin.test.ts` | (root) | tests | test | 15 |
 | `test/app-server-stdin-error.test.ts` | (root) | tests | test | 107 |
 | `test/archive-path-edges.test.ts` | (root) | tests | test | 67 |
-| `test/archive-path.test.ts` | (root) | tests | test | 132 |
+| `test/archive-path.test.ts` | (root) | tests | test | 156 |
 | `test/backfill-cli-gpu-reservation.test.ts` | (root) | tests | test | 51 |
 | `test/backfill-gpu-reservation.test.ts` | (root) | tests | test | 125 |
 | `test/backfill.test.ts` | (root) | tests | test | 122 |

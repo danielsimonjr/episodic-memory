@@ -125,7 +125,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 212
+      "loc": 234
     },
     {
       "file": "src/backfill-cli.ts",
@@ -937,7 +937,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 132
+      "loc": 156
     },
     {
       "file": "test/backfill-cli-gpu-reservation.test.ts",

@@ -94,6 +94,30 @@ describe('archive-path confinement', () => {
     expect(() => resolveArchiveJsonlPath(traversal)).toThrow(/outside the conversation archive/);
   });
 
+
+  describe('a stored path from a moved or copied data dir', () => {
+    it('resolves an absolute path from the old archive location into the current archive', () => {
+      const file = path.join(archiveDir, 'proj', 'session.jsonl');
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, '{"type":"user"}\n', 'utf-8');
+      const stored = path.join(testDir, 'old-home', 'data', path.basename(archiveDir), 'proj', 'session.jsonl');
+
+      const resolved = resolveArchiveJsonlPath(stored);
+      expect(path.normalize(resolved)).toBe(path.normalize(fs.realpathSync(file)));
+    });
+
+    it('still rejects an outside path that names no archive folder', () => {
+      const outside = path.join(outsideDir, 'secret.jsonl');
+      fs.writeFileSync(outside, 'secret\n', 'utf-8');
+      expect(() => resolveArchiveJsonlPath(outside)).toThrow(/outside the conversation archive/);
+    });
+
+    it('rejects a rebased path that climbs out of the archive', () => {
+      fs.writeFileSync(path.join(outsideDir, 'secret.jsonl'), 'secret\n', 'utf-8');
+      const stored = path.join(testDir, 'old', path.basename(archiveDir)) + path.sep + ['..', 'outside', 'secret.jsonl'].join(path.sep);
+      expect(() => resolveArchiveJsonlPath(stored)).toThrow(/outside the conversation archive/);
+    });
+  });
   describe('safeArchiveSummaryPath', () => {
     it('returns summary path when sidecar exists inside the archive', () => {
       const file = path.join(archiveDir, 'proj', 'session.jsonl');

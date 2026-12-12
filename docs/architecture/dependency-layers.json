@@ -1210,6 +1210,12 @@
             "imports": [
               "initDatabase"
             ]
+          },
+          {
+            "file": "./logging.js",
+            "imports": [
+              "logRunLine"
+            ]
           }
         ],
         "workspaceDependencies": [],
@@ -2325,6 +2331,12 @@
               "getIndexDir",
               "superpowersDirPath"
             ]
+          },
+          {
+            "file": "./priority.js",
+            "imports": [
+              "isBackgroundWorker"
+            ]
           }
         ],
         "workspaceDependencies": [],
@@ -2338,7 +2350,8 @@
           "getSyncLockPath",
           "rotateSyncLogIfNeeded",
           "formatLogLine",
-          "appendLogLine"
+          "appendLogLine",
+          "logRunLine"
         ],
         "functions": [
           "getLogDir",
@@ -2350,7 +2363,8 @@
           "getSyncLockPath",
           "rotateSyncLogIfNeeded",
           "formatLogLine",
-          "appendLogLine"
+          "appendLogLine",
+          "logRunLine"
         ]
       },
       "src/markdown-html.ts": {
@@ -3614,6 +3628,7 @@
             "file": "./logging.js",
             "imports": [
               "formatLogLine",
+              "logRunLine",
               "getSyncErrorsLogPath",
               "getSyncLogPath",
               "getSyncLockPath",
@@ -4069,6 +4084,12 @@
             "file": "./constants.js",
             "imports": [
               "topicsEnabled"
+            ]
+          },
+          {
+            "file": "./logging.js",
+            "imports": [
+              "logRunLine"
             ]
           },
           {

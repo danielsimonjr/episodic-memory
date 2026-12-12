@@ -13,14 +13,15 @@ This document provides a comprehensive dependency graph of all files, components
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Cli Dependencies](#cli-dependencies)
-3. [Root Dependencies](#root-dependencies)
-4. [Entry Dependencies](#entry-dependencies)
-5. [Learn Dependencies](#learn-dependencies)
-6. [Dependency Matrix](#dependency-matrix)
-7. [Circular Dependency Analysis](#circular-dependency-analysis)
-8. [Visual Dependency Graph](#visual-dependency-graph)
-9. [Summary Statistics](#summary-statistics)
+2. [Package Dependencies](#package-dependencies)
+3. [Cli Dependencies](#cli-dependencies)
+4. [Root Dependencies](#root-dependencies)
+5. [Entry Dependencies](#entry-dependencies)
+6. [Learn Dependencies](#learn-dependencies)
+7. [Dependency Matrix](#dependency-matrix)
+8. [Circular Dependency Analysis](#circular-dependency-analysis)
+9. [Visual Dependency Graph](#visual-dependency-graph)
+10. [Summary Statistics](#summary-statistics)
 
 ---
 
@@ -464,6 +465,7 @@ The codebase is organized into the following modules:
 | `./sqlite.js` | `Database` | Import (type-only) |
 | `./digest-job.js` | `digestEnabled, runDigest, DigestOptions, DigestResult` | Import |
 | `./db.js` | `initDatabase` | Import |
+| `./logging.js` | `logRunLine` | Import |
 
 **Exports:**
 - Functions: `runDigestPhase`
@@ -838,6 +840,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./paths.js` | `getSuperpowersDir, getIndexDir, superpowersDirPath` | Import |
+| `./priority.js` | `isBackgroundWorker` | Import |
 
 **Exports:**
 - Types: `LogLevel`
@@ -845,7 +848,7 @@ The codebase is organized into the following modules:
 
   ```text
   getLogDir, syncLogPath, syncErrorsLogPath, getSyncLogPath, getSyncErrorsLogPath, getLearnLogPath,
-  getSyncLockPath, rotateSyncLogIfNeeded, formatLogLine, appendLogLine
+  getSyncLockPath, rotateSyncLogIfNeeded, formatLogLine, appendLogLine, logRunLine
   ```
 
 
@@ -1302,7 +1305,7 @@ The codebase is organized into the following modules:
 | `./sync-banner.js` | `apiTokenReportLines, outageWarningLine, syncHeadline` | Import |
 | `./lockfile.js` | `acquireRefreshedLock, releaseLock` | Import |
 | `./priority.js` | `BACKGROUND_WORKER_ENV, lowerPriorityIfBackgroundWorker` | Import |
-| `./logging.js` | `formatLogLine, getSyncErrorsLogPath, getSyncLogPath, getSyncLockPath, rotateSyncLogIfNeeded` | Import |
+| `./logging.js` | `formatLogLine, logRunLine, getSyncErrorsLogPath, getSyncLogPath, getSyncLockPath, rotateSyncLogIfNeeded` | Import |
 | `./sync.js` | `*` | Import |
 | `./db.js` | `*` | Import |
 | `./embeddings.js` | `*` | Import |
@@ -1424,6 +1427,7 @@ The codebase is organized into the following modules:
 | `./sqlite.js` | `Database` | Import (type-only) |
 | `./reentrancy.js` | `shouldSkipReentrantSync` | Import |
 | `./constants.js` | `topicsEnabled` | Import |
+| `./logging.js` | `logRunLine` | Import |
 | `./topic-job.js` | `TopicOptions, TopicResult` | Import (type-only) |
 | `./topic-job.js` | `*` | Import |
 | `./db.js` | `*` | Import |
@@ -2336,11 +2340,11 @@ The codebase is organized into the following modules:
 | `src/learn/learned-block` | 6 files | 4 files |
 | `src/learn/skills-tool` | 8 files | 2 files |
 | `src/learn/tasks` | 8 files | 2 files |
+| `src/logging` | 2 files | 8 files |
 | `src/models` | 2 files | 8 files |
 | `src/index` | 9 files | 0 files |
 | `src/verify` | 8 files | 1 file |
 | `src/deferral` | 3 files | 5 files |
-| `src/derived-text` | 4 files | 4 files |
 
 ---
 
@@ -2442,14 +2446,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 348 |
+| Total Source Files | 349 |
 | Subsystems | 4 |
-| Total Lines of Code | 74222 |
-| Total Exports | 844 |
+| Total Lines of Code | 74328 |
+| Total Exports | 845 |
 | Total Re-exports | 9 |
 | Total Classes | 17 |
 | Total Interfaces | 173 |
-| Total Functions | 480 |
+| Total Functions | 481 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 118 |

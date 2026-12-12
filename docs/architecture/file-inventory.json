@@ -1,11 +1,11 @@
 {
-  "totalFiles": 348,
+  "totalFiles": 349,
   "byDisposition": {
-    "reachable": 56,
+    "reachable": 57,
     "build-entry": 4,
-    "test-only": 46,
+    "test-only": 45,
     "orphan": 15,
-    "test": 220,
+    "test": 221,
     "tool": 5,
     "config": 2,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "src": 121,
     "tools": 5,
-    "tests": 220,
+    "tests": 221,
     "config": 2
   },
   "byPackage": {
-    "(root)": 235,
+    "(root)": 236,
     "episodic-memory": 113
   },
   "files": [
@@ -251,7 +251,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 28
+      "loc": 29
     },
     {
       "file": "src/digest-prompts.ts",
@@ -622,7 +622,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 106
+      "loc": 123
     },
     {
       "file": "src/markdown-html.ts",
@@ -719,7 +719,7 @@
       "file": "src/priority.ts",
       "package": "episodic-memory",
       "area": "src",
-      "disposition": "test-only",
+      "disposition": "reachable",
       "loc": 46
     },
     {
@@ -818,7 +818,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "orphan",
-      "loc": 300
+      "loc": 305
     },
     {
       "file": "src/sync.ts",
@@ -853,7 +853,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 40
+      "loc": 42
     },
     {
       "file": "src/topic-prompts.ts",
@@ -2289,6 +2289,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 177
+    },
+    {
+      "file": "test/sync-run-log.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 81
     },
     {
       "file": "test/sync-session-id.test.ts",

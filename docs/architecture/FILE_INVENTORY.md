@@ -8,22 +8,22 @@ This report lists each source file that the map census finds, with a disposition
 
 **Language**: typescript
 
-**Total files**: 348
+**Total files**: 349
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 56 | A `src`-area file that an entry root reaches. |
-| `build-entry` | 4 | A `src`-area file that is an entry root, or an ambient `.d.ts` file that the compiler reads. |
-| `test-only` | 46 | A `src`-area file that only a test reaches. |
+| `reachable` | 57 | A `src`-area file that an entry root reaches. |
+| `build-entry` | 4 | A `src`-area file that is an entry root. |
+| `test-only` | 45 | A `src`-area file that only a test reaches. |
 | `orphan` | 15 | A `src`-area file that nothing reaches. Delete it, or wire it to a root. |
-| `test` | 220 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
+| `test` | 221 | A file in a `test/` or `tests/` folder, or a `*.test.ts` or `*.spec.ts` file. |
 | `tool` | 5 | A file in a `tools/` or `scripts/` folder outside `src/`. |
 | `config` | 2 | A `*.config.*` file of TypeScript or JavaScript. |
 | `example` | 0 | A file in `examples/` or `docs/`. |
 | `bench` | 0 | A file in `bench/` or `benchmarks/`, or a `*.bench.*` file. |
-| **Total** | **348** | |
+| **Total** | **349** | |
 
 ## Per-area counts
 
@@ -31,14 +31,14 @@ This report lists each source file that the map census finds, with a disposition
 | --- | --: |
 | `config` | 2 |
 | `src` | 121 |
-| `tests` | 220 |
+| `tests` | 221 |
 | `tools` | 5 |
 
 ## Per-package counts
 
 | Package | Files |
 | --- | --: |
-| `(root)` | 235 |
+| `(root)` | 236 |
 | `episodic-memory` | 113 |
 
 ## All files
@@ -77,7 +77,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/digest-db.ts` | episodic-memory | src | reachable | 259 |
 | `src/digest-inject.ts` | episodic-memory | src | reachable | 62 |
 | `src/digest-job.ts` | episodic-memory | src | test-only | 209 |
-| `src/digest-phase.ts` | episodic-memory | src | test-only | 28 |
+| `src/digest-phase.ts` | episodic-memory | src | test-only | 29 |
 | `src/digest-prompts.ts` | episodic-memory | src | test-only | 122 |
 | `src/digest-tool.ts` | episodic-memory | src | reachable | 68 |
 | `src/digest-validate.ts` | episodic-memory | src | reachable | 107 |
@@ -130,7 +130,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/learn/usage.ts` | episodic-memory | src | test-only | 112 |
 | `src/learn/validate.ts` | episodic-memory | src | test-only | 349 |
 | `src/lockfile.ts` | episodic-memory | src | reachable | 197 |
-| `src/logging.ts` | episodic-memory | src | reachable | 106 |
+| `src/logging.ts` | episodic-memory | src | reachable | 123 |
 | `src/markdown-html.ts` | episodic-memory | src | reachable | 1059 |
 | `src/mcp-auth.ts` | episodic-memory | src | reachable | 68 |
 | `src/mcp-schemas.ts` | episodic-memory | src | reachable | 274 |
@@ -144,7 +144,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/orphan-reaper.ts` | episodic-memory | src | test-only | 56 |
 | `src/parser.ts` | episodic-memory | src | reachable | 554 |
 | `src/paths.ts` | episodic-memory | src | reachable | 244 |
-| `src/priority.ts` | episodic-memory | src | test-only | 46 |
+| `src/priority.ts` | episodic-memory | src | reachable | 46 |
 | `src/prune.ts` | episodic-memory | src | reachable | 116 |
 | `src/redact.ts` | episodic-memory | src | reachable | 121 |
 | `src/reentrancy.ts` | episodic-memory | src | reachable | 25 |
@@ -158,12 +158,12 @@ This report lists each source file that the map census finds, with a disposition
 | `src/summarizer.ts` | episodic-memory | src | reachable | 935 |
 | `src/summary-sentinel.ts` | episodic-memory | src | reachable | 32 |
 | `src/sync-banner.ts` | episodic-memory | src | test-only | 65 |
-| `src/sync-cli.ts` | episodic-memory | src | orphan | 300 |
+| `src/sync-cli.ts` | episodic-memory | src | orphan | 305 |
 | `src/sync.ts` | episodic-memory | src | test-only | 659 |
 | `src/topic-db.ts` | episodic-memory | src | reachable | 521 |
 | `src/topic-format.ts` | episodic-memory | src | reachable | 514 |
 | `src/topic-job.ts` | episodic-memory | src | test-only | 310 |
-| `src/topic-phase.ts` | episodic-memory | src | test-only | 40 |
+| `src/topic-phase.ts` | episodic-memory | src | test-only | 42 |
 | `src/topic-prompts.ts` | episodic-memory | src | test-only | 306 |
 | `src/topic-time.ts` | episodic-memory | src | reachable | 42 |
 | `src/topic-tool.ts` | episodic-memory | src | reachable | 149 |
@@ -369,6 +369,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/sync-incremental-and-db.test.ts` | (root) | tests | test | 187 |
 | `test/sync-marker-scan.test.ts` | (root) | tests | test | 326 |
 | `test/sync-pending-and-legacy-retry.test.ts` | (root) | tests | test | 177 |
+| `test/sync-run-log.test.ts` | (root) | tests | test | 81 |
 | `test/sync-session-id.test.ts` | (root) | tests | test | 14 |
 | `test/sync-skip-summaries.test.ts` | (root) | tests | test | 91 |
 | `test/sync-summary-retry.test.ts` | (root) | tests | test | 110 |

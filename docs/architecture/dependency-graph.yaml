@@ -2,9 +2,9 @@ metadata:
   name: episodic-memory
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 348
+  totalFiles: 349
   totalModules: 4
-  totalExports: 844
+  totalExports: 845
 modules:
   src:
     cli/digest-hook.js:
@@ -559,6 +559,10 @@ modules:
         - file: src/db.ts
           imports:
             - initDatabase
+          typeOnly: false
+        - file: src/logging.ts
+          imports:
+            - logRunLine
           typeOnly: false
       exports:
         - runDigestPhase
@@ -2673,6 +2677,10 @@ modules:
             - getIndexDir
             - superpowersDirPath
           typeOnly: false
+        - file: src/priority.ts
+          imports:
+            - isBackgroundWorker
+          typeOnly: false
       exports:
         - LogLevel
         - getLogDir
@@ -2685,6 +2693,7 @@ modules:
         - rotateSyncLogIfNeeded
         - formatLogLine
         - appendLogLine
+        - logRunLine
     src/markdown-html.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -3336,6 +3345,7 @@ modules:
         - file: src/logging.ts
           imports:
             - formatLogLine
+            - logRunLine
             - getSyncErrorsLogPath
             - getSyncLogPath
             - getSyncLockPath
@@ -3615,6 +3625,10 @@ modules:
         - file: src/constants.ts
           imports:
             - topicsEnabled
+          typeOnly: false
+        - file: src/logging.ts
+          imports:
+            - logRunLine
           typeOnly: false
         - file: src/topic-job.ts
           imports:
@@ -8698,6 +8712,41 @@ modules:
             - '*'
           typeOnly: false
       exports: []
+    test/sync-run-log.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - fs
+        - os
+        - path
+      internalDependencies:
+        - file: src/db.ts
+          imports:
+            - initDatabase
+          typeOnly: false
+        - file: src/logging.ts
+          imports:
+            - logRunLine
+            - syncLogPath
+          typeOnly: false
+        - file: src/topic-phase.ts
+          imports:
+            - runTopicPhase
+          typeOnly: false
+        - file: src/digest-phase.ts
+          imports:
+            - runDigestPhase
+          typeOnly: false
+        - file: src/priority.ts
+          imports:
+            - BACKGROUND_WORKER_ENV
+          typeOnly: false
+        - file: test/test-utils.ts
+          imports:
+            - safeRmSync
+            - suppressConsole
+          typeOnly: false
+      exports: []
     test/sync-session-id.test.ts:
       externalDependencies:
         - vitest
@@ -9236,16 +9285,16 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 348
-  totalSourceFiles: 348
+  totalTypeScriptFiles: 349
+  totalSourceFiles: 349
   totalModules: 4
-  totalLinesOfCode: 74222
-  totalExports: 844
+  totalLinesOfCode: 74328
+  totalExports: 845
   entryRoots: 6
-  reachableFiles: 60
-  dormantFiles: 61
+  reachableFiles: 61
+  dormantFiles: 60
   orphanedFiles: 15
-  testOnlyFiles: 46
+  testOnlyFiles: 45
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 1
   totalTypeOnlyImports: 118
@@ -9258,7 +9307,7 @@ statistics:
   typeOnlyFilesInCycles: 2
   totalClasses: 17
   totalInterfaces: 173
-  totalFunctions: 480
+  totalFunctions: 481
   totalTypeGuards: 15
   totalEnums: 0
   totalConstants: 117
@@ -9271,8 +9320,8 @@ reachability:
     - src/mcp-server.ts
     - test/setup-env.ts
     - test/global-setup.ts
-  reachableCount: 60
-  dormantCount: 61
+  reachableCount: 61
+  dormantCount: 60
   orphaned:
     - cli/digest-hook.js
     - cli/episodic-memory.js
@@ -9328,7 +9377,6 @@ reachability:
     - src/learn/usage.ts
     - src/learn/validate.ts
     - src/orphan-reaper.ts
-    - src/priority.ts
     - src/stats.ts
     - src/sync-banner.ts
     - src/sync.ts

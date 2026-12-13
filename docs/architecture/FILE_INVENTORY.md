@@ -146,7 +146,7 @@ This report lists each source file that the map census finds, with a disposition
 | `src/paths.ts` | episodic-memory | src | reachable | 244 |
 | `src/priority.ts` | episodic-memory | src | reachable | 46 |
 | `src/prune.ts` | episodic-memory | src | reachable | 116 |
-| `src/redact.ts` | episodic-memory | src | reachable | 282 |
+| `src/redact.ts` | episodic-memory | src | reachable | 294 |
 | `src/reentrancy.ts` | episodic-memory | src | reachable | 25 |
 | `src/search-cli.ts` | episodic-memory | src | orphan | 137 |
 | `src/search.ts` | episodic-memory | src | reachable | 639 |
@@ -329,7 +329,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/real-sdk-guard.ts` | (root) | tests | test | 33 |
 | `test/redact-columns.test.ts` | (root) | tests | test | 111 |
 | `test/redact-config.test.ts` | (root) | tests | test | 265 |
-| `test/redact-families.test.ts` | (root) | tests | test | 76 |
+| `test/redact-families.test.ts` | (root) | tests | test | 164 |
 | `test/redact-patterns.test.ts` | (root) | tests | test | 44 |
 | `test/reentrancy.test.ts` | (root) | tests | test | 42 |
 | `test/runtime-imports.test.ts` | (root) | tests | test | 109 |

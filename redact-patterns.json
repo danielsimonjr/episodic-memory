@@ -1,7 +1,7 @@
 [
   { "name": "github-pat", "regex": "\\bgithub_pat_[A-Za-z0-9_]{20,}\\b" },
   { "name": "github-token", "regex": "\\bgh[pousr]_[A-Za-z0-9_]{20,}\\b" },
-  { "name": "gitlab-token", "regex": "\\bglpat-[A-Za-z0-9_-]{20,}" },
+  { "name": "gitlab-token", "regex": "\\bgl(?:pat|ptt|dt)-[A-Za-z0-9_-]{20,}" },
   { "name": "huggingface-token", "regex": "\\bhf_[A-Za-z0-9]{30,}\\b" },
   { "name": "anthropic-key", "regex": "(?<![A-Za-z0-9_./\\\\-])sk-ant-[A-Za-z0-9_-]{20,}" },
   { "name": "openai-key", "regex": "(?<![A-Za-z0-9_./\\\\-])sk-[A-Za-z0-9_-]{20,}" },
@@ -14,6 +14,6 @@
   { "name": "private-key", "regex": "-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----(?:[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|[\\s\\S]*)" },
   { "name": "basic-auth", "regex": "(?<=\\bAuthorization:[ \\t]*Basic[ \\t]+)[A-Za-z0-9+/]{8,}={0,2}", "flags": "i" },
   { "name": "bearer-token", "regex": "(?<=\\bBearer[ \\t]+)(?=[A-Za-z0-9\\-._~+/]*\\d)[A-Za-z0-9\\-._~+/]{16,}=*", "flags": "i" },
-  { "name": "url-credentials", "regex": "(?<=\\b[a-z][a-z0-9+.-]{1,15}://[^\\s:/@]{1,64}:)[^\\s/@]{3,128}(?=@)", "flags": "i" },
-  { "name": "credential-assignment", "regex": "(?<=(?<![A-Za-z0-9])(?:password|passwd|pwd|secret|api[_-]?key|apikey|token|access[_-]?token|client[_-]?secret)\\\\?[\"']?[ \\t]*[:=][ \\t]*\\\\?[\"']?)(?=[^\\s\"'(),;&\\\\]*\\d)[^\\s\"'(),;&\\\\]{8,256}", "flags": "i" }
+  { "name": "url-credentials", "regex": "(?<=\\b[a-z][a-z0-9+.-]{1,15}://[^\\s:/@]{0,64}:)[^\\s/]{3,128}(?=@)", "flags": "i" },
+  { "name": "credential-assignment", "regex": "(?:(?<=(?<![A-Za-z0-9])(?:password|passwd|secret|api[_-]?key|apikey|token|access[_-]?token|client[_-]?secret)\\\\?[\"']?[ \\t]*[:=][ \\t]*\\\\?[\"'])(?=[^\"'\\\\\\r\\n]{0,255}\\d)[^\"'\\\\\\r\\n]{8,256}|(?<=(?<![A-Za-z0-9])(?:password|passwd|secret|api[_-]?key|apikey|token|access[_-]?token|client[_-]?secret)\\\\?[\"']?[ \\t]*[:=][ \\t]*\\\\?[\"']?)(?=[^\\s\"'(),;&\\\\]{0,255}\\d)[^\\s\"'(),;&\\\\]{8,256})", "flags": "i" }
 ]

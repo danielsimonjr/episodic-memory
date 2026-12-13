@@ -57,6 +57,8 @@ export declare function redactJsonValue(value: unknown): unknown;
  * parse is redacted as plain text. The line count and the line ends (LF or CRLF) stay the same.
  */
 export declare function redactJsonl(text: string): string;
+/** Forget that the off-switch warning was written. A test calls this. */
+export declare function resetRedactOffWarning(): void;
 /**
  * Write the archive copy of a transcript to `target`. The copy has its secrets redacted unless the setting
  * EPISODIC_MEMORY_REDACT_SECRETS switches redaction off. The source file never changes.

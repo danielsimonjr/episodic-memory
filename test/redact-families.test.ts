@@ -74,3 +74,91 @@ describe('every default pattern: a realistic shape and a benign near-miss', () =
     expect(redactSecrets(p)).toBe(p);
   });
 });
+
+describe('credential-assignment details', () => {
+  it('leaves a working-folder variable alone', () => {
+    for (const t of ['PWD=/' + 'ho' + 'me/u/project2', 'pwd: /' + 'Us' + 'ers/u/Github/proj1', 'OLDPWD=/' + 'ho' + 'me/u/project2/sub']) expect(redactSecrets(t)).toBe(t);
+  });
+  it('a quoted value runs to the closing quote, also over an ampersand', () => {
+    const v = ['Tr0ub4dor', '&', '3'].join('');
+    expect(redactSecrets(`PASSWORD = "${v}" next`)).toBe('PASSWORD = "[REDACTED:credential-assignment]" next');
+    expect(redactSecrets(`{"password":"${v}","user":"u"}`)).toBe('{"password":"[REDACTED:credential-assignment]","user":"u"}');
+    expect(redactSecrets(`password='${v} two words'`)).toBe("password='[REDACTED:credential-assignment]'");
+  });
+  it('an unquoted value still stops at an ampersand', () => {
+    expect(redactSecrets('https://h/p?token=abc12345xyz&page=2')).toBe('https://h/p?token=[REDACTED:credential-assignment]&page=2');
+  });
+});
+
+describe('url-credentials and gitlab details', () => {
+  it('redacts a password after an empty user and a password that holds an at sign', () => {
+    expect(redactSecrets('redis://:pa55word@host:6379')).toBe('redis://:[REDACTED:url-credentials]@host:6379');
+    expect(redactSecrets('postgres://u:p@ssword1@h/db')).toBe('postgres://u:[REDACTED:url-credentials]@h/db');
+  });
+  it('redacts the other GitLab token kinds', () => {
+    for (const p of ['glptt-', 'gldt-']) {
+      const t = `${p.slice(0, 2)}${p.slice(2)}${rep('Wk5-', 6)}`;
+      expect(redactSecrets(t)).toBe('[REDACTED:gitlab-token]');
+    }
+  });
+});
+
+// One limit for every timing case. A pattern that backtracks without a bound fails it.
+const TIME_LIMIT_MS = 2000;
+const ONE_MB = 1024 * 1024;
+
+/** Inputs built from the prefix of a pattern, repeated, so an unbounded lookahead or a nested quantifier shows. */
+const attackUnits: Record<string, string[]> = {
+  'github-pat': ['github_pat_'], 'github-token': ['ghp_'], 'gitlab-token': ['glpat-'], 'huggingface-token': ['hf_'],
+  'anthropic-key': ['sk-ant-'], 'openai-key': ['sk-'], 'google-api-key': ['AIza'], 'aws-access-key-id': ['AKIA'],
+  'slack-token': ['xoxb-'], 'npm-token': ['npm_'], 'stripe-key': ['sk_live_'], 'jwt': ['eyJ', 'eyJa.'],
+  'private-key': [['-----BEGIN ', 'PRIVATE KEY-----'].join(''), '-----BEGIN '],
+  'basic-auth': ['Authorization: Basic ', 'Authorization:Basic '], 'bearer-token': ['Bearer ', 'Bearer a'],
+  'url-credentials': ['a://u:', 'ab://:', 'http://u:p@'],
+  'credential-assignment': ['token=', 'password="', 'api_key:', 'secret=a', 'token=aaaaaaa'],
+};
+
+describe(`every default pattern finishes a 1 MB adversarial input in ${TIME_LIMIT_MS} ms`, () => {
+  const shipped = loadRedactPatterns();
+  it('the table names every shipped pattern', () => {
+    expect(Object.keys(attackUnits).sort()).toEqual(shipped.map(p => p.name).sort());
+  });
+  for (const { name, re } of shipped) {
+    for (const unit of attackUnits[name] ?? []) {
+      it(`${name}: ${JSON.stringify(unit)} repeated`, () => {
+        const text = unit.repeat(Math.ceil(ONE_MB / unit.length)).slice(0, ONE_MB);
+        re.lastIndex = 0;
+        const t0 = performance.now();
+        text.replace(re, '[x]');
+        const ms = performance.now() - t0;
+        console.warn(`TIMING ${name} ${JSON.stringify(unit)} ${ms.toFixed(0)} ms`);
+        expect(ms).toBeLessThan(TIME_LIMIT_MS);
+      });
+    }
+  }
+});
+
+describe('the off switch warns once', () => {
+  it('writeRedactedCopy with redaction off writes one warning for the process', async () => {
+    const fs = await import('fs');
+    const os = await import('os');
+    const path = await import('path');
+    const { writeRedactedCopy, resetRedactOffWarning } = await import('../src/redact.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'em-off-'));
+    const spy = (await import('vitest')).vi.spyOn(console, 'error').mockImplementation(() => {});
+    const prevEnv = process.env.EPISODIC_MEMORY_REDACT_SECRETS;
+    process.env.EPISODIC_MEMORY_REDACT_SECRETS = '0';
+    try {
+      resetRedactOffWarning();
+      fs.writeFileSync(path.join(dir, 'a'), 'x\n');
+      writeRedactedCopy(path.join(dir, 'a'), path.join(dir, 'b'));
+      writeRedactedCopy(path.join(dir, 'a'), path.join(dir, 'c'));
+      const calls = spy.mock.calls.filter(c => String(c[0]).includes('EPISODIC_MEMORY_REDACT_SECRETS'));
+      expect(calls.length).toBe(1);
+    } finally {
+      spy.mockRestore();
+      if (prevEnv === undefined) delete process.env.EPISODIC_MEMORY_REDACT_SECRETS; else process.env.EPISODIC_MEMORY_REDACT_SECRETS = prevEnv;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

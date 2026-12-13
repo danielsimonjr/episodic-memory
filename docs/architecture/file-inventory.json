@@ -734,7 +734,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 282
+      "loc": 294
     },
     {
       "file": "src/reentrancy.ts",
@@ -2015,7 +2015,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 76
+      "loc": 164
     },
     {
       "file": "test/redact-patterns.test.ts",

@@ -4,7 +4,7 @@ metadata:
   language: typescript
   totalFiles: 353
   totalModules: 4
-  totalExports: 854
+  totalExports: 855
 modules:
   src:
     cli/digest-hook.js:
@@ -3043,6 +3043,7 @@ modules:
         - maybeRedactSecrets
         - redactJsonValue
         - redactJsonl
+        - resetRedactOffWarning
         - writeRedactedCopy
         - writeSummaryText
         - writeSummaryFailure
@@ -8044,6 +8045,7 @@ modules:
             - resetRedactPatternsCache
             - loadRedactPatterns
             - REDACT_PATTERNS_FILE_ENV
+            - '*'
           typeOnly: false
       exports: []
     test/redact-patterns.test.ts:
@@ -9422,8 +9424,8 @@ statistics:
   totalTypeScriptFiles: 353
   totalSourceFiles: 353
   totalModules: 4
-  totalLinesOfCode: 75151
-  totalExports: 854
+  totalLinesOfCode: 75251
+  totalExports: 855
   entryRoots: 6
   reachableFiles: 61
   dormantFiles: 60
@@ -9433,7 +9435,7 @@ statistics:
   typeOnlyCircularDeps: 1
   totalTypeOnlyImports: 119
   noImporterFileCount: 14
-  unusedExportsCount: 117
+  unusedExportsCount: 116
   circularDepsTruncated: false
   runtimeCyclicComponents: 0
   typeOnlyCyclicComponents: 1
@@ -9441,7 +9443,7 @@ statistics:
   typeOnlyFilesInCycles: 2
   totalClasses: 18
   totalInterfaces: 174
-  totalFunctions: 487
+  totalFunctions: 488
   totalTypeGuards: 15
   totalEnums: 0
   totalConstants: 118

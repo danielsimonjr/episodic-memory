@@ -3081,6 +3081,7 @@
           "maybeRedactSecrets",
           "redactJsonValue",
           "redactJsonl",
+          "resetRedactOffWarning",
           "writeRedactedCopy",
           "writeSummaryText",
           "writeSummaryFailure"
@@ -3099,6 +3100,7 @@
           "maybeRedactSecrets",
           "redactJsonValue",
           "redactJsonl",
+          "resetRedactOffWarning",
           "writeRedactedCopy",
           "writeSummaryText",
           "writeSummaryFailure"

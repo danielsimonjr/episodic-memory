@@ -195,6 +195,14 @@ function redactJsonlLine(raw: string): string {
   }
 }
 
+/** True after the process wrote the warning that redaction is off. */
+let offWarned = false;
+
+/** Forget that the off-switch warning was written. A test calls this. */
+export function resetRedactOffWarning(): void {
+  offWarned = false;
+}
+
 /** Bytes read at one time by the streamed copy. */
 const COPY_CHUNK_BYTES = 1024 * 1024;
 
@@ -212,6 +220,10 @@ const COPY_CHUNK_BYTES = 1024 * 1024;
  */
 export function writeRedactedCopy(src: string, target: string, options: { direct?: boolean } = {}): void {
   if (!isSecretRedactionEnabled()) {
+    if (!offWarned) {
+      offWarned = true;
+      console.error('EPISODIC_MEMORY_REDACT_SECRETS switches redaction off: archive copies are written as they are.');
+    }
     fs.copyFileSync(src, target);
     return;
   }

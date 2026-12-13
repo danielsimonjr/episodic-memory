@@ -1110,8 +1110,8 @@ The codebase is organized into the following modules:
 
   ```text
   isSecretRedactionEnabled, resetRedactPatternsCache, loadRedactPatterns, redactSecrets,
-  maybeRedactSecrets, redactJsonValue, redactJsonl, writeRedactedCopy, writeSummaryText,
-  writeSummaryFailure
+  maybeRedactSecrets, redactJsonValue, redactJsonl, resetRedactOffWarning, writeRedactedCopy,
+  writeSummaryText, writeSummaryFailure
   ```
 
 - Constants: `REDACT_PATTERNS_FILE_ENV`
@@ -2472,12 +2472,12 @@ graph TD
 |----------|-------|
 | Total Source Files | 353 |
 | Subsystems | 4 |
-| Total Lines of Code | 75151 |
-| Total Exports | 854 |
+| Total Lines of Code | 75251 |
+| Total Exports | 855 |
 | Total Re-exports | 9 |
 | Total Classes | 18 |
 | Total Interfaces | 174 |
-| Total Functions | 487 |
+| Total Functions | 488 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 119 |

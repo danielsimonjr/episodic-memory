@@ -534,7 +534,7 @@ describe('env: redaction of the indexed text', () => {
       };
       expect(stored(redacted).length).toBeGreaterThan(0);
       for (const text of stored(redacted)) expect(text).not.toContain(token);
-      expect(stored(redacted).some((text) => text.includes('[redacted]'))).toBe(true);
+      expect(stored(redacted).some((text) => text.includes('[REDACTED:'))).toBe(true);
       expect(stored(plain).some((text) => text.includes(token))).toBe(true);
     } finally {
       removeSandbox(redacted);

@@ -7,7 +7,7 @@ import { localGpuReservationBlock } from './gpu-reservation.js';
 import { summarizeHostOwnsGpu, summarizerBackend } from './ollama-backend.js';
 import { deferralDetail } from './deferral.js';
 import { renameWithRetry, isSharingViolation } from './fs-retry.js';
-import { isSecretRedactionEnabled, redactJsonl } from './redact.js';
+import { isSecretRedactionEnabled, writeRedactedCopy, writeSummaryText } from './redact.js';
 // The scan lives in exclusion-marker.ts. sync.ts re-exports the predicate for its earlier callers.
 export { shouldSkipConversation };
 /**
@@ -98,17 +98,6 @@ function requeueForIndex(files) {
  * can hold the copy for longer than the 300 ms of the default attempts.
  */
 export const ARCHIVE_RENAME_ATTEMPTS = 8;
-/**
- * Write the archive copy of a transcript to `target`. The copy has its secrets redacted unless the setting
- * EPISODIC_MEMORY_REDACT_SECRETS switches redaction off. The source file never changes.
- */
-function writeArchiveCopy(src, target) {
-    if (!isSecretRedactionEnabled()) {
-        fs.copyFileSync(src, target);
-        return;
-    }
-    fs.writeFileSync(target, redactJsonl(fs.readFileSync(src, 'utf-8')), 'utf-8');
-}
 function copyIfNewer(src, dest) {
     // Ensure destination directory exists
     const destDir = path.dirname(dest);
@@ -131,7 +120,7 @@ function copyIfNewer(src, dest) {
     // When that also fails, the archive copy keeps its older time, so the next sync copies the file again.
     const tempDest = `${dest}.tmp.${process.pid}.${Math.random().toString(36).slice(2)}`;
     try {
-        writeArchiveCopy(src, tempDest);
+        writeRedactedCopy(src, tempDest);
         renameWithRetry(tempDest, dest, ARCHIVE_RENAME_ATTEMPTS); // Atomic on same filesystem
     }
     catch (err) {
@@ -145,7 +134,7 @@ function copyIfNewer(src, dest) {
                     // The in-place write needs a redacted source file; the archive copy never holds the raw transcript.
                     const redacted = `${tempDest}.redacted`;
                     try {
-                        writeArchiveCopy(src, redacted);
+                        writeRedactedCopy(src, redacted);
                         overwriteInPlace(redacted, dest);
                     }
                     finally {
@@ -534,7 +523,7 @@ export async function summarizeOneFile(filePath, sessionId, result, summarize) {
             throw new Error('summarizer returned an empty summary');
         }
         const summaryPath = filePath.replace('.jsonl', '-summary.txt');
-        fs.writeFileSync(summaryPath, summary, 'utf-8');
+        writeSummaryText(summaryPath, summary);
         try {
             fs.unlinkSync(summaryFailPath(filePath));
         }

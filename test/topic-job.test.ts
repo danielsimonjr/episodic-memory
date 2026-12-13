@@ -362,7 +362,7 @@ describe('runTopics', () => {
       await runTopics(db, { model: replies(leak), now: NOW });
       const text = readTopicDoc(db, 'proj-a', 'cache')!.text;
       expect(text).not.toContain('sk-ant-api03');
-      expect(text).toContain('[redacted]');
+      expect(text).toContain('[REDACTED:');
     });
 
     it('rejects a document beyond EPISODIC_MEMORY_TOPICS_MAX_DOC_CHARS', async () => {

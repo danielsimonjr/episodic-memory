@@ -192,6 +192,31 @@ When `EPISODIC_MEMORY_LEARN=1` is set and a learning run has created `learned/le
 
 In Codex, the skill guides the agent to use the episodic-memory MCP search/read tools directly when an agent-dispatch path is not available.
 
+## Credential redaction
+
+Redaction is on by default. The plugin removes token-shaped secrets before it writes a durable copy of a transcript.
+
+Redaction applies to these writes:
+
+- The archive copy that `sync` and the `index` commands write.
+- The summary files.
+- The text that the plugin indexes and embeds.
+- The text that the digest, the topic documents and the learn feature store.
+- The text that `search` and `read` return.
+
+The source transcript never changes. One function in `src/redact.ts` does the work. Each hit becomes `[REDACTED:<name>]`, where `<name>` is the name of the pattern.
+
+The patterns are data. The file `redact-patterns.json` in the package root holds the default list of `{name, regex}` entries. An entry can have a `flags` field (`i`, `m`, `s`, `u`). The default list covers GitHub tokens, Anthropic keys, OpenAI keys, Google API keys, AWS access key ids, Slack tokens, npm tokens, Stripe keys, JSON Web Tokens, private key blocks and `Bearer` headers.
+
+To use another list, set `EPISODIC_MEMORY_REDACT_PATTERNS_FILE` to the path of a JSON file. The file replaces the default list. To add a pattern, copy the default file and add the entry. A missing file stops the run with an error that names the path. An invalid regex stops the run with an error that names the entry.
+
+Set `EPISODIC_MEMORY_REDACT_SECRETS=0` to switch redaction off.
+
+Limits:
+
+- Redaction by pattern is best-effort. A secret with no known shape stays in the text.
+- Redaction does not change an archive copy that exists. A copy that an earlier version wrote keeps its text until the source changes and sync copies the file again.
+
 ## API Configuration
 
 By default, episodic-memory uses your Claude Code authentication for Claude Code summarization. Codex-indexed sessions with a session ID are summarized through `codex app-server`. The summarizer creates an ephemeral `thread/fork`. The summary can then use Codex session context and reasoning summaries, and nothing is appended to the original rollout.
@@ -769,7 +794,7 @@ Display a conversation, or a line range of one, in readable markdown format.
 - `startLine`, `endLine` (number, optional): 1-indexed, inclusive line range. A full read is capped at 32 MB (`EPISODIC_MEMORY_MAX_READ_BYTES`); pass a range for larger conversations
 - `auth_token` (string): As for `search`
 
-With `EPISODIC_MEMORY_REDACT_SECRETS=1`, token-shaped secrets in the conversation are redacted before the text is returned.
+Token-shaped secrets in the conversation are redacted before the text is returned. See Credential redaction.
 
 #### `digest`
 

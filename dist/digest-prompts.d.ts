@@ -13,7 +13,7 @@ export interface BuiltPrompt {
 /**
  * Number the exchanges of one session and build their transcript block.
  *
- * Each exchange adds two lines, one for its user message and one for its assistant message. Both lines carry the exchange number. Secret-shaped tokens are replaced with `[redacted]`. After redaction, a message longer than 1500 characters keeps its first 1500 characters and ends with `...`.
+ * Each exchange adds two lines, one for its user message and one for its assistant message. Both lines carry the exchange number. Secret-shaped tokens are replaced with `[REDACTED:<name>]`. After redaction, a message longer than 1500 characters keeps its first 1500 characters and ends with `...`.
  *
  * An exchange is skipped when its lines would take the total past `maxChars`. The loop goes on to the next exchange, so a later small exchange can still fit. Skipped exchanges leave gaps in the numbering. The blocks are joined by a blank line.
  *

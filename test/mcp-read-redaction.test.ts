@@ -25,7 +25,7 @@ describe('MCP read output redaction', () => {
     });
     const markdown = maybeRedactSecrets(formatConversationAsMarkdown(jsonl));
     expect(markdown).not.toMatch(/sk-abc/);
-    expect(markdown).toContain('[redacted]');
+    expect(markdown).toContain('[REDACTED:');
   });
 
   it('leaves formatted read output unchanged when redaction is disabled', () => {

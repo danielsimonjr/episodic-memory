@@ -110,7 +110,7 @@ describe('the SDK error of a summary call', () => {
   it('redacts a secret in the result text', async () => {
     queryMock.mockImplementation(() => sdkError(500, `API Error: 500 request with key ${FAKE_KEY} failed`));
     const error = await failure(summarizeConversation(exchanges(3)));
-    expect((error as Error).message).toContain('[redacted]');
+    expect((error as Error).message).toContain('[REDACTED:');
     expect((error as Error).message).not.toContain(FAKE_KEY);
   });
 

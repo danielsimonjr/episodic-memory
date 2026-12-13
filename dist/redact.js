@@ -2,13 +2,18 @@
  * Secret redaction for ingested and returned conversation text.
  *
  * Redaction is ON by default. Set EPISODIC_MEMORY_REDACT_SECRETS to 0, false, no or off to switch it off.
+ * Patterns come from `redact-patterns.json` (override: `EPISODIC_MEMORY_REDACT_PATTERNS_FILE`). Each hit becomes `[REDACTED:<name>]`.
+ * Pattern redaction is best-effort: a secret with no known shape stays.
  * Redaction is lossy for search recall on the redacted tokens themselves.
  *
  * Applied:
- * - when sync writes the archive copy of a transcript (see redactJsonl)
+ * - when sync, index or rebuild writes the archive copy of a transcript (see writeRedactedCopy)
+ * - when a summary file is written (see writeSummaryText)
  * - at insert time (before embedding + DB write)
  * - at search-return time (covers rows indexed before redaction was on)
  */
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 const FALSY = new Set(['0', 'false', 'no', 'off']);
 /**
  * Return true when secret redaction is enabled.
@@ -22,53 +27,96 @@ export function isSecretRedactionEnabled() {
         return true;
     return !FALSY.has(raw.trim().toLowerCase());
 }
+/** The variable that names a pattern file. The file replaces the shipped list. A blank value counts as absent. */
+export const REDACT_PATTERNS_FILE_ENV = 'EPISODIC_MEMORY_REDACT_PATTERNS_FILE';
+/** The error of a pattern file that cannot be read, or whose entry fails the check. The message names the file or the entry. */
+export class RedactConfigError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = 'RedactConfigError';
+    }
+}
+const NAME_RE = /^[A-Za-z0-9_-]+$/;
+const FLAGS_RE = /^[imsu]*$/;
+/** The pattern file that ships in the package root. */
+function shippedPatternsPath() {
+    return fileURLToPath(new URL('../redact-patterns.json', import.meta.url));
+}
+/** The path of the pattern file: the variable, else the shipped file. */
+function patternsPath() {
+    return process.env[REDACT_PATTERNS_FILE_ENV]?.trim() || shippedPatternsPath();
+}
+/** Check the parsed content of a pattern file and compile each regex. Throws RedactConfigError. */
+function compilePatterns(file, data) {
+    if (!Array.isArray(data))
+        throw new RedactConfigError(`Redaction pattern file ${file}: the content must be a list of {name, regex} entries`);
+    const seen = new Set();
+    return data.map((entry, i) => {
+        const e = (entry ?? {});
+        const label = typeof e.name === 'string' && e.name ? `entry "${e.name}"` : `entry #${i}`;
+        if (typeof e.name !== 'string' || !NAME_RE.test(e.name)) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} needs a name of letters, digits, "_" and "-"`);
+        }
+        if (typeof e.regex !== 'string' || !e.regex) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} needs a regex string`);
+        }
+        if (e.flags !== undefined && (typeof e.flags !== 'string' || !FLAGS_RE.test(e.flags))) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} has flags other than i, m, s and u`);
+        }
+        if (seen.has(e.name))
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} is listed twice`);
+        seen.add(e.name);
+        let re;
+        try {
+            re = new RegExp(e.regex, `g${e.flags ?? ''}`);
+        }
+        catch (err) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} has an invalid regex: ${err.message}`);
+        }
+        if (new RegExp(re.source, re.flags).test('')) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} matches the empty text`);
+        }
+        return { name: e.name, re };
+    });
+}
+let cache = null;
+/** Forget the loaded patterns. The next redaction reads the file again. */
+export function resetRedactPatternsCache() {
+    cache = null;
+}
 /**
- * Token-shaped patterns commonly pasted into coding-agent chats.
- * Order matters for overlapping shapes; more specific patterns first.
+ * The checked patterns, in file order. The process reads each file one time.
+ *
+ * @throws RedactConfigError when the file cannot be read or parsed, or an entry fails the check.
  */
-const SECRET_PATTERNS = [
-    // GitHub tokens (classic + fine-grained + OAuth/user/server-to-server)
-    { name: 'github', re: /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/g },
-    // GitHub fine-grained PATs
-    { name: 'github_pat', re: /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g },
-    // OpenAI / Anthropic-style secret keys
-    { name: 'sk', re: /\bsk-[A-Za-z0-9_-]{20,}\b/g },
-    { name: 'sk_ant', re: /\bsk-ant-[A-Za-z0-9_-]{20,}\b/g },
-    // npm tokens
-    { name: 'npm', re: /\bnpm_[A-Za-z0-9]{20,}\b/g },
-    // AWS access key ids
-    { name: 'aws_key', re: /\b(AKIA|ASIA)[A-Z0-9]{16}\b/g },
-    // Slack tokens
-    { name: 'slack', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g },
-    // Google API keys
-    { name: 'google', re: /\bAIza[0-9A-Za-z_-]{20,}\b/g },
-    // Stripe
-    { name: 'stripe', re: /\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]{16,}\b/g },
-    // JWT (three base64url segments)
-    {
-        name: 'jwt',
-        re: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g,
-    },
-    // Generic bearer / authorization header values on a line
-    {
-        name: 'bearer',
-        // `[ \t]+`, not `\s+`: the value is on the same line, so the rule never eats the next line.
-        re: /\bBearer[ \t]+[A-Za-z0-9\-._~+/]+=*/gi,
-    },
-];
-const REDACTED = '[redacted]';
+export function loadRedactPatterns() {
+    const file = patternsPath();
+    if (cache?.path === file)
+        return cache.patterns;
+    let data;
+    try {
+        data = JSON.parse(fs.readFileSync(file, 'utf-8'));
+    }
+    catch (err) {
+        throw new RedactConfigError(`Redaction pattern file ${file} cannot be read: ${err.message}`);
+    }
+    const patterns = compilePatterns(file, data);
+    cache = { path: file, patterns };
+    return patterns;
+}
 /**
- * Replace known secret-shaped substrings with `[redacted]`.
- * Idempotent for already-redacted text.
+ * Replace each secret-shaped substring with `[REDACTED:<name>]`, where the name is the pattern name.
+ * Idempotent for already-redacted text. Pattern order decides overlaps: the first pattern wins.
+ *
+ * @throws RedactConfigError when the pattern file fails to load.
  */
 export function redactSecrets(text) {
     if (!text)
         return text;
     let out = text;
-    for (const { re } of SECRET_PATTERNS) {
-        // Reset lastIndex for global regexes reused across calls
+    for (const { name, re } of loadRedactPatterns()) {
         re.lastIndex = 0;
-        out = out.replace(re, REDACTED);
+        out = out.replace(re, `[REDACTED:${name}]`);
     }
     return out;
 }
@@ -118,4 +166,20 @@ export function redactJsonl(text) {
         }
     })
         .join('\n');
+}
+/**
+ * Write the archive copy of a transcript to `target`. The copy has its secrets redacted unless the setting
+ * EPISODIC_MEMORY_REDACT_SECRETS switches redaction off. The source file never changes.
+ * Every archive write goes through this function.
+ */
+export function writeRedactedCopy(src, target) {
+    if (!isSecretRedactionEnabled()) {
+        fs.copyFileSync(src, target);
+        return;
+    }
+    fs.writeFileSync(target, redactJsonl(fs.readFileSync(src, 'utf-8')), 'utf-8');
+}
+/** Write summary text to `target`, with secrets redacted unless the setting switches redaction off. */
+export function writeSummaryText(target, text) {
+    fs.writeFileSync(target, maybeRedactSecrets(text), 'utf-8');
 }

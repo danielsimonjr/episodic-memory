@@ -25,7 +25,7 @@ describe('redactSecrets pattern coverage', () => {
     expect(out).not.toMatch(/sk_live_/);
     expect(out).not.toMatch(/eyJhbGci/);
     expect(out).not.toMatch(/Bearer abc/);
-    expect(out).toContain('[redacted]');
+    expect(out).toContain('[REDACTED:');
   });
 
   it('is a no-op on empty text', () => {
@@ -39,6 +39,6 @@ describe('redactSecrets: the bearer rule stays on its line', () => {
   });
 
   it('still redacts a bearer value on the same line', () => {
-    expect(redactSecrets('Authorization: Bearer abc.def')).toBe('Authorization: [redacted]');
+    expect(redactSecrets('Authorization: Bearer abc.def')).toBe('Authorization: [REDACTED:bearer-token]');
   });
 });

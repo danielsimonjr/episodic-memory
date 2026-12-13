@@ -617,17 +617,67 @@ var init_constants = __esm({
 });
 
 // src/redact.ts
+import fs3 from "fs";
+import { fileURLToPath as fileURLToPath2 } from "url";
 function isSecretRedactionEnabled() {
   const raw = process.env.EPISODIC_MEMORY_REDACT_SECRETS;
   if (!raw) return true;
   return !FALSY.has(raw.trim().toLowerCase());
 }
+function shippedPatternsPath() {
+  return fileURLToPath2(new URL("../redact-patterns.json", import.meta.url));
+}
+function patternsPath() {
+  return process.env[REDACT_PATTERNS_FILE_ENV]?.trim() || shippedPatternsPath();
+}
+function compilePatterns(file2, data) {
+  if (!Array.isArray(data)) throw new RedactConfigError(`Redaction pattern file ${file2}: the content must be a list of {name, regex} entries`);
+  const seen = /* @__PURE__ */ new Set();
+  return data.map((entry, i) => {
+    const e = entry ?? {};
+    const label2 = typeof e.name === "string" && e.name ? `entry "${e.name}"` : `entry #${i}`;
+    if (typeof e.name !== "string" || !NAME_RE.test(e.name)) {
+      throw new RedactConfigError(`Redaction pattern file ${file2}: ${label2} needs a name of letters, digits, "_" and "-"`);
+    }
+    if (typeof e.regex !== "string" || !e.regex) {
+      throw new RedactConfigError(`Redaction pattern file ${file2}: ${label2} needs a regex string`);
+    }
+    if (e.flags !== void 0 && (typeof e.flags !== "string" || !FLAGS_RE.test(e.flags))) {
+      throw new RedactConfigError(`Redaction pattern file ${file2}: ${label2} has flags other than i, m, s and u`);
+    }
+    if (seen.has(e.name)) throw new RedactConfigError(`Redaction pattern file ${file2}: ${label2} is listed twice`);
+    seen.add(e.name);
+    let re;
+    try {
+      re = new RegExp(e.regex, `g${e.flags ?? ""}`);
+    } catch (err) {
+      throw new RedactConfigError(`Redaction pattern file ${file2}: ${label2} has an invalid regex: ${err.message}`);
+    }
+    if (new RegExp(re.source, re.flags).test("")) {
+      throw new RedactConfigError(`Redaction pattern file ${file2}: ${label2} matches the empty text`);
+    }
+    return { name: e.name, re };
+  });
+}
+function loadRedactPatterns() {
+  const file2 = patternsPath();
+  if (cache?.path === file2) return cache.patterns;
+  let data;
+  try {
+    data = JSON.parse(fs3.readFileSync(file2, "utf-8"));
+  } catch (err) {
+    throw new RedactConfigError(`Redaction pattern file ${file2} cannot be read: ${err.message}`);
+  }
+  const patterns = compilePatterns(file2, data);
+  cache = { path: file2, patterns };
+  return patterns;
+}
 function redactSecrets(text) {
   if (!text) return text;
   let out = text;
-  for (const { re } of SECRET_PATTERNS) {
+  for (const { name, re } of loadRedactPatterns()) {
     re.lastIndex = 0;
-    out = out.replace(re, REDACTED);
+    out = out.replace(re, `[REDACTED:${name}]`);
   }
   return out;
 }
@@ -635,42 +685,21 @@ function maybeRedactSecrets(text) {
   if (!isSecretRedactionEnabled()) return text;
   return redactSecrets(text);
 }
-var FALSY, SECRET_PATTERNS, REDACTED;
+var FALSY, REDACT_PATTERNS_FILE_ENV, RedactConfigError, NAME_RE, FLAGS_RE, cache;
 var init_redact = __esm({
   "src/redact.ts"() {
     "use strict";
     FALSY = /* @__PURE__ */ new Set(["0", "false", "no", "off"]);
-    SECRET_PATTERNS = [
-      // GitHub tokens (classic + fine-grained + OAuth/user/server-to-server)
-      { name: "github", re: /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/g },
-      // GitHub fine-grained PATs
-      { name: "github_pat", re: /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g },
-      // OpenAI / Anthropic-style secret keys
-      { name: "sk", re: /\bsk-[A-Za-z0-9_-]{20,}\b/g },
-      { name: "sk_ant", re: /\bsk-ant-[A-Za-z0-9_-]{20,}\b/g },
-      // npm tokens
-      { name: "npm", re: /\bnpm_[A-Za-z0-9]{20,}\b/g },
-      // AWS access key ids
-      { name: "aws_key", re: /\b(AKIA|ASIA)[A-Z0-9]{16}\b/g },
-      // Slack tokens
-      { name: "slack", re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g },
-      // Google API keys
-      { name: "google", re: /\bAIza[0-9A-Za-z_-]{20,}\b/g },
-      // Stripe
-      { name: "stripe", re: /\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]{16,}\b/g },
-      // JWT (three base64url segments)
-      {
-        name: "jwt",
-        re: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g
-      },
-      // Generic bearer / authorization header values on a line
-      {
-        name: "bearer",
-        // `[ \t]+`, not `\s+`: the value is on the same line, so the rule never eats the next line.
-        re: /\bBearer[ \t]+[A-Za-z0-9\-._~+/]+=*/gi
+    REDACT_PATTERNS_FILE_ENV = "EPISODIC_MEMORY_REDACT_PATTERNS_FILE";
+    RedactConfigError = class extends Error {
+      constructor(message) {
+        super(message);
+        this.name = "RedactConfigError";
       }
-    ];
-    REDACTED = "[redacted]";
+    };
+    NAME_RE = /^[A-Za-z0-9_-]+$/;
+    FLAGS_RE = /^[imsu]*$/;
+    cache = null;
   }
 });
 
@@ -805,7 +834,7 @@ var init_digest_db = __esm({
 
 // src/db.ts
 import path3 from "path";
-import fs3 from "fs";
+import fs4 from "fs";
 function migrateSchema(db) {
   const columns = db.prepare(`SELECT name FROM pragma_table_info('exchanges')`).all();
   const columnNames = new Set(columns.map((c) => c.name));
@@ -1011,12 +1040,12 @@ function openDatabase(options = {}) {
   const migrate = options.migrate !== false;
   const dbPath = getDbPath();
   const dbDir = path3.dirname(dbPath);
-  if (!fs3.existsSync(dbDir)) {
-    fs3.mkdirSync(dbDir, { recursive: true, mode: 448 });
+  if (!fs4.existsSync(dbDir)) {
+    fs4.mkdirSync(dbDir, { recursive: true, mode: 448 });
   } else {
     tryChmod(dbDir, 448);
   }
-  const existed = fs3.existsSync(dbPath);
+  const existed = fs4.existsSync(dbPath);
   const db = new Database(dbPath);
   if (!existed) {
     applySecureDbFileMode(dbPath);
@@ -1149,7 +1178,7 @@ var init_db = __esm({
 });
 
 // src/archive-path.ts
-import fs4 from "fs";
+import fs5 from "fs";
 import path4 from "path";
 import readline from "readline";
 function maxReadBytes() {
@@ -1181,7 +1210,7 @@ function resolveArchiveJsonlPath(candidatePath) {
   const archiveRoot = getArchiveDir();
   let archiveReal;
   try {
-    archiveReal = fs4.realpathSync(archiveRoot);
+    archiveReal = fs5.realpathSync(archiveRoot);
   } catch {
     throw new Error(`Archive directory is not accessible: ${archiveRoot}`);
   }
@@ -1197,12 +1226,12 @@ function resolveArchiveJsonlPath(candidatePath) {
       `Path must point to a .jsonl conversation file: ${candidatePath}`
     );
   }
-  if (!fs4.existsSync(lexical)) {
+  if (!fs5.existsSync(lexical)) {
     throw new Error(`File not found: ${candidatePath}`);
   }
   let realPath;
   try {
-    realPath = fs4.realpathSync(lexical);
+    realPath = fs5.realpathSync(lexical);
   } catch (err) {
     throw new Error(
       `Unable to resolve path: ${candidatePath} (${err instanceof Error ? err.message : String(err)})`
@@ -1220,7 +1249,7 @@ function resolveArchiveJsonlPath(candidatePath) {
       `Path must point to a .jsonl conversation file: ${candidatePath}`
     );
   }
-  const stat = fs4.lstatSync(lexical);
+  const stat = fs5.lstatSync(lexical);
   if (!stat.isFile() && !stat.isSymbolicLink()) {
     throw new Error(`Path is not a file: ${candidatePath}`);
   }
@@ -1232,7 +1261,7 @@ function safeArchiveSummaryPath(candidateJsonlPath) {
   }
   let archiveReal;
   try {
-    archiveReal = fs4.realpathSync(getArchiveDir());
+    archiveReal = fs5.realpathSync(getArchiveDir());
   } catch {
     return null;
   }
@@ -1246,9 +1275,9 @@ function safeArchiveSummaryPath(candidateJsonlPath) {
   const summaryNorm = normalizeForCompare(summaryLexical);
   const summaryInside = summaryNorm === archiveNorm || summaryNorm.startsWith(archiveNorm + path4.sep);
   if (!summaryInside) return null;
-  if (!fs4.existsSync(summaryLexical)) return null;
+  if (!fs5.existsSync(summaryLexical)) return null;
   try {
-    const realSummary = fs4.realpathSync(summaryLexical);
+    const realSummary = fs5.realpathSync(summaryLexical);
     const realNorm = normalizeForCompare(realSummary);
     if (!(realNorm === archiveNorm || realNorm.startsWith(archiveNorm + path4.sep))) {
       return null;
@@ -1259,7 +1288,7 @@ function safeArchiveSummaryPath(candidateJsonlPath) {
   }
 }
 async function readJsonlLines(filePath, startLine, endLine) {
-  const stat = fs4.statSync(filePath);
+  const stat = fs5.statSync(filePath);
   const hasRange = startLine !== void 0 || endLine !== void 0;
   const cap = maxReadBytes();
   if (!hasRange && stat.size > cap) {
@@ -1272,7 +1301,7 @@ async function readJsonlLines(filePath, startLine, endLine) {
   if (to < from) {
     throw new Error(`endLine (${endLine}) must be >= startLine (${startLine ?? 1})`);
   }
-  const stream = fs4.createReadStream(filePath, { encoding: "utf-8" });
+  const stream = fs5.createReadStream(filePath, { encoding: "utf-8" });
   const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
   const selected = [];
   let lineNo = 0;
@@ -1443,7 +1472,7 @@ __export(search_exports, {
   searchConversations: () => searchConversations,
   searchMultipleConcepts: () => searchMultipleConcepts
 });
-import fs5 from "fs";
+import fs6 from "fs";
 function includeSearchSummaries() {
   const raw = process.env.EPISODIC_MEMORY_INCLUDE_SUMMARY;
   if (raw === void 0) return true;
@@ -1671,7 +1700,7 @@ async function searchConversations(query, options = {}) {
     if (summariesVisible(options)) {
       const summaryPath = safeArchiveSummaryPath(row.archive_path);
       if (summaryPath) {
-        summary = maybeRedactSecrets(fs5.readFileSync(summaryPath, "utf-8").trim());
+        summary = maybeRedactSecrets(fs6.readFileSync(summaryPath, "utf-8").trim());
       }
     }
     const snippetText = exchange.userMessage.substring(0, 200).replace(/\s+/g, " ").trim();
@@ -1687,7 +1716,7 @@ async function searchConversations(query, options = {}) {
 }
 function getFileSizeInKB(filePath) {
   try {
-    const stats = fs5.statSync(filePath);
+    const stats = fs6.statSync(filePath);
     return Math.round(stats.size / 1024 * 10) / 10;
   } catch (error62) {
     return 0;
@@ -3716,14 +3745,14 @@ __export(digest_tool_exports, {
   digestToolText: () => digestToolText,
   normalizeHandoff: () => normalizeHandoff
 });
-import fs6 from "fs";
+import fs7 from "fs";
 function normalizeHandoff(note) {
   const oneLine = redactEntryText(note).replace(/\s+/g, " ").trim();
   return oneLine.length > HANDOFF_MAX_CHARS ? `${oneLine.slice(0, HANDOFF_MAX_CHARS - 3)}...` : oneLine;
 }
 function digestToolText(params) {
   const project = params.project ?? projectKeyFromCwd(process.cwd());
-  if (!params.handoff && !fs6.existsSync(getDbPath())) {
+  if (!params.handoff && !fs7.existsSync(getDbPath())) {
     if (params.expand) throw new Error(`No exchange with id ${params.expand}`);
     if (params.query) return `No digest entries match "${params.query}".`;
     return `No digest entries for ${project}.`;
@@ -23328,21 +23357,21 @@ function visit(schema, fnOrHandlers) {
     const h = fnOrHandlers[node2._zod.def.type];
     return h ? h(node2, rewritten) : node2;
   };
-  const cache = /* @__PURE__ */ new Map();
+  const cache2 = /* @__PURE__ */ new Map();
   function run(s) {
-    const cached2 = cache.get(s);
+    const cached2 = cache2.get(s);
     if (cached2 === RESOLVING) {
       return new $ZodLazy({
         type: "lazy",
-        getter: () => cache.get(s)
+        getter: () => cache2.get(s)
       });
     }
     if (cached2 !== void 0)
       return cached2;
-    cache.set(s, RESOLVING);
+    cache2.set(s, RESOLVING);
     const inner = mapInner(s);
     const mapped = fn(inner, inner !== s);
-    cache.set(s, mapped);
+    cache2.set(s, mapped);
     return mapped;
   }
   function mapInner(s) {

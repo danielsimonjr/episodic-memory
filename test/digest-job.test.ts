@@ -119,7 +119,7 @@ describe('runDigest', () => {
     await runDigest(db, { model: leak, now: NOW });
     const [e] = listActiveEntries(db, 'proj-a');
     expect(e.text).not.toContain('sk-ant-api03');
-    expect(e.text).toContain('[redacted]');
+    expect(e.text).toContain('[REDACTED:');
   });
 
   it('ignores rows with no session id', async () => {

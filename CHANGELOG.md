@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-- **Credential redaction at every ingest write path.** The `index` CLI and the rebuild path now write a redacted archive copy, and summary files hold redacted text. The pattern list moves to `redact-patterns.json` (override with `EPISODIC_MEMORY_REDACT_PATTERNS_FILE`); a missing file or an invalid regex fails with an error that names the file or the entry. The marker is now `[REDACTED:<name>]`, and a private-key block is removed whole. Archive files that exist stay as they are.
+- **Credential redaction at every ingest write path.** The `index` CLI and the rebuild path now write a redacted archive copy, and summary files hold redacted text. The pattern list moves to `redact-patterns.json` (override with `EPISODIC_MEMORY_REDACT_PATTERNS_FILE`); a missing file or an invalid regex fails with an error that names the file or the entry. The marker is now `[REDACTED:<name>]`, and a private-key block is removed whole. Archive files that exist stay as they are. The default list also covers Anthropic keys and Stripe keys; an `sk-ant-` value now gets the `anthropic-key` marker. The summary files, the `index` commands and the rebuild path use the same two write functions as `sync`.
 - **CI runs repo-tools 2.15.0.** The pin was 2.8.0. Both documentation gates pass with the current version, and no report or count changes.
 
 ## [1.19.5] - 2026-12-12

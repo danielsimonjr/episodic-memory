@@ -33,6 +33,7 @@ items move between sections as state changes.
 ---
 
 ## Active queue
+- [ ] **Release 1.20.0: ship the credential redaction of #157** (branch `release/1.20.0`). Minor bump: the text that the index and the archive store changes, and a new setting and a new pattern file exist. Same file shape as 1.19.5 (#155): the version in `package.json` and the three plugin manifests, the CHANGELOG section, the rebuilt `dist/`, the architecture reports. The tag, the GitHub release and the marketplace version bump follow after the merge.
 - [ ] **Redact credentials at every ingest write path, with patterns from a config file** (branch `fix/redact-credentials-at-ingest`). The `index` CLI copies transcripts into the archive without redaction; summary files hold unredacted model text; the pattern list sits in code with a fixed `[redacted]` marker and no private-key rule. One shared function reads the patterns from `redact-patterns.json` (override: `EPISODIC_MEMORY_REDACT_PATTERNS_FILE`), marks each hit `[REDACTED:<name>]`, and serves every archive copy and summary file. Archive files that exist stay as they are.
 - [x] **sync log: a foreground sync run writes no topics, digest or summary line to `logs/episodic-memory.log`** (branch `fix/sync-log-foreground-topics`). Only the detached `sync --background` worker has its stdio on the log. With `EPISODIC_MEMORY_DISABLE_AUTO_SYNC=1` the scheduled task is the only sync, and it runs in the foreground, so the log went silent.
 

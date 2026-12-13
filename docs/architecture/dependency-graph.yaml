@@ -4963,6 +4963,7 @@ modules:
       nodeDependencies:
         - node:crypto
         - node:fs
+        - node:os
         - node:path
         - node:sqlite
       internalDependencies:
@@ -9361,7 +9362,7 @@ statistics:
   totalTypeScriptFiles: 351
   totalSourceFiles: 351
   totalModules: 4
-  totalLinesOfCode: 74757
+  totalLinesOfCode: 74799
   totalExports: 852
   entryRoots: 6
   reachableFiles: 61

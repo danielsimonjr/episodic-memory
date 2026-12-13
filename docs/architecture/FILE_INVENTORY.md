@@ -218,7 +218,7 @@ This report lists each source file that the map census finds, with a disposition
 | `test/e2e/cases.ts` | (root) | tests | test | 153 |
 | `test/e2e/cli-flags.test.ts` | (root) | tests | test | 342 |
 | `test/e2e/coverage.test.ts` | (root) | tests | test | 536 |
-| `test/e2e/env-flags.test.ts` | (root) | tests | test | 801 |
+| `test/e2e/env-flags.test.ts` | (root) | tests | test | 843 |
 | `test/e2e/env-learn-topics.test.ts` | (root) | tests | test | 433 |
 | `test/e2e/fake-proc-lister.mjs` | (root) | tests | test | 62 |
 | `test/e2e/harness.ts` | (root) | tests | test | 1104 |

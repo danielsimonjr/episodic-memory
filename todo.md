@@ -33,6 +33,7 @@ items move between sections as state changes.
 ---
 
 ## Active queue
+- [ ] **Redact credentials at every ingest write path, with patterns from a config file** (branch `fix/redact-credentials-at-ingest`). The `index` CLI copies transcripts into the archive without redaction; summary files hold unredacted model text; the pattern list sits in code with a fixed `[redacted]` marker and no private-key rule. One shared function reads the patterns from `redact-patterns.json` (override: `EPISODIC_MEMORY_REDACT_PATTERNS_FILE`), marks each hit `[REDACTED:<name>]`, and serves every archive copy and summary file. Archive files that exist stay as they are.
 - [x] **sync log: a foreground sync run writes no topics, digest or summary line to `logs/episodic-memory.log`** (branch `fix/sync-log-foreground-topics`). Only the detached `sync --background` worker has its stdio on the log. With `EPISODIC_MEMORY_DISABLE_AUTO_SYNC=1` the scheduled task is the only sync, and it runs in the foreground, so the log went silent.
 
 - [x] **Ship one `models.yaml` and read every model value from it** (branch `feat/models-yaml`). No source file keeps a model name, a context length or a model-server address as a default. The Ollama summarizer, the Ollama learn backend and the hosted Claude calls read their roles from the shipped file. The environment variables still win. The request sends the `num_ctx` of the role. A guard test keeps model names out of the source. The embedding model stays outside the file: it is a pinned in-process ONNX model that the index records.

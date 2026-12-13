@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 121,
-    "totalTestFiles": 209,
+    "totalTestFiles": 211,
     "testedCount": 98,
     "untestedCount": 23,
     "coveragePercent": "81.0",
@@ -329,6 +329,7 @@
       "test/embedding-parity.test.ts",
       "test/embeddings-format.test.ts",
       "test/embeddings-unavailable.test.ts",
+      "test/index-archive-redaction.test.ts",
       "test/index-honours-marker.test.ts",
       "test/indexer-db-close.test.ts",
       "test/integration.test.ts",
@@ -357,6 +358,7 @@
       "test/dangling-project-link.test.ts",
       "test/exclude-nested.test.ts",
       "test/incremental-indexing.test.ts",
+      "test/index-archive-redaction.test.ts",
       "test/index-honours-marker.test.ts",
       "test/indexer-db-close.test.ts",
       "test/learn/learn-handlers.test.ts",
@@ -695,6 +697,7 @@
     "src/redact.ts": [
       "test/ingest-redaction.test.ts",
       "test/mcp-read-redaction.test.ts",
+      "test/redact-config.test.ts",
       "test/redact-patterns.test.ts",
       "test/security-speed-helpers.test.ts"
     ],
@@ -750,6 +753,7 @@
       "test/exchange-vectors.test.ts",
       "test/exclude-nested.test.ts",
       "test/incremental-indexing.test.ts",
+      "test/index-archive-redaction.test.ts",
       "test/index-honours-marker.test.ts",
       "test/indexer-db-close.test.ts",
       "test/integration.test.ts",
@@ -797,6 +801,7 @@
       "test/claude-auth-deferral.test.ts",
       "test/claude-bin-deferral.test.ts",
       "test/digest-model-label.test.ts",
+      "test/index-archive-redaction.test.ts",
       "test/index-honours-marker.test.ts",
       "test/models-opt-in.test.ts",
       "test/models.test.ts",
@@ -1180,6 +1185,12 @@
     "test/hooks.test.ts": [],
     "test/incremental-indexing.test.ts": [
       "src/sqlite.ts",
+      "src/indexer.ts"
+    ],
+    "test/index-archive-redaction.test.ts": [
+      "src/sqlite.ts",
+      "src/embeddings.ts",
+      "src/summarizer.ts",
       "src/indexer.ts"
     ],
     "test/index-cli-args.test.ts": [],
@@ -1588,6 +1599,9 @@
     ],
     "test/real-sdk-guard.test.ts": [
       "src/summarizer.ts"
+    ],
+    "test/redact-config.test.ts": [
+      "src/redact.ts"
     ],
     "test/redact-patterns.test.ts": [
       "src/redact.ts"

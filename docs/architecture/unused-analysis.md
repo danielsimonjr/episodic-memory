@@ -10,9 +10,9 @@
 - **Dormant files**: 60
   - **Orphaned (reachable from nothing)**: 15
   - **Test-only (only a test reaches them)**: 45
-- **Potentially unused exports**: 116
+- **Potentially unused exports**: 117
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 112
+  - **Referenced in their own module**: 113
   - **Not classified**: 0
 
 ## Caveats
@@ -164,6 +164,7 @@ No other file imports these names, but their own module uses them.
 - `src/mcp-schemas.ts`: `ResponseFormatEnum`, `SearchModeEnum`, `TopicsActionEnum`
 - `src/model-cli.ts`: `main`
 - `src/prune.ts`: `PruneOptions`, `PruneResult`
+- `src/redact.ts`: `RedactPattern`
 - `src/stats.ts`: `IndexStats`
 - `src/summary-sentinel.ts`: `summaryFailPathFor`, `summaryPathFor`
 - `src/topic-db.ts`: `TopicEdit`, `TopicEvent`, `TopicRange`, `TopicSession`, `TopicSessionStatus`, `TopicUnitHit`

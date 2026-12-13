@@ -2,9 +2,9 @@ metadata:
   name: episodic-memory
   schemaVersion: 2.0.0
   language: typescript
-  totalFiles: 349
+  totalFiles: 351
   totalModules: 4
-  totalExports: 845
+  totalExports: 852
 modules:
   src:
     cli/digest-hook.js:
@@ -1122,6 +1122,11 @@ modules:
         - os
         - path
       internalDependencies:
+        - file: src/redact.ts
+          imports:
+            - writeRedactedCopy
+            - writeSummaryText
+          typeOnly: false
         - file: src/sqlite.ts
           imports:
             - Database
@@ -3016,13 +3021,22 @@ modules:
         - pruneProjects
     src/redact.ts:
       externalDependencies: []
-      nodeDependencies: []
+      nodeDependencies:
+        - fs
+        - url
       internalDependencies: []
       exports:
         - isSecretRedactionEnabled
+        - REDACT_PATTERNS_FILE_ENV
+        - RedactConfigError
+        - RedactPattern
+        - resetRedactPatternsCache
+        - loadRedactPatterns
         - redactSecrets
         - maybeRedactSecrets
         - redactJsonl
+        - writeRedactedCopy
+        - writeSummaryText
     src/reentrancy.ts:
       externalDependencies: []
       nodeDependencies: []
@@ -3434,7 +3448,8 @@ modules:
         - file: src/redact.ts
           imports:
             - isSecretRedactionEnabled
-            - redactJsonl
+            - writeRedactedCopy
+            - writeSummaryText
           typeOnly: false
         - file: src/db.ts
           imports:
@@ -3764,6 +3779,10 @@ modules:
         - fs
         - path
       internalDependencies:
+        - file: src/redact.ts
+          imports:
+            - writeSummaryText
+          typeOnly: false
         - file: src/parser.ts
           imports:
             - parseConversation
@@ -5732,6 +5751,36 @@ modules:
         - file: test/test-utils.ts
           imports:
             - suppressConsole
+          typeOnly: false
+      exports: []
+    test/index-archive-redaction.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - fs
+        - os
+        - path
+      internalDependencies:
+        - file: src/sqlite.ts
+          imports:
+            - Database
+          typeOnly: false
+        - file: test/test-utils.ts
+          imports:
+            - safeRmSync
+            - suppressConsole
+          typeOnly: false
+        - file: src/embeddings.ts
+          imports:
+            - '*'
+          typeOnly: false
+        - file: src/summarizer.ts
+          imports:
+            - '*'
+          typeOnly: false
+        - file: src/indexer.ts
+          imports:
+            - '*'
           typeOnly: false
       exports: []
     test/index-cli-args.test.ts:
@@ -7912,6 +7961,30 @@ modules:
         - REAL_SDK_MESSAGE
         - guardQuery
         - takeRealSdkCalls
+    test/redact-config.test.ts:
+      externalDependencies:
+        - vitest
+      nodeDependencies:
+        - fs
+        - os
+        - path
+      internalDependencies:
+        - file: src/redact.ts
+          imports:
+            - redactSecrets
+            - redactJsonl
+            - loadRedactPatterns
+            - resetRedactPatternsCache
+            - RedactConfigError
+            - REDACT_PATTERNS_FILE_ENV
+            - writeRedactedCopy
+            - writeSummaryText
+          typeOnly: false
+        - file: test/test-utils.ts
+          imports:
+            - safeRmSync
+          typeOnly: false
+      exports: []
     test/redact-patterns.test.ts:
       externalDependencies:
         - vitest
@@ -9285,11 +9358,11 @@ modules:
           typeOnly: false
       exports: []
 statistics:
-  totalTypeScriptFiles: 349
-  totalSourceFiles: 349
+  totalTypeScriptFiles: 351
+  totalSourceFiles: 351
   totalModules: 4
-  totalLinesOfCode: 74374
-  totalExports: 845
+  totalLinesOfCode: 74757
+  totalExports: 852
   entryRoots: 6
   reachableFiles: 61
   dormantFiles: 60
@@ -9299,18 +9372,18 @@ statistics:
   typeOnlyCircularDeps: 1
   totalTypeOnlyImports: 118
   noImporterFileCount: 14
-  unusedExportsCount: 116
+  unusedExportsCount: 117
   circularDepsTruncated: false
   runtimeCyclicComponents: 0
   typeOnlyCyclicComponents: 1
   runtimeFilesInCycles: 0
   typeOnlyFilesInCycles: 2
-  totalClasses: 17
-  totalInterfaces: 173
-  totalFunctions: 481
+  totalClasses: 18
+  totalInterfaces: 174
+  totalFunctions: 485
   totalTypeGuards: 15
   totalEnums: 0
-  totalConstants: 117
+  totalConstants: 118
   totalReExports: 9
 reachability:
   roots:

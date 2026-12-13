@@ -13,15 +13,14 @@ This document provides a comprehensive dependency graph of all files, components
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Package Dependencies](#package-dependencies)
-3. [Cli Dependencies](#cli-dependencies)
-4. [Root Dependencies](#root-dependencies)
-5. [Entry Dependencies](#entry-dependencies)
-6. [Learn Dependencies](#learn-dependencies)
-7. [Dependency Matrix](#dependency-matrix)
-8. [Circular Dependency Analysis](#circular-dependency-analysis)
-9. [Visual Dependency Graph](#visual-dependency-graph)
-10. [Summary Statistics](#summary-statistics)
+2. [Cli Dependencies](#cli-dependencies)
+3. [Root Dependencies](#root-dependencies)
+4. [Entry Dependencies](#entry-dependencies)
+5. [Learn Dependencies](#learn-dependencies)
+6. [Dependency Matrix](#dependency-matrix)
+7. [Circular Dependency Analysis](#circular-dependency-analysis)
+8. [Visual Dependency Graph](#visual-dependency-graph)
+9. [Summary Statistics](#summary-statistics)
 
 ---
 
@@ -778,6 +777,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `./redact.js` | `writeRedactedCopy, writeSummaryText` | Import |
 | `./sqlite.js` | `Database` | Import (type-only) |
 | `./db.js` | `initDatabase, insertExchange, getMaxIndexedLine, deleteExchangesForArchive` | Import |
 | `./derived-text.js` | `removeDerivedText` | Import |
@@ -1091,8 +1091,17 @@ The codebase is organized into the following modules:
 
 ### `src/redact.ts` - Secret redaction for ingested and returned conversation text.
 
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `default` |
+| `url` | `fileURLToPath` |
+
 **Exports:**
-- Functions: `isSecretRedactionEnabled`, `redactSecrets`, `maybeRedactSecrets`, `redactJsonl`
+- Classes: `RedactConfigError`
+- Interfaces: `RedactPattern`
+- Functions: `isSecretRedactionEnabled`, `resetRedactPatternsCache`, `loadRedactPatterns`, `redactSecrets`, `maybeRedactSecrets`, `redactJsonl`, `writeRedactedCopy`, `writeSummaryText`
+- Constants: `REDACT_PATTERNS_FILE_ENV`
 
 ---
 
@@ -1337,7 +1346,7 @@ The codebase is organized into the following modules:
 | `./ollama-backend.js` | `summarizeHostOwnsGpu, summarizerBackend` | Import |
 | `./deferral.js` | `deferralDetail` | Import |
 | `./fs-retry.js` | `renameWithRetry, isSharingViolation` | Import |
-| `./redact.js` | `isSecretRedactionEnabled, redactJsonl` | Import |
+| `./redact.js` | `isSecretRedactionEnabled, writeRedactedCopy, writeSummaryText` | Import |
 | `./db.js` | `*` | Import |
 | `./derived-text.js` | `*` | Import |
 | `./embeddings.js` | `*` | Import |
@@ -1520,6 +1529,7 @@ The codebase is organized into the following modules:
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `./redact.js` | `writeSummaryText` | Import |
 | `./parser.js` | `parseConversation, *` | Import |
 | `./db.js` | `initDatabase, getAllExchanges, getFileLastIndexed, *` | Import |
 | `./paths.js` | `getArchiveDir, getExcludedProjects, findJsonlFiles, statIfExists` | Import |
@@ -2312,9 +2322,9 @@ The codebase is organized into the following modules:
 | `src/learn/types` | 2 files | 22 files |
 | `src/db` | 8 files | 15 files |
 | `src/learn/bootstrap` | 17 files | 3 files |
+| `src/redact` | 0 files | 19 files |
 | `src/learn/leaf-learner` | 16 files | 1 file |
 | `src/learn/learner` | 16 files | 1 file |
-| `src/redact` | 0 files | 17 files |
 | `src/learn/solver` | 11 files | 5 files |
 | `src/sync-cli` | 16 files | 0 files |
 | `src/sync` | 14 files | 2 files |
@@ -2322,7 +2332,7 @@ The codebase is organized into the following modules:
 | `src/ollama-backend` | 4 files | 10 files |
 | `src/topic-job` | 13 files | 1 file |
 | `src/digest-job` | 11 files | 2 files |
-| `src/indexer` | 10 files | 2 files |
+| `src/indexer` | 11 files | 2 files |
 | `src/learn/agent-backend` | 7 files | 5 files |
 | `src/learn/agent-runner` | 7 files | 5 files |
 | `src/learn/learning-db` | 3 files | 9 files |
@@ -2342,8 +2352,8 @@ The codebase is organized into the following modules:
 | `src/learn/tasks` | 8 files | 2 files |
 | `src/logging` | 2 files | 8 files |
 | `src/models` | 2 files | 8 files |
+| `src/verify` | 9 files | 1 file |
 | `src/index` | 9 files | 0 files |
-| `src/verify` | 8 files | 1 file |
 | `src/deferral` | 3 files | 5 files |
 
 ---
@@ -2446,14 +2456,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 349 |
+| Total Source Files | 351 |
 | Subsystems | 4 |
-| Total Lines of Code | 74374 |
-| Total Exports | 845 |
+| Total Lines of Code | 74757 |
+| Total Exports | 852 |
 | Total Re-exports | 9 |
-| Total Classes | 17 |
-| Total Interfaces | 173 |
-| Total Functions | 481 |
+| Total Classes | 18 |
+| Total Interfaces | 174 |
+| Total Functions | 485 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 118 |

@@ -2122,6 +2122,13 @@
         ],
         "internalDependencies": [
           {
+            "file": "./redact.js",
+            "imports": [
+              "writeRedactedCopy",
+              "writeSummaryText"
+            ]
+          },
+          {
             "file": "./sqlite.js",
             "imports": [
               "Database"
@@ -3033,20 +3040,52 @@
       "src/redact.ts": {
         "description": "Secret redaction for ingested and returned conversation text.",
         "externalDependencies": [],
-        "nodeDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "default"
+            ]
+          },
+          {
+            "module": "url",
+            "imports": [
+              "fileURLToPath"
+            ]
+          }
+        ],
         "internalDependencies": [],
         "workspaceDependencies": [],
         "exports": [
           "isSecretRedactionEnabled",
+          "REDACT_PATTERNS_FILE_ENV",
+          "RedactConfigError",
+          "resetRedactPatternsCache",
+          "loadRedactPatterns",
           "redactSecrets",
           "maybeRedactSecrets",
-          "redactJsonl"
+          "redactJsonl",
+          "writeRedactedCopy",
+          "writeSummaryText"
+        ],
+        "classes": [
+          "RedactConfigError"
+        ],
+        "interfaces": [
+          "RedactPattern"
         ],
         "functions": [
           "isSecretRedactionEnabled",
+          "resetRedactPatternsCache",
+          "loadRedactPatterns",
           "redactSecrets",
           "maybeRedactSecrets",
-          "redactJsonl"
+          "redactJsonl",
+          "writeRedactedCopy",
+          "writeSummaryText"
+        ],
+        "constants": [
+          "REDACT_PATTERNS_FILE_ENV"
         ]
       },
       "src/reentrancy.ts": {
@@ -3769,7 +3808,8 @@
             "file": "./redact.js",
             "imports": [
               "isSecretRedactionEnabled",
-              "redactJsonl"
+              "writeRedactedCopy",
+              "writeSummaryText"
             ]
           },
           {
@@ -4338,6 +4378,12 @@
           }
         ],
         "internalDependencies": [
+          {
+            "file": "./redact.js",
+            "imports": [
+              "writeSummaryText"
+            ]
+          },
           {
             "file": "./parser.js",
             "imports": [

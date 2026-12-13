@@ -85,8 +85,8 @@ describe('redactLearnedText', () => {
         return t.replace('vault', 'VAULT');
       },
     });
-    expect(out).toBe(`the key is [redacted] [#${HEX_A}]`);
-    expect(seen).toEqual(['the key is [redacted] ']);
+    expect(out).toBe(`the key is [REDACTED:openai-key] [#${HEX_A}]`);
+    expect(seen).toEqual(['the key is [REDACTED:openai-key] ']);
   });
 
   it('never shows the mark group to the PII redactor, so 32-hex marks survive', () => {
@@ -296,7 +296,7 @@ describe('gateEntry output', () => {
       expect(field).not.toContain('sk-abcdefghijklmnopqrstuvwx');
       expect(field).not.toContain('ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaa');
     }
-    expect(out.entry.body).toContain('[redacted]');
+    expect(out.entry.body).toContain('[REDACTED:');
   });
 
   it('redacts PII in the body but keeps the marks', () => {

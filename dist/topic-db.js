@@ -1,3 +1,4 @@
+import { maybeRedactSecrets } from './redact.js';
 import { toFtsQuery } from './fts-query.js';
 import { footnoteStatements, parseTopicDoc } from './topic-format.js';
 import { endOf, isValidTime, startOf } from './topic-time.js';
@@ -263,7 +264,7 @@ export function setTopicSessionStatus(db, project, sessionId, status, error = nu
 export function recordTopicFailedCall(db, project, sessionId, error) {
     const tx = db.transaction(() => {
         db.prepare(`INSERT INTO topic_session (project, session_id, status, attempts, error) VALUES (?, ?, 'pending', 1, ?)
-       ON CONFLICT (project, session_id) DO UPDATE SET attempts = attempts + 1, error = excluded.error`).run(project, sessionId, error);
+       ON CONFLICT (project, session_id) DO UPDATE SET attempts = attempts + 1, error = excluded.error`).run(project, sessionId, maybeRedactSecrets(error));
         const row = db
             .prepare('SELECT attempts FROM topic_session WHERE project = ? AND session_id = ?')
             .get(project, sessionId);
@@ -300,7 +301,7 @@ function toLinked(row) {
 /** Write one session row, or update the status and error of an existing row. */
 function markSession(db, project, sessionId, status, error) {
     db.prepare(`INSERT INTO topic_session (project, session_id, status, attempts, error) VALUES (?, ?, ?, 0, ?)
-     ON CONFLICT (project, session_id) DO UPDATE SET status = excluded.status, error = excluded.error`).run(project, sessionId, status, error);
+     ON CONFLICT (project, session_id) DO UPDATE SET status = excluded.status, error = excluded.error`).run(project, sessionId, status, error === null ? null : maybeRedactSecrets(error));
 }
 /**
  * Rebuild the unit, link, event and full-text rows of one project from its documents.

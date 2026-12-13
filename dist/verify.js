@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { writeSummaryText } from './redact.js';
 import path from 'path';
 import { parseConversation } from './parser.js';
 import { initDatabase, getAllExchanges, getFileLastIndexed } from './db.js';
@@ -166,7 +167,7 @@ export async function repairIndex(issues) {
             try {
                 const summaryPath = conversationPath.replace('.jsonl', '-summary.txt');
                 const summary = await summarizeConversation(exchanges);
-                fs.writeFileSync(summaryPath, summary, 'utf-8');
+                writeSummaryText(summaryPath, summary);
                 console.log(`  Created summary: ${summary.split(/\s+/).length} words`);
             }
             catch (summaryError) {

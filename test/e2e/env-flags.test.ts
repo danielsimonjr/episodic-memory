@@ -8,7 +8,8 @@
  * weakened to make a case pass.
  */
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -534,7 +535,7 @@ describe('env: redaction of the indexed text', () => {
       };
       expect(stored(redacted).length).toBeGreaterThan(0);
       for (const text of stored(redacted)) expect(text).not.toContain(token);
-      expect(stored(redacted).some((text) => text.includes('[redacted]'))).toBe(true);
+      expect(stored(redacted).some((text) => text.includes('[REDACTED:'))).toBe(true);
       expect(stored(plain).some((text) => text.includes(token))).toBe(true);
     } finally {
       removeSandbox(redacted);
@@ -798,4 +799,45 @@ describe('env: digest limits', () => {
       expect(seen.week.week).toBe(1);
     });
   });
+});
+
+describe('env: the redaction pattern file', () => {
+  it('EPISODIC_MEMORY_REDACT_PATTERNS_FILE replaces the pattern list; a missing file names its path and leaves no unredacted archive copy', async () => {
+    const word = `CORP-${'7'.repeat(6)}`;
+    const sb = makeSandbox();
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'em-e2e-patterns-'));
+    try {
+      seedTranscript(sb, 'e2e-env-patterns', longMessageLines(`id ${word} end`, 200));
+      const file = path.join(dir, 'patterns.json');
+      writeFileSync(file, JSON.stringify([{ name: 'corp-id', regex: '\\bCORP-[0-9]{6}\\b' }]));
+      const ok = await cli(sb, ['sync'], { EPISODIC_MEMORY_SKIP_SUMMARIES: '1', EPISODIC_MEMORY_REDACT_PATTERNS_FILE: file });
+      expect(ok.code, ok.stderr).toBe(0);
+      const db = openIndexDb(sb);
+      try {
+        const rows = (db.prepare('SELECT user_message AS text FROM exchanges').all() as Array<{ text: string }>).map((r) => r.text);
+        expect(rows.length).toBeGreaterThan(0);
+        for (const text of rows) expect(text).not.toContain(word);
+        expect(rows.some((text) => text.includes('[REDACTED:corp-id]'))).toBe(true);
+      } finally {
+        db.close();
+      }
+      // Positive control: the archive of the good run holds the redacted copy, so the scan reads real files.
+      const archived = (dirPath: string): string => existsSync(dirPath) ? readdirSync(dirPath, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => readFileSync(path.join(e.parentPath, e.name), 'utf-8')).join('\n') : '';
+      expect(archived(sb.archive)).toContain('[REDACTED:corp-id]');
+      const missing = path.join(dir, 'absent.json');
+      const bad = makeSandbox();
+      try {
+        seedTranscript(bad, 'e2e-env-patterns-missing', longMessageLines(`id ${word} end`, 200));
+        const res = await cli(bad, ['sync'], { EPISODIC_MEMORY_SKIP_SUMMARIES: '1', EPISODIC_MEMORY_REDACT_PATTERNS_FILE: missing });
+        expect(res.stdout + res.stderr).toContain(missing);
+        // The failure is per file: the archive gets no unredacted copy of the transcript.
+        expect(archived(bad.archive)).not.toContain(word);
+      } finally {
+        removeSandbox(bad);
+      }
+    } finally {
+      removeSandbox(sb);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, CASE_MS);
 });

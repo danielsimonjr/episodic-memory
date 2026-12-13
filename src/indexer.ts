@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { writeRedactedCopy, writeSummaryText } from './redact.js';
 import path from 'path';
 import os from 'os';
 import type { Database } from './sqlite.js';
@@ -156,7 +157,7 @@ export async function indexConversations(
         const exchanges = await skipIfVanished(file, async () => {
           if (!fs.existsSync(archivePath)) {
             fs.mkdirSync(path.dirname(archivePath), { recursive: true });
-            fs.copyFileSync(sourcePath, archivePath);
+            writeRedactedCopy(sourcePath, archivePath);
             console.log(`  Archived: ${file}`);
           }
           return parseConversation(sourcePath, project, archivePath);
@@ -190,7 +191,7 @@ export async function indexConversations(
           await processBatch(needsSummary, async (conv) => {
             try {
               const summary = await summarizeConversation(conv.exchanges, sessionIdForSummary(conv.exchanges));
-              fs.writeFileSync(conv.summaryPath, summary, 'utf-8');
+              writeSummaryText(conv.summaryPath, summary);
               const wordCount = summary.split(/\s+/).length;
               console.log(`  ✓ ${conv.file}: ${wordCount} words`);
               return summary;
@@ -292,7 +293,7 @@ export async function indexSession(sessionId: string, concurrency: number = 1, n
         const exchanges = await skipIfVanished(file, async () => {
           if (!fs.existsSync(archivePath)) {
             fs.mkdirSync(path.dirname(archivePath), { recursive: true });
-            fs.copyFileSync(sourcePath, archivePath);
+            writeRedactedCopy(sourcePath, archivePath);
           }
           return parseConversation(sourcePath, project, archivePath);
         });
@@ -306,7 +307,7 @@ export async function indexSession(sessionId: string, concurrency: number = 1, n
             // The summary is best-effort, as in `repairIndex`: a failed summary call must not stop the index step.
             try {
               const summary = await summarizeConversation(exchanges, sessionIdForSummary(exchanges));
-              fs.writeFileSync(summaryPath, summary, 'utf-8');
+              writeSummaryText(summaryPath, summary);
               console.log(`Summary: ${summary.split(/\s+/).length} words`);
             } catch (summaryError) {
               console.error(
@@ -402,7 +403,7 @@ export async function indexUnprocessed(concurrency: number = 1, noSummaries: boo
 
           // Refresh the archive when the source may have grown beyond what we've seen.
           if (!fs.existsSync(archivePath) || maxIndexedLine > 0) {
-            fs.copyFileSync(sourcePath, archivePath);
+            writeRedactedCopy(sourcePath, archivePath);
           }
 
           // Parse; the filter below keeps the exchanges past the high-water mark.
@@ -436,7 +437,7 @@ export async function indexUnprocessed(concurrency: number = 1, noSummaries: boo
         await processBatch(needsSummary, async (conv) => {
           try {
             const summary = await summarizeConversation(conv.exchanges, sessionIdForSummary(conv.exchanges));
-            fs.writeFileSync(conv.summaryPath, summary, 'utf-8');
+            writeSummaryText(conv.summaryPath, summary);
             const wordCount = summary.split(/\s+/).length;
             console.log(`  ✓ ${conv.project}/${conv.file}: ${wordCount} words`);
             return summary;

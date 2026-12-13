@@ -2,13 +2,20 @@
  * Secret redaction for ingested and returned conversation text.
  *
  * Redaction is ON by default. Set EPISODIC_MEMORY_REDACT_SECRETS to 0, false, no or off to switch it off.
+ * Patterns come from `redact-patterns.json` (override: `EPISODIC_MEMORY_REDACT_PATTERNS_FILE`). Each hit becomes `[REDACTED:<name>]`.
+ * Pattern redaction is best-effort: a secret with no known shape stays.
  * Redaction is lossy for search recall on the redacted tokens themselves.
  *
  * Applied:
- * - when sync writes the archive copy of a transcript (see redactJsonl)
+ * - when sync, index or rebuild writes the archive copy of a transcript (see writeRedactedCopy)
+ * - when a summary file is written (see writeSummaryText)
  * - at insert time (before embedding + DB write)
  * - at search-return time (covers rows indexed before redaction was on)
  */
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import { StringDecoder } from 'string_decoder';
+import { renameWithRetry } from './fs-retry.js';
 const FALSY = new Set(['0', 'false', 'no', 'off']);
 /**
  * Return true when secret redaction is enabled.
@@ -22,53 +29,109 @@ export function isSecretRedactionEnabled() {
         return true;
     return !FALSY.has(raw.trim().toLowerCase());
 }
+/** The variable that names a pattern file. The file replaces the shipped list. A blank value counts as absent. */
+export const REDACT_PATTERNS_FILE_ENV = 'EPISODIC_MEMORY_REDACT_PATTERNS_FILE';
+/** The error of a pattern file that cannot be read, or whose entry fails the check. The message names the file or the entry. */
+export class RedactConfigError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = 'RedactConfigError';
+    }
+}
+const NAME_RE = /^[A-Za-z0-9_-]+$/;
+const FLAGS_RE = /^[imsu]*$/;
+/** The pattern file that ships in the package root. */
+function shippedPatternsPath() {
+    return fileURLToPath(new URL('../redact-patterns.json', import.meta.url));
+}
+/** The path of the pattern file: the variable, else the shipped file. */
+function patternsPath() {
+    return process.env[REDACT_PATTERNS_FILE_ENV]?.trim() || shippedPatternsPath();
+}
+/** Check the parsed content of a pattern file and compile each regex. Throws RedactConfigError. */
+function compilePatterns(file, content) {
+    let data = content;
+    let allowEmpty = false;
+    if (content && typeof content === 'object' && !Array.isArray(content)) {
+        const obj = content;
+        if (obj.allowEmpty !== undefined && typeof obj.allowEmpty !== 'boolean') {
+            throw new RedactConfigError(`Redaction pattern file ${file}: allowEmpty must be true or false`);
+        }
+        allowEmpty = obj.allowEmpty === true;
+        data = obj.patterns;
+    }
+    if (!Array.isArray(data))
+        throw new RedactConfigError(`Redaction pattern file ${file}: the content must be a list of {name, regex} entries, or an object with a patterns list`);
+    if (data.length === 0 && !allowEmpty) {
+        throw new RedactConfigError(`Redaction pattern file ${file}: the pattern list is empty, so nothing would be redacted. Add a pattern, or set "allowEmpty": true in the object form {"allowEmpty": true, "patterns": []}`);
+    }
+    const seen = new Set();
+    return data.map((entry, i) => {
+        const e = (entry ?? {});
+        const label = typeof e.name === 'string' && e.name ? `entry "${e.name}"` : `entry #${i}`;
+        if (typeof e.name !== 'string' || !NAME_RE.test(e.name)) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} needs a name of letters, digits, "_" and "-"`);
+        }
+        if (typeof e.regex !== 'string' || !e.regex) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} needs a regex string`);
+        }
+        if (e.flags !== undefined && (typeof e.flags !== 'string' || !FLAGS_RE.test(e.flags))) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} has flags other than i, m, s and u`);
+        }
+        if (seen.has(e.name))
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} is listed twice`);
+        seen.add(e.name);
+        let re;
+        try {
+            re = new RegExp(e.regex, `g${e.flags ?? ''}`);
+        }
+        catch (err) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} has an invalid regex: ${err.message}`);
+        }
+        if (new RegExp(re.source, re.flags).test('')) {
+            throw new RedactConfigError(`Redaction pattern file ${file}: ${label} matches the empty text`);
+        }
+        return { name: e.name, re };
+    });
+}
+let cache = null;
+/** Forget the loaded patterns. The next redaction reads the file again. */
+export function resetRedactPatternsCache() {
+    cache = null;
+}
 /**
- * Token-shaped patterns commonly pasted into coding-agent chats.
- * Order matters for overlapping shapes; more specific patterns first.
+ * The checked patterns, in file order. The process reads each file one time.
+ *
+ * @throws RedactConfigError when the file cannot be read or parsed, or an entry fails the check.
  */
-const SECRET_PATTERNS = [
-    // GitHub tokens (classic + fine-grained + OAuth/user/server-to-server)
-    { name: 'github', re: /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/g },
-    // GitHub fine-grained PATs
-    { name: 'github_pat', re: /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g },
-    // OpenAI / Anthropic-style secret keys
-    { name: 'sk', re: /\bsk-[A-Za-z0-9_-]{20,}\b/g },
-    { name: 'sk_ant', re: /\bsk-ant-[A-Za-z0-9_-]{20,}\b/g },
-    // npm tokens
-    { name: 'npm', re: /\bnpm_[A-Za-z0-9]{20,}\b/g },
-    // AWS access key ids
-    { name: 'aws_key', re: /\b(AKIA|ASIA)[A-Z0-9]{16}\b/g },
-    // Slack tokens
-    { name: 'slack', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g },
-    // Google API keys
-    { name: 'google', re: /\bAIza[0-9A-Za-z_-]{20,}\b/g },
-    // Stripe
-    { name: 'stripe', re: /\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]{16,}\b/g },
-    // JWT (three base64url segments)
-    {
-        name: 'jwt',
-        re: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g,
-    },
-    // Generic bearer / authorization header values on a line
-    {
-        name: 'bearer',
-        // `[ \t]+`, not `\s+`: the value is on the same line, so the rule never eats the next line.
-        re: /\bBearer[ \t]+[A-Za-z0-9\-._~+/]+=*/gi,
-    },
-];
-const REDACTED = '[redacted]';
+export function loadRedactPatterns() {
+    const file = patternsPath();
+    if (cache?.path === file)
+        return cache.patterns;
+    let data;
+    try {
+        data = JSON.parse(fs.readFileSync(file, 'utf-8'));
+    }
+    catch (err) {
+        throw new RedactConfigError(`Redaction pattern file ${file} cannot be read: ${err.message}`);
+    }
+    const patterns = compilePatterns(file, data);
+    cache = { path: file, patterns };
+    return patterns;
+}
 /**
- * Replace known secret-shaped substrings with `[redacted]`.
- * Idempotent for already-redacted text.
+ * Replace each secret-shaped substring with `[REDACTED:<name>]`, where the name is the pattern name.
+ * Idempotent for already-redacted text. Pattern order decides overlaps: the first pattern wins.
+ *
+ * @throws RedactConfigError when the pattern file fails to load.
  */
 export function redactSecrets(text) {
     if (!text)
         return text;
     let out = text;
-    for (const { re } of SECRET_PATTERNS) {
-        // Reset lastIndex for global regexes reused across calls
+    for (const { name, re } of loadRedactPatterns()) {
         re.lastIndex = 0;
-        out = out.replace(re, REDACTED);
+        out = out.replace(re, `[REDACTED:${name}]`);
     }
     return out;
 }
@@ -79,15 +142,17 @@ export function maybeRedactSecrets(text) {
     return redactSecrets(text);
 }
 /** Redact every string value of a parsed JSON value. Keys and non-string values stay as they are. */
-function redactValue(value) {
+export function redactJsonValue(value) {
     if (typeof value === 'string')
         return redactSecrets(value);
     if (Array.isArray(value))
-        return value.map(redactValue);
+        return value.map(redactJsonValue);
     if (value && typeof value === 'object') {
         const out = {};
-        for (const [k, v] of Object.entries(value))
-            out[k] = redactValue(v);
+        for (const [k, v] of Object.entries(value)) {
+            // defineProperty keeps a "__proto__" key as data; a plain assignment would set the prototype.
+            Object.defineProperty(out, k, { value: redactJsonValue(v), enumerable: true, writable: true, configurable: true });
+        }
         return out;
     }
     return value;
@@ -100,22 +165,123 @@ function redactValue(value) {
  * parse is redacted as plain text. The line count and the line ends (LF or CRLF) stay the same.
  */
 export function redactJsonl(text) {
-    return text
-        .split('\n')
-        .map((raw) => {
-        const cr = raw.endsWith('\r') ? '\r' : '';
-        const line = cr ? raw.slice(0, -1) : raw;
-        if (!line)
-            return raw;
-        try {
-            const parsed = JSON.parse(line);
-            const rewritten = JSON.stringify(redactValue(parsed));
-            // A secret-free line keeps its bytes, so a transcript without secrets copies unchanged.
-            return (rewritten === JSON.stringify(parsed) ? line : rewritten) + cr;
+    return text.split('\n').map(redactJsonlLine).join('\n');
+}
+/** Redact one transcript line. A trailing CR stays. A line that is not JSON is redacted as plain text. */
+function redactJsonlLine(raw) {
+    const cr = raw.endsWith('\r') ? '\r' : '';
+    const line = cr ? raw.slice(0, -1) : raw;
+    if (!line)
+        return raw;
+    try {
+        const parsed = JSON.parse(line);
+        const rewritten = JSON.stringify(redactJsonValue(parsed));
+        // A secret-free line keeps its bytes, so a transcript without secrets copies unchanged.
+        return (rewritten === JSON.stringify(parsed) ? line : rewritten) + cr;
+    }
+    catch {
+        return redactSecrets(line) + cr;
+    }
+}
+/** True after the process wrote the warning that redaction is off. */
+let offWarned = false;
+/** Forget that the off-switch warning was written. A test calls this. */
+export function resetRedactOffWarning() {
+    offWarned = false;
+}
+/** Bytes read at one time by the streamed copy. */
+const COPY_CHUNK_BYTES = 1024 * 1024;
+/**
+ * Write the archive copy of a transcript to `target`. The copy has its secrets redacted unless the setting
+ * EPISODIC_MEMORY_REDACT_SECRETS switches redaction off. The source file never changes.
+ * Every archive write goes through this function.
+ *
+ * The function reads the source in chunks and redacts it one line at a time, so memory use follows the longest
+ * line and not the file size. It writes a temporary file beside `target` and renames it over `target`. A failed
+ * run (a bad pattern file, for example) leaves no copy and no temporary file.
+ *
+ * @param options.direct Write `target` itself, with no temporary file and no rename. Use it only when `target` is already a temporary file that the caller removes on failure.
+ * @throws RedactConfigError when the pattern file fails to load.
+ */
+export function writeRedactedCopy(src, target, options = {}) {
+    if (!isSecretRedactionEnabled()) {
+        if (!offWarned) {
+            offWarned = true;
+            console.error('EPISODIC_MEMORY_REDACT_SECRETS switches redaction off: archive copies are written as they are.');
         }
-        catch {
-            return redactSecrets(line) + cr;
+        fs.copyFileSync(src, target);
+        return;
+    }
+    loadRedactPatterns(); // fail before any file is created
+    const tmp = options.direct ? target : `${target}.redact-tmp.${process.pid}`;
+    const input = fs.openSync(src, 'r');
+    let output = -1;
+    try {
+        output = fs.openSync(tmp, 'w');
+        const decoder = new StringDecoder('utf8');
+        const buffer = Buffer.allocUnsafe(COPY_CHUNK_BYTES);
+        let pending = '';
+        let first = true;
+        // appendFileSync on a descriptor writes in full; the batch keeps the number of writes low.
+        let batch = [];
+        let batchChars = 0;
+        const flush = () => {
+            if (batch.length > 0)
+                fs.appendFileSync(output, batch.join(''), 'utf-8');
+            batch = [];
+            batchChars = 0;
+        };
+        const emit = (line) => {
+            const text = (first ? '' : '\n') + redactJsonlLine(line);
+            first = false;
+            batch.push(text);
+            batchChars += text.length;
+            if (batchChars >= COPY_CHUNK_BYTES)
+                flush();
+        };
+        for (;;) {
+            const n = fs.readSync(input, buffer, 0, buffer.length, null);
+            if (n === 0)
+                break;
+            pending += decoder.write(buffer.subarray(0, n));
+            let nl = pending.indexOf('\n');
+            while (nl !== -1) {
+                emit(pending.slice(0, nl));
+                pending = pending.slice(nl + 1);
+                nl = pending.indexOf('\n');
+            }
         }
-    })
-        .join('\n');
+        pending += decoder.end();
+        emit(pending);
+        flush();
+        fs.closeSync(output);
+        output = -1;
+        if (!options.direct)
+            renameWithRetry(tmp, target);
+    }
+    catch (error) {
+        if (output !== -1)
+            fs.closeSync(output);
+        if (!options.direct) {
+            try {
+                fs.unlinkSync(tmp);
+            }
+            catch { /* the temporary file may not exist */ }
+        }
+        throw error;
+    }
+    finally {
+        fs.closeSync(input);
+    }
+}
+/** Write summary text to `target`, with secrets redacted unless the setting switches redaction off. */
+export function writeSummaryText(target, text) {
+    fs.writeFileSync(target, maybeRedactSecrets(text), 'utf-8');
+}
+/**
+ * Write a JSON failure record to `target`. The `lastError` text is redacted unless the setting switches redaction off.
+ * The error text can echo model output, which can echo a secret.
+ */
+export function writeSummaryFailure(target, record) {
+    fs.writeFileSync(target, JSON.stringify({ ...record, lastError: maybeRedactSecrets(record.lastError) }), 'utf-8');
 }

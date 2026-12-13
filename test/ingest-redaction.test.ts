@@ -43,8 +43,8 @@ describe('redactJsonl', () => {
     expect(lines.length).toBe(3);
     expect(out).not.toContain(fakeToken);
     expect(out).not.toContain(fakeKey);
-    expect(JSON.parse(lines[0]).message.content).toBe('key [redacted]');
-    expect(JSON.parse(lines[1]).message.content[0].text).toBe('line1\n[redacted]');
+    expect(JSON.parse(lines[0]).message.content).toBe('key [REDACTED:github-token]');
+    expect(JSON.parse(lines[1]).message.content[0].text).toBe('line1\n[REDACTED:openai-key]');
   });
 
   it('redacts a secret that follows a JSON escape, which a word boundary would miss in raw text', () => {
@@ -55,7 +55,7 @@ describe('redactJsonl', () => {
 
   it('redacts a line that is not JSON as plain text and keeps CRLF line ends', () => {
     const out = redactJsonl(`not json ${fakeToken}\r\n{"a":1}\r\n`);
-    expect(out).toBe('not json [redacted]\r\n{"a":1}\r\n');
+    expect(out).toBe('not json [REDACTED:github-token]\r\n{"a":1}\r\n');
   });
 
   it('leaves a line without a secret byte for byte unchanged', () => {
@@ -101,7 +101,7 @@ describe('archive copy', () => {
     await syncConversations(srcDir, archive, { skipIndex: true, skipSummaries: true });
     const copy = fs.readFileSync(dest, 'utf-8');
     expect(copy).not.toContain(fakeToken);
-    expect(copy).toContain('[redacted]');
+    expect(copy).toContain('[REDACTED:');
     expect(fs.readFileSync(join(srcDir, 'proj', 'c1.jsonl'), 'utf-8')).toContain(fakeToken);
   });
 

@@ -14,7 +14,7 @@ These modules import nothing from the repository, or only other leaf modules. A 
 | `src/lockfile.ts` | A cross-process file lock. A lock is stale when its holder process is gone or when the lock is older than a set age. The holder writes the PID after the holder creates the file, so a file with no PID is stale only after 10 seconds. `isLockHeld` answers the same question without taking the lock. `acquireRefreshedLock` takes the lock. The function refreshes the times of the lock file four times in each stale window. A holder that runs longer than the window therefore keeps the lock. The sync worker, the `index` commands, the backfill and the learn run take their locks this way. `releaseLock` stops the refresh. |
 | `src/constants.ts` | The marker text that identifies summarizer conversations, and the length cap for indexed text (`truncateForIndex`). |
 | `src/content-text.ts` | Reads the message content of a transcript line. `extractContentText` returns the text of a content. `safeParseJson` returns the input when the text is not valid JSON. `parser.ts` and `show.ts` both use the module. The module imports nothing. |
-| `src/redact.ts` | Opt-in secret redaction. `maybeRedactSecrets(text)` returns the text unchanged unless `EPISODIC_MEMORY_REDACT_SECRETS` is on. |
+| `src/redact.ts` | Secret redaction, on by default. It loads the patterns of `redact-patterns.json`, replaces each hit with `[REDACTED:<name>]`, and writes the archive copy (`writeRedactedCopy`, a line-by-line stream), summary files (`writeSummaryText`) and summary failure records (`writeSummaryFailure`). `maybeRedactSecrets(text)` returns the text unchanged when `EPISODIC_MEMORY_REDACT_SECRETS` is off. |
 | `src/paths.ts` | Resolves every directory and file the plugin uses: the config directory, the archive, the index, the database, the learned-knowledge files, and the exclusion list. The functions `getSuperpowersDir`, `getArchiveDir`, `getIndexDir` and `getLearnedDir` create their directory with mode `0o700`. `superpowersDirPath()`, `archiveDirPath()` and `indexDirPath()` return the path that the matching `get` function uses, and create nothing. Read-only callers use these functions. `findJsonlFiles` walks a project folder. `statIfExists` returns `null` for an entry that a walk cannot read, for example a link whose target is gone. |
 | `src/api-endpoint.ts` | Validates a custom summarizer base URL so that a bad environment value cannot send transcripts to a hostile proxy. |
 | `src/gpu-reservation.ts` | Reads the fleet GPU reservation file. `gpuReservationBlock()` says whether another agent holds the GPU. |
@@ -254,10 +254,10 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 349 | repo-tools map |
-| totalClasses | 17 | repo-tools map |
-| totalInterfaces | 173 | repo-tools map |
-| totalFunctions | 481 | repo-tools map |
-| totalConstants | 117 | repo-tools map |
+| totalSourceFiles | 353 | repo-tools map |
+| totalClasses | 18 | repo-tools map |
+| totalInterfaces | 174 | repo-tools map |
+| totalFunctions | 488 | repo-tools map |
+| totalConstants | 118 | repo-tools map |
 
 The tool names, the table names and the model name come from a direct reading of `src/mcp-server.ts`, `src/db.ts` and `src/embeddings.ts`. They are not `repo-tools map` metrics.

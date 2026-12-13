@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 121,
-    "totalTestFiles": 209,
+    "totalTestFiles": 213,
     "testedCount": 98,
     "untestedCount": 23,
     "coveragePercent": "81.0",
@@ -222,6 +222,7 @@
       "test/mcp-tools.test.ts",
       "test/oversized-message-guard.test.ts",
       "test/prune.test.ts",
+      "test/redact-columns.test.ts",
       "test/search-embeddings-unavailable.test.ts",
       "test/search-text-row-similarity.test.ts",
       "test/sync-incremental-and-db.test.ts",
@@ -329,6 +330,7 @@
       "test/embedding-parity.test.ts",
       "test/embeddings-format.test.ts",
       "test/embeddings-unavailable.test.ts",
+      "test/index-archive-redaction.test.ts",
       "test/index-honours-marker.test.ts",
       "test/indexer-db-close.test.ts",
       "test/integration.test.ts",
@@ -357,6 +359,7 @@
       "test/dangling-project-link.test.ts",
       "test/exclude-nested.test.ts",
       "test/incremental-indexing.test.ts",
+      "test/index-archive-redaction.test.ts",
       "test/index-honours-marker.test.ts",
       "test/indexer-db-close.test.ts",
       "test/learn/learn-handlers.test.ts",
@@ -695,6 +698,9 @@
     "src/redact.ts": [
       "test/ingest-redaction.test.ts",
       "test/mcp-read-redaction.test.ts",
+      "test/redact-columns.test.ts",
+      "test/redact-config.test.ts",
+      "test/redact-families.test.ts",
       "test/redact-patterns.test.ts",
       "test/security-speed-helpers.test.ts"
     ],
@@ -750,6 +756,7 @@
       "test/exchange-vectors.test.ts",
       "test/exclude-nested.test.ts",
       "test/incremental-indexing.test.ts",
+      "test/index-archive-redaction.test.ts",
       "test/index-honours-marker.test.ts",
       "test/indexer-db-close.test.ts",
       "test/integration.test.ts",
@@ -797,6 +804,7 @@
       "test/claude-auth-deferral.test.ts",
       "test/claude-bin-deferral.test.ts",
       "test/digest-model-label.test.ts",
+      "test/index-archive-redaction.test.ts",
       "test/index-honours-marker.test.ts",
       "test/models-opt-in.test.ts",
       "test/models.test.ts",
@@ -844,6 +852,7 @@
     ],
     "src/topic-db.ts": [
       "test/derived-text.test.ts",
+      "test/redact-columns.test.ts",
       "test/topic-db.test.ts",
       "test/topic-job.test.ts",
       "test/topic-tool.test.ts"
@@ -882,6 +891,7 @@
       "test/exchange-vectors.test.ts",
       "test/oversized-message-guard.test.ts",
       "test/prune.test.ts",
+      "test/redact-columns.test.ts",
       "test/search-embeddings-unavailable.test.ts",
       "test/search-format-shared-lines.test.ts",
       "test/search-text-row-similarity.test.ts",
@@ -1180,6 +1190,12 @@
     "test/hooks.test.ts": [],
     "test/incremental-indexing.test.ts": [
       "src/sqlite.ts",
+      "src/indexer.ts"
+    ],
+    "test/index-archive-redaction.test.ts": [
+      "src/sqlite.ts",
+      "src/embeddings.ts",
+      "src/summarizer.ts",
       "src/indexer.ts"
     ],
     "test/index-cli-args.test.ts": [],
@@ -1588,6 +1604,18 @@
     ],
     "test/real-sdk-guard.test.ts": [
       "src/summarizer.ts"
+    ],
+    "test/redact-columns.test.ts": [
+      "src/db.ts",
+      "src/topic-db.ts",
+      "src/redact.ts",
+      "src/types.ts"
+    ],
+    "test/redact-config.test.ts": [
+      "src/redact.ts"
+    ],
+    "test/redact-families.test.ts": [
+      "src/redact.ts"
     ],
     "test/redact-patterns.test.ts": [
       "src/redact.ts"

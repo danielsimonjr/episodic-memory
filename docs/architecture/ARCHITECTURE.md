@@ -75,9 +75,9 @@ Leaf modules import nothing from the repository, or import only each other. Seve
 
 ### Decision: Redact on the way in and on the way out
 
-**Rationale.** Secret redaction is opt-in (`EPISODIC_MEMORY_REDACT_SECRETS`). The setting covers indexed text and returned text. Learned text has stronger rules. A PII redactor cleans it. An injection screen checks it. A citation gate rejects model-written text that does not cite real exchange ids.
+**Rationale.** Secret redaction is on by default. `EPISODIC_MEMORY_REDACT_SECRETS=0` switches it off. Redaction covers the archive copy, summary files, indexed text and returned text. Every write goes through `writeRedactedCopy` or `writeSummaryText` in `src/redact.ts`. Learned text has stronger rules. A PII redactor cleans it. An injection screen checks it. A citation gate rejects model-written text that does not cite real exchange ids.
 
-**Trade-offs.** Redaction patterns miss unknown secret formats. The opt-in default keeps indexing faithful to the source.
+**Trade-offs.** Redaction patterns miss unknown secret formats. The pattern list is data (`redact-patterns.json`), so a site can add a shape without a code change. The source transcript is never changed.
 
 ### Decision: Keep the learned-knowledge feature behind a flag and a lazy import
 
@@ -117,7 +117,7 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 349 | repo-tools map |
+| totalSourceFiles | 353 | repo-tools map |
 | totalModules | 4 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |
 

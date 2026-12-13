@@ -42,8 +42,8 @@ describe('numberExchanges: byte-identical to the pre-refactor buildSessionPrompt
   // The expected values were captured from the buildSessionPrompt of commit 8690bce, before the refactor.
   it('gives the golden blocks text for the clip and redaction case', () => {
     const { text, marks } = numberExchanges(CLIP_CASE, 48000);
-    expect(text.length).toBe(1607);
-    expect(sha(text)).toBe('c225a1c55a9fee45c74367529f48dbaff829afe392e74ac83311354cfe4c952d');
+    expect(text.length).toBe(1621);
+    expect(sha(text)).toBe('6cbc2c5765b5ac395f814186414992cab241f087e419f9de2560df5b8b02020d');
     expect(text).toContain(`${'u'.repeat(1500)}...`);
     expect(text).not.toContain('sk-ant-api03');
     expect([...marks.entries()]).toEqual([
@@ -77,8 +77,8 @@ describe('numberExchanges: byte-identical to the pre-refactor buildSessionPrompt
 describe('buildSessionPrompt: the default prompt stays byte-identical', () => {
   it('gives the golden prompt for the clip and redaction case', () => {
     const { prompt, marks } = buildSessionPrompt(CLIP_CASE);
-    expect(prompt.length).toBe(2158);
-    expect(sha(prompt)).toBe('ea28e48d3068edd074e01640b6749f4cb2f04c4b138d0f8402b38cb62634246e');
+    expect(prompt.length).toBe(2172);
+    expect(sha(prompt)).toBe('93dba964d0565bcbddaacfc6a950e9ea665440bbaa2336c837241cff2ec2ef9d');
     expect(marks.size).toBe(2);
   });
 
@@ -400,7 +400,7 @@ describe('prepareTopicEdit: review fixes', () => {
       {
         kind: 'file',
         slug: 'a',
-        text: '# A\n\nSee [u](sk-beta-notes-for-the-project.md#^deadbeef) and [redacted].[^1]\n^11111111\n\n[^1]: Time: 2026; Sources: #ex-3\n',
+        text: '# A\n\nSee [u](sk-beta-notes-for-the-project.md#^deadbeef) and [REDACTED:anthropic-key].[^1]\n^11111111\n\n[^1]: Time: 2026; Sources: #ex-3\n',
       },
     ]);
   });
@@ -457,7 +457,7 @@ describe('prepareTopicEdit', () => {
         slug: 'alpha',
         text:
           '# Alpha\n\n## S\n\nA1.[^1]\n^11111111\n\nB1 moved here.[^2]\n^22222222\n\n' +
-          'New fact, [redacted].[^3]\n^10074df3\n\n' +
+          'New fact, [REDACTED:anthropic-key].[^3]\n^27d5aa5e\n\n' +
           'See [b](alpha.md#^22222222) and [gone](old.md#^deadbeef).[^4]\n^b64566f6\n\n' +
           '[^1]: Time: 2026; Sources: #ex-1\n[^2]: Time: 2026; Sources: #ex-2\n' +
           `[^3]: Time: 2026-05; Sources: #${EXCHANGE_ID}\n[^4]: Time: 2026-05; Sources: #ex-2\n`,

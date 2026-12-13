@@ -22,7 +22,7 @@ describe('secret redaction', () => {
     expect(out).not.toMatch(/sk-abc/);
     expect(out).not.toMatch(/ghp_/);
     expect(out).not.toMatch(/npm_/);
-    expect(out).toContain('[redacted]');
+    expect(out).toContain('[REDACTED:');
   });
 
   it('is on by default and off for an explicit off value', () => {
@@ -34,7 +34,7 @@ describe('secret redaction', () => {
 
     process.env.EPISODIC_MEMORY_REDACT_SECRETS = '1';
     expect(isSecretRedactionEnabled()).toBe(true);
-    expect(maybeRedactSecrets('sk-abcdefghijklmnopqrstuvwxyz012345')).toBe('[redacted]');
+    expect(maybeRedactSecrets('sk-abcdefghijklmnopqrstuvwxyz012345')).toBe('[REDACTED:openai-key]');
   });
 });
 

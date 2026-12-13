@@ -3,9 +3,9 @@
     "name": "episodic-memory",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 349,
+    "totalFiles": 353,
     "totalModules": 4,
-    "totalExports": 845
+    "totalExports": 855
   },
   "modules": {
     "src": {
@@ -432,7 +432,9 @@
           {
             "file": "src/redact.ts",
             "imports": [
-              "maybeRedactSecrets"
+              "isSecretRedactionEnabled",
+              "maybeRedactSecrets",
+              "redactJsonValue"
             ],
             "typeOnly": false
           },
@@ -1617,6 +1619,14 @@
           "path"
         ],
         "internalDependencies": [
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "writeRedactedCopy",
+              "writeSummaryText"
+            ],
+            "typeOnly": false
+          },
           {
             "file": "src/sqlite.ts",
             "imports": [
@@ -4374,13 +4384,35 @@
       },
       "src/redact.ts": {
         "externalDependencies": [],
-        "nodeDependencies": [],
-        "internalDependencies": [],
+        "nodeDependencies": [
+          "fs",
+          "string_decoder",
+          "url"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/fs-retry.ts",
+            "imports": [
+              "renameWithRetry"
+            ],
+            "typeOnly": false
+          }
+        ],
         "exports": [
           "isSecretRedactionEnabled",
+          "REDACT_PATTERNS_FILE_ENV",
+          "RedactConfigError",
+          "RedactPattern",
+          "resetRedactPatternsCache",
+          "loadRedactPatterns",
           "redactSecrets",
           "maybeRedactSecrets",
-          "redactJsonl"
+          "redactJsonValue",
+          "redactJsonl",
+          "resetRedactOffWarning",
+          "writeRedactedCopy",
+          "writeSummaryText",
+          "writeSummaryFailure"
         ]
       },
       "src/reentrancy.ts": {
@@ -5004,7 +5036,9 @@
             "file": "src/redact.ts",
             "imports": [
               "isSecretRedactionEnabled",
-              "redactJsonl"
+              "writeRedactedCopy",
+              "writeSummaryFailure",
+              "writeSummaryText"
             ],
             "typeOnly": false
           },
@@ -5066,6 +5100,13 @@
               "Database"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "maybeRedactSecrets"
+            ],
+            "typeOnly": false
           },
           {
             "file": "src/fts-query.ts",
@@ -5496,6 +5537,13 @@
           "path"
         ],
         "internalDependencies": [
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "writeSummaryText"
+            ],
+            "typeOnly": false
+          },
           {
             "file": "src/parser.ts",
             "imports": [
@@ -7306,6 +7354,7 @@
         "nodeDependencies": [
           "node:crypto",
           "node:fs",
+          "node:os",
           "node:path",
           "node:sqlite"
         ],
@@ -8418,6 +8467,55 @@
             "file": "test/test-utils.ts",
             "imports": [
               "suppressConsole"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/index-archive-redaction.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/sqlite.ts",
+            "imports": [
+              "Database"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "test/test-utils.ts",
+            "imports": [
+              "safeRmSync",
+              "suppressConsole"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/embeddings.ts",
+            "imports": [
+              "*"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/summarizer.ts",
+            "imports": [
+              "*"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/indexer.ts",
+            "imports": [
+              "*"
             ],
             "typeOnly": false
           }
@@ -11787,6 +11885,112 @@
           "takeRealSdkCalls"
         ]
       },
+      "test/redact-columns.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/db.ts",
+            "imports": [
+              "initDatabase",
+              "insertExchange"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/topic-db.ts",
+            "imports": [
+              "ensureTopicSchema",
+              "recordTopicFailedCall",
+              "setTopicSessionStatus",
+              "getTopicSession"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "writeSummaryFailure"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "test/test-utils.ts",
+            "imports": [
+              "safeRmSync"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/types.ts",
+            "imports": [
+              "ConversationExchange"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": []
+      },
+      "test/redact-config.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "redactSecrets",
+              "redactJsonl",
+              "loadRedactPatterns",
+              "resetRedactPatternsCache",
+              "RedactConfigError",
+              "REDACT_PATTERNS_FILE_ENV",
+              "writeRedactedCopy",
+              "writeSummaryText"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "test/test-utils.ts",
+            "imports": [
+              "safeRmSync"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/redact-families.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "redactSecrets",
+              "resetRedactPatternsCache",
+              "loadRedactPatterns",
+              "REDACT_PATTERNS_FILE_ENV",
+              "*"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
       "test/redact-patterns.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -13943,11 +14147,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 349,
-    "totalSourceFiles": 349,
+    "totalTypeScriptFiles": 353,
+    "totalSourceFiles": 353,
     "totalModules": 4,
-    "totalLinesOfCode": 74374,
-    "totalExports": 845,
+    "totalLinesOfCode": 75251,
+    "totalExports": 855,
     "entryRoots": 6,
     "reachableFiles": 61,
     "dormantFiles": 60,
@@ -13955,7 +14159,7 @@
     "testOnlyFiles": 45,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 1,
-    "totalTypeOnlyImports": 118,
+    "totalTypeOnlyImports": 119,
     "noImporterFileCount": 14,
     "unusedExportsCount": 116,
     "circularDepsTruncated": false,
@@ -13963,12 +14167,12 @@
     "typeOnlyCyclicComponents": 1,
     "runtimeFilesInCycles": 0,
     "typeOnlyFilesInCycles": 2,
-    "totalClasses": 17,
-    "totalInterfaces": 173,
-    "totalFunctions": 481,
+    "totalClasses": 18,
+    "totalInterfaces": 174,
+    "totalFunctions": 488,
     "totalTypeGuards": 15,
     "totalEnums": 0,
-    "totalConstants": 117,
+    "totalConstants": 118,
     "totalReExports": 9
   },
   "reachability": {

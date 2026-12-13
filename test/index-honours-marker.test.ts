@@ -241,7 +241,8 @@ describe('the index and verify commands honour the DO NOT INDEX marker', () => {
     // The scan cannot show the marker, so the run removes nothing. The parse reads through a stream and still works.
     const realOpen = fs.openSync;
     const spy = vi.spyOn(fs, 'openSync').mockImplementation(((file: fs.PathLike, ...rest: unknown[]) => {
-      if (String(file) === locked) {
+      // The lock stops the marker scan. The archive copy (src/redact.ts) opens the source on its own and is not under test here.
+      if (String(file) === locked && !/src[\\/]redact\./.test(new Error().stack ?? '')) {
         throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' });
       }
       return (realOpen as (...args: unknown[]) => number)(file, ...rest);

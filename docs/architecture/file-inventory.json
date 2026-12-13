@@ -1,11 +1,11 @@
 {
-  "totalFiles": 349,
+  "totalFiles": 353,
   "byDisposition": {
     "reachable": 57,
     "build-entry": 4,
     "test-only": 45,
     "orphan": 15,
-    "test": 221,
+    "test": 225,
     "tool": 5,
     "config": 2,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "src": 121,
     "tools": 5,
-    "tests": 221,
+    "tests": 225,
     "config": 2
   },
   "byPackage": {
-    "(root)": 236,
+    "(root)": 240,
     "episodic-memory": 113
   },
   "files": [
@@ -195,7 +195,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 735
+      "loc": 740
     },
     {
       "file": "src/deferral.ts",
@@ -370,7 +370,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 478
+      "loc": 479
     },
     {
       "file": "src/learn-cli.ts",
@@ -734,7 +734,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 121
+      "loc": 294
     },
     {
       "file": "src/reentrancy.ts",
@@ -825,14 +825,14 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 659
+      "loc": 647
     },
     {
       "file": "src/topic-db.ts",
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 521
+      "loc": 522
     },
     {
       "file": "src/topic-format.ts",
@@ -895,7 +895,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 247
+      "loc": 248
     },
     {
       "file": "src/win-command.ts",
@@ -1028,7 +1028,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 88
+      "loc": 89
     },
     {
       "file": "test/codex-skills.test.ts",
@@ -1238,7 +1238,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 801
+      "loc": 843
     },
     {
       "file": "test/e2e/env-learn-topics.test.ts",
@@ -1437,6 +1437,13 @@
       "loc": 108
     },
     {
+      "file": "test/index-archive-redaction.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 124
+    },
+    {
       "file": "test/index-cli-args.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -1455,7 +1462,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 347
+      "loc": 348
     },
     {
       "file": "test/indexer-db-close.test.ts",
@@ -1988,6 +1995,27 @@
       "area": "tests",
       "disposition": "test",
       "loc": 33
+    },
+    {
+      "file": "test/redact-columns.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 111
+    },
+    {
+      "file": "test/redact-config.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 265
+    },
+    {
+      "file": "test/redact-families.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 164
     },
     {
       "file": "test/redact-patterns.test.ts",

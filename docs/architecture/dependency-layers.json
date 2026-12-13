@@ -741,7 +741,9 @@
           {
             "file": "./redact.js",
             "imports": [
-              "maybeRedactSecrets"
+              "isSecretRedactionEnabled",
+              "maybeRedactSecrets",
+              "redactJsonValue"
             ]
           },
           {
@@ -2122,6 +2124,13 @@
         ],
         "internalDependencies": [
           {
+            "file": "./redact.js",
+            "imports": [
+              "writeRedactedCopy",
+              "writeSummaryText"
+            ]
+          },
+          {
             "file": "./sqlite.js",
             "imports": [
               "Database"
@@ -3033,20 +3042,71 @@
       "src/redact.ts": {
         "description": "Secret redaction for ingested and returned conversation text.",
         "externalDependencies": [],
-        "nodeDependencies": [],
-        "internalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "default"
+            ]
+          },
+          {
+            "module": "url",
+            "imports": [
+              "fileURLToPath"
+            ]
+          },
+          {
+            "module": "string_decoder",
+            "imports": [
+              "StringDecoder"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./fs-retry.js",
+            "imports": [
+              "renameWithRetry"
+            ]
+          }
+        ],
         "workspaceDependencies": [],
         "exports": [
           "isSecretRedactionEnabled",
+          "REDACT_PATTERNS_FILE_ENV",
+          "RedactConfigError",
+          "resetRedactPatternsCache",
+          "loadRedactPatterns",
           "redactSecrets",
           "maybeRedactSecrets",
-          "redactJsonl"
+          "redactJsonValue",
+          "redactJsonl",
+          "resetRedactOffWarning",
+          "writeRedactedCopy",
+          "writeSummaryText",
+          "writeSummaryFailure"
+        ],
+        "classes": [
+          "RedactConfigError"
+        ],
+        "interfaces": [
+          "RedactPattern"
         ],
         "functions": [
           "isSecretRedactionEnabled",
+          "resetRedactPatternsCache",
+          "loadRedactPatterns",
           "redactSecrets",
           "maybeRedactSecrets",
-          "redactJsonl"
+          "redactJsonValue",
+          "redactJsonl",
+          "resetRedactOffWarning",
+          "writeRedactedCopy",
+          "writeSummaryText",
+          "writeSummaryFailure"
+        ],
+        "constants": [
+          "REDACT_PATTERNS_FILE_ENV"
         ]
       },
       "src/reentrancy.ts": {
@@ -3769,7 +3829,9 @@
             "file": "./redact.js",
             "imports": [
               "isSecretRedactionEnabled",
-              "redactJsonl"
+              "writeRedactedCopy",
+              "writeSummaryFailure",
+              "writeSummaryText"
             ]
           },
           {
@@ -3839,6 +3901,12 @@
               "Database"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./redact.js",
+            "imports": [
+              "maybeRedactSecrets"
+            ]
           },
           {
             "file": "./fts-query.js",
@@ -4338,6 +4406,12 @@
           }
         ],
         "internalDependencies": [
+          {
+            "file": "./redact.js",
+            "imports": [
+              "writeSummaryText"
+            ]
+          },
           {
             "file": "./parser.js",
             "imports": [

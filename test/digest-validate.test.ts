@@ -88,6 +88,6 @@ describe('redactEntryText', () => {
     delete process.env.EPISODIC_MEMORY_REDACT_SECRETS;
     const out = redactEntryText('token sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGH used');
     expect(out).not.toContain('sk-ant-api03');
-    expect(out).toContain('[redacted]');
+    expect(out).toContain('[REDACTED:');
   });
 });

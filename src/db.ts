@@ -6,7 +6,7 @@ import { getDbPath, tryChmod } from './paths.js';
 import { EMBEDDING_VERSION } from './embedding-migration.js';
 import { embeddingStamp, stampEmptyIndex } from './embedding-stack.js';
 import { truncateForIndex } from './constants.js';
-import { maybeRedactSecrets } from './redact.js';
+import { isSecretRedactionEnabled, maybeRedactSecrets, redactJsonValue } from './redact.js';
 import { ensureDigestSchema } from './digest-db.js';
 
 /**
@@ -572,6 +572,11 @@ export function insertExchange(
   db.transaction(() => insertExchangeRows(db, exchange, embedding))();
 }
 
+/** Redact a text column value, or return null for an absent value. */
+function redactOrNull(text: string | undefined): string | null {
+  return text ? maybeRedactSecrets(text) : null;
+}
+
 /** Writes the rows of `insertExchange`. The caller owns the transaction. */
 function insertExchangeRows(
   db: Database,
@@ -607,15 +612,15 @@ function insertExchangeRows(
     exchange.isSidechain ? 1 : 0,
     exchange.harness || 'claude',
     exchange.sessionId || null,
-    exchange.cwd || null,
-    exchange.gitBranch || null,
+    redactOrNull(exchange.cwd),
+    redactOrNull(exchange.gitBranch),
     exchange.claudeVersion || null,
     exchange.agentVersion || exchange.claudeVersion || null,
     exchange.model || null,
     exchange.modelProvider || null,
     exchange.thinkingLevel || null,
     exchange.thinkingDisabled ? 1 : 0,
-    exchange.thinkingTriggers || null,
+    redactOrNull(exchange.thinkingTriggers),
     EMBEDDING_VERSION
   );
 
@@ -642,8 +647,8 @@ function insertExchangeRows(
         toolCall.id,
         toolCall.exchangeId,
         toolCall.toolName,
-        toolCall.toolInput ? JSON.stringify(toolCall.toolInput) : null,
-        toolCall.toolResult || null,
+        toolCall.toolInput ? JSON.stringify(isSecretRedactionEnabled() ? redactJsonValue(toolCall.toolInput) : toolCall.toolInput) : null,
+        redactOrNull(toolCall.toolResult),
         toolCall.isError ? 1 : 0,
         toolCall.timestamp
       );

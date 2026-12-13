@@ -3,9 +3,9 @@
     "name": "episodic-memory",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 351,
+    "totalFiles": 353,
     "totalModules": 4,
-    "totalExports": 852
+    "totalExports": 854
   },
   "modules": {
     "src": {
@@ -432,7 +432,9 @@
           {
             "file": "src/redact.ts",
             "imports": [
-              "maybeRedactSecrets"
+              "isSecretRedactionEnabled",
+              "maybeRedactSecrets",
+              "redactJsonValue"
             ],
             "typeOnly": false
           },
@@ -4384,9 +4386,18 @@
         "externalDependencies": [],
         "nodeDependencies": [
           "fs",
+          "string_decoder",
           "url"
         ],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/fs-retry.ts",
+            "imports": [
+              "renameWithRetry"
+            ],
+            "typeOnly": false
+          }
+        ],
         "exports": [
           "isSecretRedactionEnabled",
           "REDACT_PATTERNS_FILE_ENV",
@@ -4396,9 +4407,11 @@
           "loadRedactPatterns",
           "redactSecrets",
           "maybeRedactSecrets",
+          "redactJsonValue",
           "redactJsonl",
           "writeRedactedCopy",
-          "writeSummaryText"
+          "writeSummaryText",
+          "writeSummaryFailure"
         ]
       },
       "src/reentrancy.ts": {
@@ -5023,6 +5036,7 @@
             "imports": [
               "isSecretRedactionEnabled",
               "writeRedactedCopy",
+              "writeSummaryFailure",
               "writeSummaryText"
             ],
             "typeOnly": false
@@ -5085,6 +5099,13 @@
               "Database"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "maybeRedactSecrets"
+            ],
+            "typeOnly": false
           },
           {
             "file": "src/fts-query.ts",
@@ -11863,6 +11884,58 @@
           "takeRealSdkCalls"
         ]
       },
+      "test/redact-columns.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/db.ts",
+            "imports": [
+              "initDatabase",
+              "insertExchange"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/topic-db.ts",
+            "imports": [
+              "ensureTopicSchema",
+              "recordTopicFailedCall",
+              "setTopicSessionStatus",
+              "getTopicSession"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "writeSummaryFailure"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "test/test-utils.ts",
+            "imports": [
+              "safeRmSync"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/types.ts",
+            "imports": [
+              "ConversationExchange"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": []
+      },
       "test/redact-config.test.ts": {
         "externalDependencies": [
           "vitest"
@@ -11891,6 +11964,25 @@
             "file": "test/test-utils.ts",
             "imports": [
               "safeRmSync"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": []
+      },
+      "test/redact-families.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "redactSecrets",
+              "resetRedactPatternsCache",
+              "loadRedactPatterns",
+              "REDACT_PATTERNS_FILE_ENV"
             ],
             "typeOnly": false
           }
@@ -14053,11 +14145,11 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 351,
-    "totalSourceFiles": 351,
+    "totalTypeScriptFiles": 353,
+    "totalSourceFiles": 353,
     "totalModules": 4,
-    "totalLinesOfCode": 74799,
-    "totalExports": 852,
+    "totalLinesOfCode": 75151,
+    "totalExports": 854,
     "entryRoots": 6,
     "reachableFiles": 61,
     "dormantFiles": 60,
@@ -14065,7 +14157,7 @@
     "testOnlyFiles": 45,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 1,
-    "totalTypeOnlyImports": 118,
+    "totalTypeOnlyImports": 119,
     "noImporterFileCount": 14,
     "unusedExportsCount": 117,
     "circularDepsTruncated": false,
@@ -14075,7 +14167,7 @@
     "typeOnlyFilesInCycles": 2,
     "totalClasses": 18,
     "totalInterfaces": 174,
-    "totalFunctions": 485,
+    "totalFunctions": 487,
     "totalTypeGuards": 15,
     "totalEnums": 0,
     "totalConstants": 118,

@@ -47,6 +47,8 @@ export declare function loadRedactPatterns(): RedactPattern[];
 export declare function redactSecrets(text: string): string;
 /** Redact unless the setting switches redaction off; then return the text unchanged. */
 export declare function maybeRedactSecrets(text: string): string;
+/** Redact every string value of a parsed JSON value. Keys and non-string values stay as they are. */
+export declare function redactJsonValue(value: unknown): unknown;
 /**
  * Redact the secrets in the text of a JSONL transcript.
  *
@@ -59,7 +61,24 @@ export declare function redactJsonl(text: string): string;
  * Write the archive copy of a transcript to `target`. The copy has its secrets redacted unless the setting
  * EPISODIC_MEMORY_REDACT_SECRETS switches redaction off. The source file never changes.
  * Every archive write goes through this function.
+ *
+ * The function reads the source in chunks and redacts it one line at a time, so memory use follows the longest
+ * line and not the file size. It writes a temporary file beside `target` and renames it over `target`. A failed
+ * run (a bad pattern file, for example) leaves no copy and no temporary file.
+ *
+ * @param options.direct Write `target` itself, with no temporary file and no rename. Use it only when `target` is already a temporary file that the caller removes on failure.
+ * @throws RedactConfigError when the pattern file fails to load.
  */
-export declare function writeRedactedCopy(src: string, target: string): void;
+export declare function writeRedactedCopy(src: string, target: string, options?: {
+    direct?: boolean;
+}): void;
 /** Write summary text to `target`, with secrets redacted unless the setting switches redaction off. */
 export declare function writeSummaryText(target: string, text: string): void;
+/**
+ * Write a JSON failure record to `target`. The `lastError` text is redacted unless the setting switches redaction off.
+ * The error text can echo model output, which can echo a secret.
+ */
+export declare function writeSummaryFailure(target: string, record: {
+    lastError: string;
+    [key: string]: unknown;
+}): void;

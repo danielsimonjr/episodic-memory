@@ -56,7 +56,7 @@ describe('default patterns', () => {
 
   it('redacts an Authorization Bearer header and names it', () => {
     const tok = rep('abcDEF123', 4);
-    expect(redactSecrets(`Authorization: Bearer ${tok}`)).toBe('Authorization: [REDACTED:bearer-token]');
+    expect(redactSecrets(`Authorization: Bearer ${tok}`)).toBe('Authorization: Bearer [REDACTED:bearer-token]');
   });
 
   it('removes a multi-line private key block whole', () => {
@@ -189,5 +189,77 @@ describe('shared write helpers', () => {
     const dst = join(dir, 's.txt');
     writeSummaryText(dst, `The user pasted ${tok}.`);
     expect(fs.readFileSync(dst, 'utf-8')).toBe('The user pasted [REDACTED:openai-key].');
+  });
+});
+
+describe('empty pattern list and streamed copy', () => {
+  let dir: string;
+  const prev = process.env[REDACT_PATTERNS_FILE_ENV];
+  beforeEach(() => { dir = fs.mkdtempSync(join(tmpdir(), 'em-redact-empty-')); resetRedactPatternsCache(); });
+  afterEach(() => {
+    if (prev === undefined) delete process.env[REDACT_PATTERNS_FILE_ENV]; else process.env[REDACT_PATTERNS_FILE_ENV] = prev;
+    resetRedactPatternsCache();
+    safeRmSync(dir);
+  });
+  function use(content: string): void {
+    const file = join(dir, 'p.json');
+    fs.writeFileSync(file, content, 'utf-8');
+    process.env[REDACT_PATTERNS_FILE_ENV] = file;
+  }
+
+  it('an empty list fails loudly and names the allowEmpty switch', () => {
+    use('[]');
+    expect(() => redactSecrets('x')).toThrow(/allowEmpty/);
+    use(JSON.stringify({ patterns: [] }));
+    resetRedactPatternsCache();
+    expect(() => redactSecrets('x')).toThrow(/allowEmpty/);
+  });
+
+  it('an empty list passes only with allowEmpty true, and then redacts nothing', () => {
+    use(JSON.stringify({ allowEmpty: true, patterns: [] }));
+    expect(redactSecrets(fakes['github-token'])).toBe(fakes['github-token']);
+  });
+
+  it('the object form with patterns works, and allowEmpty must be a boolean', () => {
+    use(JSON.stringify({ patterns: [{ name: 'corp-id', regex: 'CORP-[0-9]{6}' }] }));
+    expect(redactSecrets('CORP-123456')).toBe('[REDACTED:corp-id]');
+    use(JSON.stringify({ allowEmpty: 'yes', patterns: [{ name: 'a', regex: 'a' }] }));
+    resetRedactPatternsCache();
+    expect(() => redactSecrets('x')).toThrow(/allowEmpty/);
+  });
+
+  it('writeRedactedCopy streams: a line longer than one read chunk and a split multibyte character survive', () => {
+    const tok = fakes['github-token'];
+    const long = JSON.stringify({ m: 'é'.repeat(100_000) + ' ' + tok + ' ' + 'ü'.repeat(100_000) });
+    const src = join(dir, 'a.jsonl');
+    const dst = join(dir, 'b.jsonl');
+    fs.writeFileSync(src, long + '\r\n' + JSON.stringify({ m: 'ok' }) + '\n' + 'no final newline ' + tok);
+    writeRedactedCopy(src, dst);
+    const out = fs.readFileSync(dst, 'utf-8');
+    expect(out).not.toContain(tok);
+    const lines = out.split('\n');
+    expect(lines.length).toBe(3);
+    expect(JSON.parse(lines[0]).m.startsWith('é'.repeat(100_000) + ' [REDACTED:github-token] ü')).toBe(true);
+    expect(lines[0].endsWith('\r')).toBe(true);
+    expect(lines[1]).toBe('{"m":"ok"}');
+    expect(lines[2]).toBe('no final newline [REDACTED:github-token]');
+    expect(fs.readdirSync(dir).filter(f => f.includes('.redact-tmp'))).toEqual([]);
+  });
+
+  it('writeRedactedCopy leaves no raw copy and no temp file when the config fails', () => {
+    use('not json');
+    const src = join(dir, 'a.jsonl');
+    const dst = join(dir, 'b.jsonl');
+    fs.writeFileSync(src, JSON.stringify({ m: fakes['github-token'] }) + '\n');
+    expect(() => writeRedactedCopy(src, dst)).toThrow(RedactConfigError);
+    expect(fs.existsSync(dst)).toBe(false);
+    expect(fs.readdirSync(dir).filter(f => f.includes('.redact-tmp'))).toEqual([]);
+  });
+
+  it('redactJsonl keeps a __proto__ key on a line that holds a secret', () => {
+    const line = '{"__proto__":{"x":1},"n":12345678901234567890,"m":"' + fakes['github-token'] + '"}';
+    const out = redactJsonl(line);
+    expect(out).not.toContain(fakes['github-token']);
+    expect(out).toContain('"__proto__"');
   });
 });

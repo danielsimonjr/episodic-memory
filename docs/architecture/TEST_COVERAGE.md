@@ -9,7 +9,7 @@
 | Metric | Count |
 |--------|-------|
 | Total Source Files | 121 |
-| Total Test Files | 211 |
+| Total Test Files | 213 |
 | Source Files with Tests | 98 |
 | Source Files without Tests | 23 |
 | Coverage (raw, direct-import) | **81.0%** |
@@ -64,7 +64,7 @@ The following 23 source files are not directly imported by any test file:
 | `src/codex-support.ts` | `codex-support-extra.test.ts`, `codex-support.test.ts` |
 | `src/constants.ts` | `constants.test.ts`, `digest-prompts.test.ts`, `embeddings-format.test.ts`, `oversized-message-guard.test.ts`, `sync-helpers.test.ts`, `topic-prompts.test.ts` |
 | `src/content-text.ts` | `content-text.test.ts` |
-| `src/db.ts` | `codex-transcripts.test.ts`, `cross-harness-recall.test.ts`, `db-helpers.test.ts`, `db.test.ts`, `digest-db.test.ts`, `digest-gpu-reservation.test.ts`, `digest-hook.test.ts`, `digest-job.test.ts`, `digest-mcp.test.ts`, `digest-model-label.test.ts`, `digest-prompt-budget.test.ts`, `doctor.test.ts`, `embedding-migration-helpers.test.ts`, `embedding-stack.test.ts`, `exchange-vectors.test.ts`, `index-honours-marker.test.ts`, `indexer-db-close.test.ts`, `integration.test.ts`, `learn-handlers.test.ts`, `mcp-tools.test.ts`, `oversized-message-guard.test.ts`, `prune.test.ts`, `search-embeddings-unavailable.test.ts`, `search-text-row-similarity.test.ts`, `sync-incremental-and-db.test.ts`, `sync-marker-scan.test.ts`, `sync-run-log.test.ts`, `text-search-multiword.test.ts`, `tool-calls-cascade.test.ts`, `topic-job.test.ts`, `topic-phase.test.ts`, `topic-tool.test.ts`, `vector-search-filters.test.ts`, `verify.test.ts` |
+| `src/db.ts` | `codex-transcripts.test.ts`, `cross-harness-recall.test.ts`, `db-helpers.test.ts`, `db.test.ts`, `digest-db.test.ts`, `digest-gpu-reservation.test.ts`, `digest-hook.test.ts`, `digest-job.test.ts`, `digest-mcp.test.ts`, `digest-model-label.test.ts`, `digest-prompt-budget.test.ts`, `doctor.test.ts`, `embedding-migration-helpers.test.ts`, `embedding-stack.test.ts`, `exchange-vectors.test.ts`, `index-honours-marker.test.ts`, `indexer-db-close.test.ts`, `integration.test.ts`, `learn-handlers.test.ts`, `mcp-tools.test.ts`, `oversized-message-guard.test.ts`, `prune.test.ts`, `redact-columns.test.ts`, `search-embeddings-unavailable.test.ts`, `search-text-row-similarity.test.ts`, `sync-incremental-and-db.test.ts`, `sync-marker-scan.test.ts`, `sync-run-log.test.ts`, `text-search-multiword.test.ts`, `tool-calls-cascade.test.ts`, `topic-job.test.ts`, `topic-phase.test.ts`, `topic-tool.test.ts`, `vector-search-filters.test.ts`, `verify.test.ts` |
 | `src/deferral.ts` | `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `models-opt-in.test.ts`, `models.test.ts`, `ollama-backend.test.ts`, `ollama-unavailable.test.ts`, `summarizer-backend-off.test.ts`, `summarizer-claude-path.test.ts` |
 | `src/deps-health.ts` | `deps-health.test.ts`, `ensure-deps-prune.test.ts`, `ensure-deps-repair.test.ts`, `runtime-imports.test.ts`, `sync-hook-deps-order.test.ts` |
 | `src/derived-text.ts` | `derived-text.test.ts` |
@@ -133,7 +133,7 @@ The following 23 source files are not directly imported by any test file:
 | `src/paths.ts` | `codex-transcripts.test.ts`, `dangling-project-link.test.ts`, `knowledge-db.test.ts`, `knowledge-store.test.ts`, `learn-cli.test.ts`, `learn-handlers.test.ts`, `learn-lock.test.ts`, `learning-store.test.ts`, `skills-tool.test.ts`, `solver.test.ts`, `paths-no-create.test.ts`, `paths.test.ts`, `vanished-transcript.test.ts` |
 | `src/priority.ts` | `priority.test.ts`, `sync-run-log.test.ts` |
 | `src/prune.ts` | `exchange-vectors.test.ts`, `prune.test.ts` |
-| `src/redact.ts` | `ingest-redaction.test.ts`, `mcp-read-redaction.test.ts`, `redact-config.test.ts`, `redact-patterns.test.ts`, `security-speed-helpers.test.ts` |
+| `src/redact.ts` | `ingest-redaction.test.ts`, `mcp-read-redaction.test.ts`, `redact-columns.test.ts`, `redact-config.test.ts`, `redact-families.test.ts`, `redact-patterns.test.ts`, `security-speed-helpers.test.ts` |
 | `src/reentrancy.ts` | `backfill-cli-gpu-reservation.test.ts`, `digest-gpu-reservation.test.ts`, `digest-job.test.ts`, `digest-prompt-budget.test.ts`, `agent-runner.test.ts`, `reentrancy.test.ts`, `summarizer-api-env.test.ts`, `topic-job.test.ts`, `topic-phase.test.ts` |
 | `src/search.ts` | `cosine-similarity.test.ts`, `cross-harness-recall.test.ts`, `integration.test.ts`, `multi-concept.test.ts`, `search-embeddings-unavailable.test.ts`, `search-format-shared-lines.test.ts`, `search-interleave.test.ts`, `search-metadata-filters.test.ts`, `search-text-row-similarity.test.ts`, `search-with-summary.test.ts`, `security-speed-helpers.test.ts`, `sync-incremental-and-db.test.ts`, `text-search-multiword.test.ts`, `vector-search-filters.test.ts` |
 | `src/show.ts` | `markdown-html.test.ts`, `mcp-read-redaction.test.ts`, `show.test.ts` |
@@ -143,13 +143,13 @@ The following 23 source files are not directly imported by any test file:
 | `src/summary-sentinel.ts` | `summary-sentinel.test.ts` |
 | `src/sync-banner.ts` | `sync-banner.test.ts` |
 | `src/sync.ts` | `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `dangling-project-link.test.ts`, `exclude-nested.test.ts`, `ingest-redaction.test.ts`, `ollama-unavailable.test.ts`, `sync-copy-retry.test.ts`, `sync-embeddings-unavailable.test.ts`, `sync-empty-summary-audit.test.ts`, `sync-gpu-reservation.test.ts`, `sync-helpers.test.ts`, `sync-incremental-and-db.test.ts`, `sync-marker-scan.test.ts`, `sync-pending-and-legacy-retry.test.ts`, `sync-session-id.test.ts`, `sync-skip-summaries.test.ts`, `sync-summary-retry.test.ts`, `sync.test.ts` |
-| `src/topic-db.ts` | `derived-text.test.ts`, `topic-db.test.ts`, `topic-job.test.ts`, `topic-tool.test.ts` |
+| `src/topic-db.ts` | `derived-text.test.ts`, `redact-columns.test.ts`, `topic-db.test.ts`, `topic-job.test.ts`, `topic-tool.test.ts` |
 | `src/topic-format.ts` | `derived-text.test.ts`, `topic-format.test.ts`, `topic-prompts.test.ts` |
 | `src/topic-job.ts` | `topic-job.test.ts` |
 | `src/topic-phase.ts` | `sync-run-log.test.ts`, `topic-phase.test.ts` |
 | `src/topic-prompts.ts` | `topic-prompts.test.ts` |
 | `src/topic-validate.ts` | `topic-prompts.test.ts`, `topic-validate.test.ts` |
-| `src/types.ts` | `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `codex-transcripts.test.ts`, `cross-harness-recall.test.ts`, `db-helpers.test.ts`, `db.test.ts`, `digest-prompt-budget.test.ts`, `digest-prompts.test.ts`, `embedding-migration-helpers.test.ts`, `exchange-vectors.test.ts`, `oversized-message-guard.test.ts`, `prune.test.ts`, `search-embeddings-unavailable.test.ts`, `search-format-shared-lines.test.ts`, `search-text-row-similarity.test.ts`, `search-with-summary.test.ts`, `summarizer-all-chunks-fail.test.ts`, `summarizer-claude-path.test.ts`, `summarizer-gpu-reservation.test.ts`, `summarizer-text.test.ts`, `sync-incremental-and-db.test.ts`, `text-search-multiword.test.ts`, `topic-prompts.test.ts`, `vector-search-filters.test.ts`, `verify.test.ts` |
+| `src/types.ts` | `claude-auth-deferral.test.ts`, `claude-bin-deferral.test.ts`, `codex-transcripts.test.ts`, `cross-harness-recall.test.ts`, `db-helpers.test.ts`, `db.test.ts`, `digest-prompt-budget.test.ts`, `digest-prompts.test.ts`, `embedding-migration-helpers.test.ts`, `exchange-vectors.test.ts`, `oversized-message-guard.test.ts`, `prune.test.ts`, `redact-columns.test.ts`, `search-embeddings-unavailable.test.ts`, `search-format-shared-lines.test.ts`, `search-text-row-similarity.test.ts`, `search-with-summary.test.ts`, `summarizer-all-chunks-fail.test.ts`, `summarizer-claude-path.test.ts`, `summarizer-gpu-reservation.test.ts`, `summarizer-text.test.ts`, `sync-incremental-and-db.test.ts`, `text-search-multiword.test.ts`, `topic-prompts.test.ts`, `vector-search-filters.test.ts`, `verify.test.ts` |
 | `src/verify.ts` | `dangling-project-link.test.ts`, `index-honours-marker.test.ts`, `verify.test.ts` |
 | `src/win-command.ts` | `win-command.test.ts` |
 
@@ -307,7 +307,9 @@ The following 23 source files are not directly imported by any test file:
 | `test/prune.test.ts` | 5 files |
 | `test/query-prefix.test.ts` | 1 files |
 | `test/real-sdk-guard.test.ts` | 1 files |
+| `test/redact-columns.test.ts` | 4 files |
 | `test/redact-config.test.ts` | 1 files |
+| `test/redact-families.test.ts` | 1 files |
 | `test/redact-patterns.test.ts` | 1 files |
 | `test/reentrancy.test.ts` | 1 files |
 | `test/runtime-imports.test.ts` | 2 files |

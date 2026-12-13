@@ -147,7 +147,7 @@ A `src` export that the barrel does not re-export is internal to the package, ev
 | `EPISODIC_MEMORY_DB_BUSY_TIMEOUT_MS` | SQLite busy timeout. |
 | `EPISODIC_MEMORY_MCP_TOKEN` | Requires `auth_token` on MCP calls. |
 | `EPISODIC_MEMORY_REDACT_SECRETS` | Secret redaction is on by default. Set to `0`, `false`, `no` or `off` to switch it off. |
-| `EPISODIC_MEMORY_REDACT_PATTERNS_FILE` | Path of a redaction pattern file. The file replaces the shipped `redact-patterns.json`. |
+| `EPISODIC_MEMORY_REDACT_PATTERNS_FILE` | Path of a redaction pattern file. The file replaces the shipped `redact-patterns.json`. An empty list needs `"allowEmpty": true`. |
 | `EPISODIC_MEMORY_INCLUDE_SUMMARY` | Set to `0` to hide summaries in search results. |
 | `EPISODIC_MEMORY_MAX_READ_BYTES`, `_MAX_MESSAGE_BYTES`, `_MAX_SUMMARY_BYTES`, `_MAX_SUMMARY_DISPLAY_CHARS`, `_SUMMARY_LIMIT` | Size caps. |
 | `EPISODIC_MEMORY_SUMMARIZER_BACKEND` | Selects the summary backend. `ollama` (the default) selects the local backend. `claude` selects the Claude subscription backend. |
@@ -178,7 +178,7 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 852 | repo-tools map |
-| totalSourceFiles | 351 | repo-tools map |
+| totalExports | 854 | repo-tools map |
+| totalSourceFiles | 353 | repo-tools map |
 
 `totalExports` counts every export in the repository, including test and tool files. The library barrel lists only the exports that `src/index.ts` re-exports. The tool schemas come from `src/mcp-schemas.ts`. The command names come from `cli/episodic-memory.js`. The variable names come from a search for `EPISODIC_MEMORY_` in `src/` and `cli/`. None of these facts is a `repo-tools map` metric.

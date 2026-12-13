@@ -5,7 +5,7 @@ import { getDbPath, tryChmod } from './paths.js';
 import { EMBEDDING_VERSION } from './embedding-migration.js';
 import { embeddingStamp, stampEmptyIndex } from './embedding-stack.js';
 import { truncateForIndex } from './constants.js';
-import { maybeRedactSecrets } from './redact.js';
+import { isSecretRedactionEnabled, maybeRedactSecrets, redactJsonValue } from './redact.js';
 import { ensureDigestSchema } from './digest-db.js';
 /**
  * Adds the `exchanges` columns that the database lacks, then runs the other schema migrations.
@@ -505,6 +505,10 @@ export function insertExchange(db, exchange, embedding, toolNames) {
     // One transaction (or one savepoint inside the caller's transaction): a failed write leaves the old rows in place.
     db.transaction(() => insertExchangeRows(db, exchange, embedding))();
 }
+/** Redact a text column value, or return null for an absent value. */
+function redactOrNull(text) {
+    return text ? maybeRedactSecrets(text) : null;
+}
 /** Writes the rows of `insertExchange`. The caller owns the transaction. */
 function insertExchangeRows(db, exchange, embedding) {
     const now = Date.now();
@@ -520,7 +524,7 @@ function insertExchangeRows(db, exchange, embedding) {
     stmt.run(exchange.id, exchange.project, exchange.timestamp, 
     // Cap machine-generated prompt payload. This is the single choke point every
     // indexer path goes through, so the DB-size invariant holds regardless of caller.
-    userMessage, assistantMessage, exchange.archivePath, exchange.lineStart, exchange.lineEnd, now, exchange.parentUuid || null, exchange.isSidechain ? 1 : 0, exchange.harness || 'claude', exchange.sessionId || null, exchange.cwd || null, exchange.gitBranch || null, exchange.claudeVersion || null, exchange.agentVersion || exchange.claudeVersion || null, exchange.model || null, exchange.modelProvider || null, exchange.thinkingLevel || null, exchange.thinkingDisabled ? 1 : 0, exchange.thinkingTriggers || null, EMBEDDING_VERSION);
+    userMessage, assistantMessage, exchange.archivePath, exchange.lineStart, exchange.lineEnd, now, exchange.parentUuid || null, exchange.isSidechain ? 1 : 0, exchange.harness || 'claude', exchange.sessionId || null, redactOrNull(exchange.cwd), redactOrNull(exchange.gitBranch), exchange.claudeVersion || null, exchange.agentVersion || exchange.claudeVersion || null, exchange.model || null, exchange.modelProvider || null, exchange.thinkingLevel || null, exchange.thinkingDisabled ? 1 : 0, redactOrNull(exchange.thinkingTriggers), EMBEDDING_VERSION);
     // Store the vector after the exchange row, because the vector row references that row.
     const vecStmt = db.prepare(`
     INSERT OR REPLACE INTO exchange_vectors (id, embedding)
@@ -536,7 +540,7 @@ function insertExchangeRows(db, exchange, embedding) {
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
         for (const toolCall of exchange.toolCalls) {
-            toolStmt.run(toolCall.id, toolCall.exchangeId, toolCall.toolName, toolCall.toolInput ? JSON.stringify(toolCall.toolInput) : null, toolCall.toolResult || null, toolCall.isError ? 1 : 0, toolCall.timestamp);
+            toolStmt.run(toolCall.id, toolCall.exchangeId, toolCall.toolName, toolCall.toolInput ? JSON.stringify(isSecretRedactionEnabled() ? redactJsonValue(toolCall.toolInput) : toolCall.toolInput) : null, redactOrNull(toolCall.toolResult), toolCall.isError ? 1 : 0, toolCall.timestamp);
         }
     }
 }

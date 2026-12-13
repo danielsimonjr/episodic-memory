@@ -1,11 +1,11 @@
 {
-  "totalFiles": 351,
+  "totalFiles": 353,
   "byDisposition": {
     "reachable": 57,
     "build-entry": 4,
     "test-only": 45,
     "orphan": 15,
-    "test": 223,
+    "test": 225,
     "tool": 5,
     "config": 2,
     "bench": 0,
@@ -14,11 +14,11 @@
   "byArea": {
     "src": 121,
     "tools": 5,
-    "tests": 223,
+    "tests": 225,
     "config": 2
   },
   "byPackage": {
-    "(root)": 238,
+    "(root)": 240,
     "episodic-memory": 113
   },
   "files": [
@@ -195,7 +195,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 735
+      "loc": 740
     },
     {
       "file": "src/deferral.ts",
@@ -734,7 +734,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 196
+      "loc": 282
     },
     {
       "file": "src/reentrancy.ts",
@@ -832,7 +832,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 521
+      "loc": 522
     },
     {
       "file": "src/topic-format.ts",
@@ -1462,7 +1462,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 347
+      "loc": 348
     },
     {
       "file": "test/indexer-db-close.test.ts",
@@ -1997,11 +1997,25 @@
       "loc": 33
     },
     {
+      "file": "test/redact-columns.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 111
+    },
+    {
       "file": "test/redact-config.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 193
+      "loc": 265
+    },
+    {
+      "file": "test/redact-families.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 76
     },
     {
       "file": "test/redact-patterns.test.ts",

@@ -321,7 +321,7 @@ The codebase is organized into the following modules:
 | `./embedding-migration.js` | `EMBEDDING_VERSION` | Import |
 | `./embedding-stack.js` | `embeddingStamp, stampEmptyIndex` | Import |
 | `./constants.js` | `truncateForIndex` | Import |
-| `./redact.js` | `maybeRedactSecrets` | Import |
+| `./redact.js` | `isSecretRedactionEnabled, maybeRedactSecrets, redactJsonValue` | Import |
 | `./digest-db.js` | `ensureDigestSchema` | Import |
 
 **Exports:**
@@ -1096,11 +1096,24 @@ The codebase is organized into the following modules:
 |--------|--------|
 | `fs` | `default` |
 | `url` | `fileURLToPath` |
+| `string_decoder` | `StringDecoder` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./fs-retry.js` | `renameWithRetry` | Import |
 
 **Exports:**
 - Classes: `RedactConfigError`
 - Interfaces: `RedactPattern`
-- Functions: `isSecretRedactionEnabled`, `resetRedactPatternsCache`, `loadRedactPatterns`, `redactSecrets`, `maybeRedactSecrets`, `redactJsonl`, `writeRedactedCopy`, `writeSummaryText`
+- Functions:
+
+  ```text
+  isSecretRedactionEnabled, resetRedactPatternsCache, loadRedactPatterns, redactSecrets,
+  maybeRedactSecrets, redactJsonValue, redactJsonl, writeRedactedCopy, writeSummaryText,
+  writeSummaryFailure
+  ```
+
 - Constants: `REDACT_PATTERNS_FILE_ENV`
 
 ---
@@ -1346,7 +1359,7 @@ The codebase is organized into the following modules:
 | `./ollama-backend.js` | `summarizeHostOwnsGpu, summarizerBackend` | Import |
 | `./deferral.js` | `deferralDetail` | Import |
 | `./fs-retry.js` | `renameWithRetry, isSharingViolation` | Import |
-| `./redact.js` | `isSecretRedactionEnabled, writeRedactedCopy, writeSummaryText` | Import |
+| `./redact.js` | `isSecretRedactionEnabled, writeRedactedCopy, writeSummaryFailure, writeSummaryText` | Import |
 | `./db.js` | `*` | Import |
 | `./derived-text.js` | `*` | Import |
 | `./embeddings.js` | `*` | Import |
@@ -1366,6 +1379,7 @@ The codebase is organized into the following modules:
 | File | Imports | Type |
 |------|---------|------|
 | `./sqlite.js` | `Database` | Import (type-only) |
+| `./redact.js` | `maybeRedactSecrets` | Import |
 | `./fts-query.js` | `toFtsQuery` | Import |
 | `./topic-format.js` | `footnoteStatements, parseTopicDoc` | Import |
 | `./topic-time.js` | `endOf, isValidTime, startOf` | Import |
@@ -2321,8 +2335,8 @@ The codebase is organized into the following modules:
 | `src/learn/cli-main` | 23 files | 1 file |
 | `src/learn/types` | 2 files | 22 files |
 | `src/db` | 8 files | 15 files |
+| `src/redact` | 1 file | 20 files |
 | `src/learn/bootstrap` | 17 files | 3 files |
-| `src/redact` | 0 files | 19 files |
 | `src/learn/leaf-learner` | 16 files | 1 file |
 | `src/learn/learner` | 16 files | 1 file |
 | `src/learn/solver` | 11 files | 5 files |
@@ -2456,17 +2470,17 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 351 |
+| Total Source Files | 353 |
 | Subsystems | 4 |
-| Total Lines of Code | 74799 |
-| Total Exports | 852 |
+| Total Lines of Code | 75151 |
+| Total Exports | 854 |
 | Total Re-exports | 9 |
 | Total Classes | 18 |
 | Total Interfaces | 174 |
-| Total Functions | 485 |
+| Total Functions | 487 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
-| Type-only Imports | 118 |
+| Type-only Imports | 119 |
 | Runtime Cyclic Components | 0 |
 | Type-only Cyclic Components | 1 |
 | Files in Runtime Cycles | 0 |

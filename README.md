@@ -200,21 +200,25 @@ Redaction applies to these writes:
 
 - The archive copy that `sync` and the `index` commands write.
 - The summary files.
-- The text that the plugin indexes and embeds.
+- The text that the plugin indexes and embeds. This includes the tool input and tool result of each tool call, the working folder, the branch name and the thinking triggers.
+- The error text that the plugin stores for a failed summary or topic job.
 - The text that the digest, the topic documents and the learn feature store.
 - The text that `search` and `read` return.
 
 The source transcript never changes. One function in `src/redact.ts` does the work. Each hit becomes `[REDACTED:<name>]`, where `<name>` is the name of the pattern.
 
-The patterns are data. The file `redact-patterns.json` in the package root holds the default list of `{name, regex}` entries. An entry can have a `flags` field (`i`, `m`, `s`, `u`). The default list covers GitHub tokens, Anthropic keys, OpenAI keys, Google API keys, AWS access key ids, Slack tokens, npm tokens, Stripe keys, JSON Web Tokens, private key blocks and `Bearer` headers.
+The patterns are data. The file `redact-patterns.json` in the package root holds the default list of `{name, regex}` entries. An entry can have a `flags` field (`i`, `m`, `s`, `u`). The default list covers GitHub tokens, GitLab tokens, Hugging Face tokens, Anthropic keys, OpenAI keys, Google API keys, AWS access key ids, Slack tokens, npm tokens, Stripe keys, JSON Web Tokens, private key blocks, `Authorization: Basic` values, `Bearer` values, passwords in URLs, and `password`, `secret`, `api_key` and `token` assignments with a value of 8 characters or more that holds a digit. A private key block with no END line is redacted to the end of its text.
 
-To use another list, set `EPISODIC_MEMORY_REDACT_PATTERNS_FILE` to the path of a JSON file. The file replaces the default list. To add a pattern, copy the default file and add the entry. A missing file stops the run with an error that names the path. An invalid regex stops the run with an error that names the entry.
+To use another list, set `EPISODIC_MEMORY_REDACT_PATTERNS_FILE` to the path of a JSON file. The file replaces the default list. To add a pattern, copy the default file and add the entry. The file is a list of entries. The object form `{"allowEmpty": false, "patterns": [...]}` is also valid. An empty list stops the run with an error, unless the object form sets `"allowEmpty": true`. A missing file stops the run with an error that names the path. An invalid regex stops the run with an error that names the entry.
 
 Set `EPISODIC_MEMORY_REDACT_SECRETS=0` to switch redaction off.
+
+The archive copy is written as a stream, one line at a time. Memory use follows the longest line, not the file size.
 
 Limits:
 
 - Redaction by pattern is best-effort. A secret with no known shape stays in the text.
+- Redaction does not change an archive copy or a database row that exists. A migration of old copies and rows is a separate change.
 - Redaction does not change an archive copy that exists. A copy that an earlier version wrote keeps its text until the source changes and sync copies the file again.
 
 ## API Configuration

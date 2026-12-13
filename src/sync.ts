@@ -8,7 +8,7 @@ import { localGpuReservationBlock } from './gpu-reservation.js';
 import { summarizeHostOwnsGpu, summarizerBackend } from './ollama-backend.js';
 import { deferralDetail } from './deferral.js';
 import { renameWithRetry, isSharingViolation } from './fs-retry.js';
-import { isSecretRedactionEnabled, writeRedactedCopy, writeSummaryText } from './redact.js';
+import { isSecretRedactionEnabled, writeRedactedCopy, writeSummaryFailure, writeSummaryText } from './redact.js';
 
 // The scan lives in exclusion-marker.ts. sync.ts re-exports the predicate for its earlier callers.
 export { shouldSkipConversation };
@@ -179,7 +179,7 @@ function copyIfNewer(src: string, dest: string): boolean {
   // When that also fails, the archive copy keeps its older time, so the next sync copies the file again.
   const tempDest = `${dest}.tmp.${process.pid}.${Math.random().toString(36).slice(2)}`;
   try {
-    writeRedactedCopy(src, tempDest);
+    writeRedactedCopy(src, tempDest, { direct: true });
     renameWithRetry(tempDest, dest, ARCHIVE_RENAME_ATTEMPTS); // Atomic on same filesystem
   } catch (err) {
     try { fs.unlinkSync(tempDest); } catch {}
@@ -189,7 +189,7 @@ function copyIfNewer(src: string, dest: string): boolean {
           // The in-place write needs a redacted source file; the archive copy never holds the raw transcript.
           const redacted = `${tempDest}.redacted`;
           try {
-            writeRedactedCopy(src, redacted);
+            writeRedactedCopy(src, redacted, { direct: true });
             overwriteInPlace(redacted, dest);
           } finally {
             try { fs.unlinkSync(redacted); } catch {}
@@ -629,14 +629,14 @@ export async function summarizeOneFile(
       // stops the re-queue loop; the marker is only evidence, and erasing evidence to stop a
       // loop was never the mechanism - it was collateral.
       try {
-        fs.writeFileSync(summaryFailPath(filePath), JSON.stringify({
+        writeSummaryFailure(summaryFailPath(filePath), {
           attempts, lastError: errMsg, gaveUp: true, gaveUpAt: new Date().toISOString()
-        }), 'utf-8');
+        });
       } catch {}
       console.log(`  Giving up on ${path.basename(filePath)} after ${attempts} failed attempts: ${errMsg}`);
     } else {
       try {
-        fs.writeFileSync(summaryFailPath(filePath), JSON.stringify({ attempts, lastError: errMsg }), 'utf-8');
+        writeSummaryFailure(summaryFailPath(filePath), { attempts, lastError: errMsg });
       } catch {}
     }
     result.errors.push({

@@ -39,6 +39,6 @@ describe('redactSecrets: the bearer rule stays on its line', () => {
   });
 
   it('still redacts a bearer value on the same line', () => {
-    expect(redactSecrets('Authorization: Bearer abc.def')).toBe('Authorization: [REDACTED:bearer-token]');
+    expect(redactSecrets('Authorization: Bearer abc123def456ghi789jkl')).toBe('Authorization: Bearer [REDACTED:bearer-token]');
   });
 });

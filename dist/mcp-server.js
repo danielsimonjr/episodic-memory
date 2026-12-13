@@ -630,8 +630,21 @@ function shippedPatternsPath() {
 function patternsPath() {
   return process.env[REDACT_PATTERNS_FILE_ENV]?.trim() || shippedPatternsPath();
 }
-function compilePatterns(file2, data) {
-  if (!Array.isArray(data)) throw new RedactConfigError(`Redaction pattern file ${file2}: the content must be a list of {name, regex} entries`);
+function compilePatterns(file2, content) {
+  let data = content;
+  let allowEmpty = false;
+  if (content && typeof content === "object" && !Array.isArray(content)) {
+    const obj = content;
+    if (obj.allowEmpty !== void 0 && typeof obj.allowEmpty !== "boolean") {
+      throw new RedactConfigError(`Redaction pattern file ${file2}: allowEmpty must be true or false`);
+    }
+    allowEmpty = obj.allowEmpty === true;
+    data = obj.patterns;
+  }
+  if (!Array.isArray(data)) throw new RedactConfigError(`Redaction pattern file ${file2}: the content must be a list of {name, regex} entries, or an object with a patterns list`);
+  if (data.length === 0 && !allowEmpty) {
+    throw new RedactConfigError(`Redaction pattern file ${file2}: the pattern list is empty, so nothing would be redacted. Add a pattern, or set "allowEmpty": true in the object form {"allowEmpty": true, "patterns": []}`);
+  }
   const seen = /* @__PURE__ */ new Set();
   return data.map((entry, i) => {
     const e = entry ?? {};
@@ -685,10 +698,11 @@ function maybeRedactSecrets(text) {
   if (!isSecretRedactionEnabled()) return text;
   return redactSecrets(text);
 }
-var FALSY, REDACT_PATTERNS_FILE_ENV, RedactConfigError, NAME_RE, FLAGS_RE, cache;
+var FALSY, REDACT_PATTERNS_FILE_ENV, RedactConfigError, NAME_RE, FLAGS_RE, cache, COPY_CHUNK_BYTES;
 var init_redact = __esm({
   "src/redact.ts"() {
     "use strict";
+    init_fs_retry();
     FALSY = /* @__PURE__ */ new Set(["0", "false", "no", "off"]);
     REDACT_PATTERNS_FILE_ENV = "EPISODIC_MEMORY_REDACT_PATTERNS_FILE";
     RedactConfigError = class extends Error {
@@ -700,6 +714,7 @@ var init_redact = __esm({
     NAME_RE = /^[A-Za-z0-9_-]+$/;
     FLAGS_RE = /^[imsu]*$/;
     cache = null;
+    COPY_CHUNK_BYTES = 1024 * 1024;
   }
 });
 

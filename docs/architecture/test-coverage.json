@@ -1,7 +1,7 @@
 {
   "metadata": {
     "totalSourceFiles": 121,
-    "totalTestFiles": 211,
+    "totalTestFiles": 213,
     "testedCount": 98,
     "untestedCount": 23,
     "coveragePercent": "81.0",
@@ -222,6 +222,7 @@
       "test/mcp-tools.test.ts",
       "test/oversized-message-guard.test.ts",
       "test/prune.test.ts",
+      "test/redact-columns.test.ts",
       "test/search-embeddings-unavailable.test.ts",
       "test/search-text-row-similarity.test.ts",
       "test/sync-incremental-and-db.test.ts",
@@ -697,7 +698,9 @@
     "src/redact.ts": [
       "test/ingest-redaction.test.ts",
       "test/mcp-read-redaction.test.ts",
+      "test/redact-columns.test.ts",
       "test/redact-config.test.ts",
+      "test/redact-families.test.ts",
       "test/redact-patterns.test.ts",
       "test/security-speed-helpers.test.ts"
     ],
@@ -849,6 +852,7 @@
     ],
     "src/topic-db.ts": [
       "test/derived-text.test.ts",
+      "test/redact-columns.test.ts",
       "test/topic-db.test.ts",
       "test/topic-job.test.ts",
       "test/topic-tool.test.ts"
@@ -887,6 +891,7 @@
       "test/exchange-vectors.test.ts",
       "test/oversized-message-guard.test.ts",
       "test/prune.test.ts",
+      "test/redact-columns.test.ts",
       "test/search-embeddings-unavailable.test.ts",
       "test/search-format-shared-lines.test.ts",
       "test/search-text-row-similarity.test.ts",
@@ -1600,7 +1605,16 @@
     "test/real-sdk-guard.test.ts": [
       "src/summarizer.ts"
     ],
+    "test/redact-columns.test.ts": [
+      "src/db.ts",
+      "src/topic-db.ts",
+      "src/redact.ts",
+      "src/types.ts"
+    ],
     "test/redact-config.test.ts": [
+      "src/redact.ts"
+    ],
+    "test/redact-families.test.ts": [
       "src/redact.ts"
     ],
     "test/redact-patterns.test.ts": [

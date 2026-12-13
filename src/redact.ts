@@ -15,6 +15,8 @@
 
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { StringDecoder } from 'string_decoder';
+import { renameWithRetry } from './fs-retry.js';
 
 const FALSY = new Set(['0', 'false', 'no', 'off']);
 
@@ -61,8 +63,21 @@ function patternsPath(): string {
 }
 
 /** Check the parsed content of a pattern file and compile each regex. Throws RedactConfigError. */
-function compilePatterns(file: string, data: unknown): RedactPattern[] {
-  if (!Array.isArray(data)) throw new RedactConfigError(`Redaction pattern file ${file}: the content must be a list of {name, regex} entries`);
+function compilePatterns(file: string, content: unknown): RedactPattern[] {
+  let data: unknown = content;
+  let allowEmpty = false;
+  if (content && typeof content === 'object' && !Array.isArray(content)) {
+    const obj = content as { patterns?: unknown; allowEmpty?: unknown };
+    if (obj.allowEmpty !== undefined && typeof obj.allowEmpty !== 'boolean') {
+      throw new RedactConfigError(`Redaction pattern file ${file}: allowEmpty must be true or false`);
+    }
+    allowEmpty = obj.allowEmpty === true;
+    data = obj.patterns;
+  }
+  if (!Array.isArray(data)) throw new RedactConfigError(`Redaction pattern file ${file}: the content must be a list of {name, regex} entries, or an object with a patterns list`);
+  if (data.length === 0 && !allowEmpty) {
+    throw new RedactConfigError(`Redaction pattern file ${file}: the pattern list is empty, so nothing would be redacted. Add a pattern, or set "allowEmpty": true in the object form {"allowEmpty": true, "patterns": []}`);
+  }
   const seen = new Set<string>();
   return data.map((entry, i) => {
     const e = (entry ?? {}) as { name?: unknown; regex?: unknown; flags?: unknown };
@@ -140,12 +155,15 @@ export function maybeRedactSecrets(text: string): string {
 }
 
 /** Redact every string value of a parsed JSON value. Keys and non-string values stay as they are. */
-function redactValue(value: unknown): unknown {
+export function redactJsonValue(value: unknown): unknown {
   if (typeof value === 'string') return redactSecrets(value);
-  if (Array.isArray(value)) return value.map(redactValue);
+  if (Array.isArray(value)) return value.map(redactJsonValue);
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) out[k] = redactValue(v);
+    for (const [k, v] of Object.entries(value)) {
+      // defineProperty keeps a "__proto__" key as data; a plain assignment would set the prototype.
+      Object.defineProperty(out, k, { value: redactJsonValue(v), enumerable: true, writable: true, configurable: true });
+    }
     return out;
   }
   return value;
@@ -159,38 +177,106 @@ function redactValue(value: unknown): unknown {
  * parse is redacted as plain text. The line count and the line ends (LF or CRLF) stay the same.
  */
 export function redactJsonl(text: string): string {
-  return text
-    .split('\n')
-    .map((raw) => {
-      const cr = raw.endsWith('\r') ? '\r' : '';
-      const line = cr ? raw.slice(0, -1) : raw;
-      if (!line) return raw;
-      try {
-        const parsed = JSON.parse(line);
-        const rewritten = JSON.stringify(redactValue(parsed));
-        // A secret-free line keeps its bytes, so a transcript without secrets copies unchanged.
-        return (rewritten === JSON.stringify(parsed) ? line : rewritten) + cr;
-      } catch {
-        return redactSecrets(line) + cr;
-      }
-    })
-    .join('\n');
+  return text.split('\n').map(redactJsonlLine).join('\n');
 }
+
+/** Redact one transcript line. A trailing CR stays. A line that is not JSON is redacted as plain text. */
+function redactJsonlLine(raw: string): string {
+  const cr = raw.endsWith('\r') ? '\r' : '';
+  const line = cr ? raw.slice(0, -1) : raw;
+  if (!line) return raw;
+  try {
+    const parsed = JSON.parse(line);
+    const rewritten = JSON.stringify(redactJsonValue(parsed));
+    // A secret-free line keeps its bytes, so a transcript without secrets copies unchanged.
+    return (rewritten === JSON.stringify(parsed) ? line : rewritten) + cr;
+  } catch {
+    return redactSecrets(line) + cr;
+  }
+}
+
+/** Bytes read at one time by the streamed copy. */
+const COPY_CHUNK_BYTES = 1024 * 1024;
 
 /**
  * Write the archive copy of a transcript to `target`. The copy has its secrets redacted unless the setting
  * EPISODIC_MEMORY_REDACT_SECRETS switches redaction off. The source file never changes.
  * Every archive write goes through this function.
+ *
+ * The function reads the source in chunks and redacts it one line at a time, so memory use follows the longest
+ * line and not the file size. It writes a temporary file beside `target` and renames it over `target`. A failed
+ * run (a bad pattern file, for example) leaves no copy and no temporary file.
+ *
+ * @param options.direct Write `target` itself, with no temporary file and no rename. Use it only when `target` is already a temporary file that the caller removes on failure.
+ * @throws RedactConfigError when the pattern file fails to load.
  */
-export function writeRedactedCopy(src: string, target: string): void {
+export function writeRedactedCopy(src: string, target: string, options: { direct?: boolean } = {}): void {
   if (!isSecretRedactionEnabled()) {
     fs.copyFileSync(src, target);
     return;
   }
-  fs.writeFileSync(target, redactJsonl(fs.readFileSync(src, 'utf-8')), 'utf-8');
+  loadRedactPatterns(); // fail before any file is created
+  const tmp = options.direct ? target : `${target}.redact-tmp.${process.pid}`;
+  const input = fs.openSync(src, 'r');
+  let output = -1;
+  try {
+    output = fs.openSync(tmp, 'w');
+    const decoder = new StringDecoder('utf8');
+    const buffer = Buffer.allocUnsafe(COPY_CHUNK_BYTES);
+    let pending = '';
+    let first = true;
+    // appendFileSync on a descriptor writes in full; the batch keeps the number of writes low.
+    let batch: string[] = [];
+    let batchChars = 0;
+    const flush = (): void => {
+      if (batch.length > 0) fs.appendFileSync(output, batch.join(''), 'utf-8');
+      batch = [];
+      batchChars = 0;
+    };
+    const emit = (line: string): void => {
+      const text = (first ? '' : '\n') + redactJsonlLine(line);
+      first = false;
+      batch.push(text);
+      batchChars += text.length;
+      if (batchChars >= COPY_CHUNK_BYTES) flush();
+    };
+    for (;;) {
+      const n = fs.readSync(input, buffer, 0, buffer.length, null);
+      if (n === 0) break;
+      pending += decoder.write(buffer.subarray(0, n));
+      let nl = pending.indexOf('\n');
+      while (nl !== -1) {
+        emit(pending.slice(0, nl));
+        pending = pending.slice(nl + 1);
+        nl = pending.indexOf('\n');
+      }
+    }
+    pending += decoder.end();
+    emit(pending);
+    flush();
+    fs.closeSync(output);
+    output = -1;
+    if (!options.direct) renameWithRetry(tmp, target);
+  } catch (error) {
+    if (output !== -1) fs.closeSync(output);
+    if (!options.direct) {
+      try { fs.unlinkSync(tmp); } catch { /* the temporary file may not exist */ }
+    }
+    throw error;
+  } finally {
+    fs.closeSync(input);
+  }
 }
 
 /** Write summary text to `target`, with secrets redacted unless the setting switches redaction off. */
 export function writeSummaryText(target: string, text: string): void {
   fs.writeFileSync(target, maybeRedactSecrets(text), 'utf-8');
+}
+
+/**
+ * Write a JSON failure record to `target`. The `lastError` text is redacted unless the setting switches redaction off.
+ * The error text can echo model output, which can echo a secret.
+ */
+export function writeSummaryFailure(target: string, record: { lastError: string; [key: string]: unknown }): void {
+  fs.writeFileSync(target, JSON.stringify({ ...record, lastError: maybeRedactSecrets(record.lastError) }), 'utf-8');
 }

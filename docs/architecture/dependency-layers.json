@@ -741,7 +741,9 @@
           {
             "file": "./redact.js",
             "imports": [
-              "maybeRedactSecrets"
+              "isSecretRedactionEnabled",
+              "maybeRedactSecrets",
+              "redactJsonValue"
             ]
           },
           {
@@ -3052,9 +3054,22 @@
             "imports": [
               "fileURLToPath"
             ]
+          },
+          {
+            "module": "string_decoder",
+            "imports": [
+              "StringDecoder"
+            ]
           }
         ],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./fs-retry.js",
+            "imports": [
+              "renameWithRetry"
+            ]
+          }
+        ],
         "workspaceDependencies": [],
         "exports": [
           "isSecretRedactionEnabled",
@@ -3064,9 +3079,11 @@
           "loadRedactPatterns",
           "redactSecrets",
           "maybeRedactSecrets",
+          "redactJsonValue",
           "redactJsonl",
           "writeRedactedCopy",
-          "writeSummaryText"
+          "writeSummaryText",
+          "writeSummaryFailure"
         ],
         "classes": [
           "RedactConfigError"
@@ -3080,9 +3097,11 @@
           "loadRedactPatterns",
           "redactSecrets",
           "maybeRedactSecrets",
+          "redactJsonValue",
           "redactJsonl",
           "writeRedactedCopy",
-          "writeSummaryText"
+          "writeSummaryText",
+          "writeSummaryFailure"
         ],
         "constants": [
           "REDACT_PATTERNS_FILE_ENV"
@@ -3809,6 +3828,7 @@
             "imports": [
               "isSecretRedactionEnabled",
               "writeRedactedCopy",
+              "writeSummaryFailure",
               "writeSummaryText"
             ]
           },
@@ -3879,6 +3899,12 @@
               "Database"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./redact.js",
+            "imports": [
+              "maybeRedactSecrets"
+            ]
           },
           {
             "file": "./fts-query.js",

@@ -8,6 +8,10 @@
 - Digest job: a session or a period gets at most three calls of one model that store nothing (a failed call, or an answer with no valid citation). Before, the newest such sessions led the queue on every run, so older sessions never got a turn. The new table `digest_attempt` holds the count. A deferral counts no attempt, and a change of the model gives new attempts.
 - Digest compression: a group whose prompt is longer than the character budget of the backend is left alone. Before, the backend cut the prompt, and the notes that it dropped were still marked as superseded.
 
+### Security
+
+- `vite` 7.3.7 to 7.3.8 in `bun.lock` (development only, through `vitest`): critical advisory GHSA-p4f5-76q4-ffq7. `cross-spawn` moves to 7.1.1 and `semver` to 7.8.6.
+
 ## [1.20.0] - 2026-12-13
 
 ### Changed

@@ -1,10 +1,19 @@
 import type { Database } from './sqlite.js';
 import { envPositiveInt } from './constants.js';
-import { callDigestModel, digestModelLabel } from './summarizer.js';
+import { callDigestModel, digestModelLabel, promptBudgetChars } from './summarizer.js';
 import { deferralDetail } from './deferral.js';
 import { buildCompressPrompt } from './digest-prompts.js';
 import { parseCitedLines, redactEntryText } from './digest-validate.js';
-import { insertDigestEntry, listActiveByTier, supersede, type DigestEntry, type DigestTier } from './digest-db.js';
+import {
+  digestAttemptsExhausted,
+  digestEntryExists,
+  insertDigestEntry,
+  listActiveByTier,
+  recordDigestAttempt,
+  supersede,
+  type DigestEntry,
+  type DigestTier,
+} from './digest-db.js';
 
 /**
  * Options for `compressDigest`. Each field is optional and replaces its default.
@@ -67,7 +76,13 @@ async function mergeGroup(
   periodStart: string,
   result: CompressResult
 ): Promise<void> {
+  const key = { tier, project: group[0].project, periodStart };
+  const label = digestModelLabel();
+  // The insert refuses a taken key, so a model call for it can store nothing.
+  if (digestEntryExists(db, key) || digestAttemptsExhausted(db, key, label)) return;
   const { prompt, marks } = buildCompressPrompt(group, tier);
+  // The backend cuts a longer prompt without a word, and the notes that it drops would still be superseded.
+  if (prompt.length > promptBudgetChars()) return;
   let raw: string;
   try {
     raw = await model(prompt);
@@ -78,19 +93,21 @@ async function mergeGroup(
       return;
     }
     console.error(`digest: ${tier} compression failed: ${err instanceof Error ? err.message : String(err)}`);
+    recordDigestAttempt(db, key, label);
     result.failed++;
     return;
   }
   const parsed = parseCitedLines(String(raw ?? ''), marks);
-  if (parsed.lines.length === 0) return;
+  if (parsed.lines.length === 0) {
+    recordDigestAttempt(db, key, label);
+    return;
+  }
   const id = insertDigestEntry(db, {
-    tier,
-    project: group[0].project,
-    periodStart,
+    ...key,
     periodEnd: group.reduce((max, e) => (e.periodEnd > max ? e.periodEnd : max), group[0].periodEnd),
     text: redactEntryText(parsed.lines.join('\n')),
     sources: parsed.sources,
-    model: digestModelLabel(),
+    model: label,
     handoff: false,
   });
   if (id === null) return; // key already taken: leave the originals active
@@ -106,6 +123,8 @@ async function mergeGroup(
  * Merge many session entries of a past day into one day entry.
  * Merge many day entries of a finished week into one week entry.
  * The compression step marks the originals as superseded and never deletes them.
+ * The step makes no model call for a period that already has its merged entry, for a prompt longer than the
+ * character budget of the backend, or after three calls of the same model that stored nothing.
  */
 export async function compressDigest(db: Database, opts: CompressOptions = {}): Promise<CompressResult> {
   const result: CompressResult = { created: 0, failed: 0 };

@@ -223,14 +223,14 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 133
+      "loc": 152
     },
     {
       "file": "src/digest-db.ts",
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 259
+      "loc": 306
     },
     {
       "file": "src/digest-inject.ts",
@@ -244,7 +244,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 209
+      "loc": 213
     },
     {
       "file": "src/digest-phase.ts",
@@ -1133,7 +1133,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 170
+      "loc": 213
     },
     {
       "file": "test/digest-db.test.ts",
@@ -1168,7 +1168,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 133
+      "loc": 158
     },
     {
       "file": "test/digest-mcp.test.ts",

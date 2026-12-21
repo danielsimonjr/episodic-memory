@@ -4,7 +4,7 @@
 
 # episodic-memory - Dependency Graph
 
-**Version**: 1.20.0
+**Version**: 1.20.1
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -391,11 +391,11 @@ The codebase is organized into the following modules:
 |------|---------|------|
 | `./sqlite.js` | `Database` | Import (type-only) |
 | `./constants.js` | `envPositiveInt` | Import |
-| `./summarizer.js` | `callDigestModel, digestModelLabel` | Import |
+| `./summarizer.js` | `callDigestModel, digestModelLabel, promptBudgetChars` | Import |
 | `./deferral.js` | `deferralDetail` | Import |
 | `./digest-prompts.js` | `buildCompressPrompt` | Import |
 | `./digest-validate.js` | `parseCitedLines, redactEntryText` | Import |
-| `./digest-db.js` | `insertDigestEntry, listActiveByTier, supersede, DigestEntry, DigestTier` | Import |
+| `./digest-db.js` | `digestAttemptsExhausted, digestEntryExists, insertDigestEntry, listActiveByTier, recordDigestAttempt, supersede, DigestEntry, DigestTier` | Import |
 
 **Exports:**
 - Interfaces: `CompressOptions`, `CompressResult`
@@ -413,8 +413,15 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Interfaces: `DigestEntry`
-- Types: `DigestTier`
-- Functions: `ensureDigestSchema`, `insertDigestEntry`, `listActiveEntries`, `listActiveByTier`, `supersede`, `citedExchangeIds`, `hideCitedLines`, `searchDigest`
+- Types: `DigestTier`, `DigestKey`
+- Functions:
+
+  ```text
+  ensureDigestSchema, insertDigestEntry, digestEntryExists, recordDigestAttempt,
+  digestAttemptsExhausted, listActiveEntries, listActiveByTier, supersede, citedExchangeIds,
+  hideCitedLines, searchDigest
+  ```
+
 
 ---
 
@@ -446,7 +453,7 @@ The codebase is organized into the following modules:
 | `./summarizer.js` | `callDigestModel, digestModelLabel, promptBudgetChars` | Import |
 | `./digest-prompts.js` | `buildSessionPrompt` | Import |
 | `./digest-validate.js` | `parseCitedLines, redactEntryText` | Import |
-| `./digest-db.js` | `insertDigestEntry` | Import |
+| `./digest-db.js` | `digestAttemptsExhausted, digestEntryExists, insertDigestEntry, recordDigestAttempt` | Import |
 | `./digest-compress.js` | `compressDigest` | Import |
 
 **Exports:**
@@ -2472,12 +2479,12 @@ graph TD
 |----------|-------|
 | Total Source Files | 353 |
 | Subsystems | 4 |
-| Total Lines of Code | 75251 |
-| Total Exports | 855 |
+| Total Lines of Code | 75389 |
+| Total Exports | 859 |
 | Total Re-exports | 9 |
 | Total Classes | 18 |
 | Total Interfaces | 174 |
-| Total Functions | 488 |
+| Total Functions | 491 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 119 |
@@ -2488,4 +2495,4 @@ graph TD
 
 ---
 
-*Version*: 1.20.0
+*Version*: 1.20.1

@@ -27,5 +27,7 @@ export interface CompressResult {
  * Merge many session entries of a past day into one day entry.
  * Merge many day entries of a finished week into one week entry.
  * The compression step marks the originals as superseded and never deletes them.
+ * The step makes no model call for a period that already has its merged entry, for a prompt longer than the
+ * character budget of the backend, or after three calls of the same model that stored nothing.
  */
 export declare function compressDigest(db: Database, opts?: CompressOptions): Promise<CompressResult>;

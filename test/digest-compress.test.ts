@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Database } from '../src/sqlite.js';
 import { ensureDigestSchema, insertDigestEntry, listActiveEntries } from '../src/digest-db.js';
 import { compressDigest } from '../src/digest-compress.js';
@@ -122,6 +122,49 @@ describe('compressDigest', () => {
     const r = await compressDigest(db, { model: async () => 'No citation here', dayCap: 5, now: NOW });
     expect(r.created).toBe(0);
     expect(listActiveEntries(db, 'proj-a')).toHaveLength(6);
+  });
+
+  it('makes no model call for a day that already has its day entry', async () => {
+    [1, 2, 3, 4, 5, 6].forEach(n => addSession(n));
+    await compressDigest(db, { model: merge, dayCap: 5, now: NOW });
+    [11, 12, 13, 14, 15, 16].forEach(n => addSession(n));
+    let calls = 0;
+    const r = await compressDigest(db, { model: async p => { calls++; return merge(p); }, dayCap: 5, now: NOW });
+    expect(calls).toBe(0);
+    expect(r).toEqual({ created: 0, failed: 0 });
+    // The late entries stay active beside the day entry.
+    expect(listActiveEntries(db, 'proj-a')).toHaveLength(7);
+  });
+
+  it('stops asking after three answers that store nothing, and asks again for another model', async () => {
+    [1, 2, 3, 4, 5, 6].forEach(n => addSession(n));
+    let calls = 0;
+    const uncited = async () => { calls++; return 'no citation here'; };
+    for (let i = 0; i < 5; i++) await compressDigest(db, { model: uncited, dayCap: 5, now: NOW });
+    expect(calls).toBe(3);
+    vi.stubEnv('EPISODIC_MEMORY_SUMMARIZER_BACKEND', 'ollama');
+    vi.stubEnv('EPISODIC_MEMORY_OLLAMA_MODEL', 'another-model');
+    try {
+      const r = await compressDigest(db, { model: merge, dayCap: 5, now: NOW });
+      expect(r.created).toBe(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('leaves a group whose prompt passes the character budget, because a cut prompt would lose notes', async () => {
+    [1, 2, 3, 4, 5, 6].forEach(n => addSession(n));
+    vi.stubEnv('EPISODIC_MEMORY_SUMMARIZER_BACKEND', 'ollama');
+    vi.stubEnv('EPISODIC_MEMORY_OLLAMA_MAX_PROMPT_CHARS', '300');
+    try {
+      let calls = 0;
+      const r = await compressDigest(db, { model: async p => { calls++; return merge(p); }, dayCap: 5, now: NOW });
+      expect(calls).toBe(0);
+      expect(r.created).toBe(0);
+      expect(listActiveEntries(db, 'proj-a')).toHaveLength(6);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('does not compress a handoff note', async () => {

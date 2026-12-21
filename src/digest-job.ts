@@ -7,7 +7,7 @@ import { deferralDetail } from './deferral.js';
 import { callDigestModel, digestModelLabel, promptBudgetChars } from './summarizer.js';
 import { buildSessionPrompt } from './digest-prompts.js';
 import { parseCitedLines, redactEntryText } from './digest-validate.js';
-import { insertDigestEntry } from './digest-db.js';
+import { digestAttemptsExhausted, digestEntryExists, insertDigestEntry, recordDigestAttempt } from './digest-db.js';
 import { compressDigest } from './digest-compress.js';
 
 /** Options for runDigest. The fields let tests replace the model call and the clock. */
@@ -117,11 +117,13 @@ async function writeSessionEntries(
     )
     .all() as SessionRow[];
 
-  const exists = db.prepare(`SELECT 1 FROM digest_entry WHERE tier = 'session' AND project = ? AND period_start = ?`);
+  const label = digestModelLabel();
   let attempted = 0;
   for (const s of sessions) {
     if (attempted >= maxSessions()) break;
-    if (exists.get(s.project, s.start)) continue;
+    const key = { tier: 'session' as const, project: s.project, periodStart: s.start };
+    // Without the attempt limit, sessions that never get a valid answer lead the queue on every run.
+    if (digestEntryExists(db, key) || digestAttemptsExhausted(db, key, label)) continue;
     if (now.getTime() - new Date(s.end).getTime() < QUIET_MS) {
       result.skipped++;
       continue;
@@ -156,19 +158,21 @@ async function writeSessionEntries(
       console.error(
         `digest: summarizer failed for session ${s.session_id}: ${err instanceof Error ? err.message : String(err)}`
       );
+      recordDigestAttempt(db, key, label);
       result.failed++;
       continue;
     }
     const parsed = parseCitedLines(String(raw ?? ''), marks);
-    if (parsed.lines.length === 0) continue;
+    if (parsed.lines.length === 0) {
+      recordDigestAttempt(db, key, label);
+      continue;
+    }
     const id = insertDigestEntry(db, {
-      tier: 'session',
-      project: s.project,
-      periodStart: s.start,
+      ...key,
       periodEnd: s.end,
       text: redactEntryText(parsed.lines.join('\n')),
       sources: parsed.sources,
-      model: digestModelLabel(),
+      model: label,
       handoff: false,
     });
     if (id !== null) result.written++;

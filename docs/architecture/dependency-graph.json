@@ -5,7 +5,7 @@
     "language": "typescript",
     "totalFiles": 353,
     "totalModules": 4,
-    "totalExports": 855
+    "totalExports": 859
   },
   "modules": {
     "src": {
@@ -585,7 +585,8 @@
             "file": "src/summarizer.ts",
             "imports": [
               "callDigestModel",
-              "digestModelLabel"
+              "digestModelLabel",
+              "promptBudgetChars"
             ],
             "typeOnly": false
           },
@@ -614,8 +615,11 @@
           {
             "file": "src/digest-db.ts",
             "imports": [
+              "digestAttemptsExhausted",
+              "digestEntryExists",
               "insertDigestEntry",
               "listActiveByTier",
+              "recordDigestAttempt",
               "supersede",
               "DigestEntry",
               "DigestTier"
@@ -653,6 +657,10 @@
           "DigestEntry",
           "ensureDigestSchema",
           "insertDigestEntry",
+          "DigestKey",
+          "digestEntryExists",
+          "recordDigestAttempt",
+          "digestAttemptsExhausted",
           "listActiveEntries",
           "listActiveByTier",
           "supersede",
@@ -763,7 +771,10 @@
           {
             "file": "src/digest-db.ts",
             "imports": [
-              "insertDigestEntry"
+              "digestAttemptsExhausted",
+              "digestEntryExists",
+              "insertDigestEntry",
+              "recordDigestAttempt"
             ],
             "typeOnly": false
           },
@@ -6884,6 +6895,13 @@
             "file": "src/digest-db.ts",
             "imports": [
               "listActiveEntries"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/ollama-backend.ts",
+            "imports": [
+              "GpuReservedError"
             ],
             "typeOnly": false
           },
@@ -14150,8 +14168,8 @@
     "totalTypeScriptFiles": 353,
     "totalSourceFiles": 353,
     "totalModules": 4,
-    "totalLinesOfCode": 75251,
-    "totalExports": 855,
+    "totalLinesOfCode": 75389,
+    "totalExports": 859,
     "entryRoots": 6,
     "reachableFiles": 61,
     "dormantFiles": 60,
@@ -14161,7 +14179,7 @@
     "typeOnlyCircularDeps": 1,
     "totalTypeOnlyImports": 119,
     "noImporterFileCount": 14,
-    "unusedExportsCount": 116,
+    "unusedExportsCount": 117,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 0,
     "typeOnlyCyclicComponents": 1,
@@ -14169,7 +14187,7 @@
     "typeOnlyFilesInCycles": 2,
     "totalClasses": 18,
     "totalInterfaces": 174,
-    "totalFunctions": 488,
+    "totalFunctions": 491,
     "totalTypeGuards": 15,
     "totalEnums": 0,
     "totalConstants": 118,

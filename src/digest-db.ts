@@ -80,6 +80,14 @@ export function ensureDigestSchema(db: Database): void {
       UNIQUE (tier, project, period_start)
     );
     CREATE INDEX IF NOT EXISTS idx_digest_project ON digest_entry(project, superseded_by);
+    CREATE TABLE IF NOT EXISTS digest_attempt (
+      tier TEXT NOT NULL,
+      project TEXT NOT NULL,
+      period_start TEXT NOT NULL,
+      model TEXT NOT NULL,
+      attempts INTEGER NOT NULL,
+      PRIMARY KEY (tier, project, period_start, model)
+    );
     CREATE VIRTUAL TABLE IF NOT EXISTS digest_fts USING fts5(
       id UNINDEXED,
       text,
@@ -119,6 +127,45 @@ export function insertDigestEntry(db: Database, e: NewDigestEntry): number | nul
     return id;
   });
   return tx();
+}
+
+/** The unique key of a digest entry. */
+export type DigestKey = Pick<DigestEntry, 'tier' | 'project' | 'periodStart'>;
+
+/** The model calls without a stored entry after which the job stops asking the same model for one key. */
+const MAX_DIGEST_ATTEMPTS = 3;
+
+/** Tell whether an entry holds the key, active or superseded. `insertDigestEntry` refuses such a key. */
+export function digestEntryExists(db: Database, key: DigestKey): boolean {
+  return (
+    db
+      .prepare('SELECT 1 FROM digest_entry WHERE tier = ? AND project = ? AND period_start = ?')
+      .get(key.tier, key.project, key.periodStart) !== undefined
+  );
+}
+
+/**
+ * Count one model call that stored no entry: the call failed, or no line of the answer had a valid citation.
+ *
+ * Callers do not count a deferral.
+ */
+export function recordDigestAttempt(db: Database, key: DigestKey, model: string): void {
+  db.prepare(
+    `INSERT INTO digest_attempt (tier, project, period_start, model, attempts) VALUES (?, ?, ?, ?, 1)
+     ON CONFLICT (tier, project, period_start, model) DO UPDATE SET attempts = attempts + 1`
+  ).run(key.tier, key.project, key.periodStart, model);
+}
+
+/**
+ * Tell whether the job must stop asking `model` for the key.
+ *
+ * The count is per model, so a change of the configured model gives each key new attempts.
+ */
+export function digestAttemptsExhausted(db: Database, key: DigestKey, model: string): boolean {
+  const row = db
+    .prepare('SELECT attempts FROM digest_attempt WHERE tier = ? AND project = ? AND period_start = ? AND model = ?')
+    .get(key.tier, key.project, key.periodStart, model) as { attempts: number } | undefined;
+  return row !== undefined && row.attempts >= MAX_DIGEST_ATTEMPTS;
 }
 
 /**

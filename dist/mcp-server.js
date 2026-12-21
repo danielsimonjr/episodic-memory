@@ -763,6 +763,14 @@ function ensureDigestSchema(db) {
       UNIQUE (tier, project, period_start)
     );
     CREATE INDEX IF NOT EXISTS idx_digest_project ON digest_entry(project, superseded_by);
+    CREATE TABLE IF NOT EXISTS digest_attempt (
+      tier TEXT NOT NULL,
+      project TEXT NOT NULL,
+      period_start TEXT NOT NULL,
+      model TEXT NOT NULL,
+      attempts INTEGER NOT NULL,
+      PRIMARY KEY (tier, project, period_start, model)
+    );
     CREATE VIRTUAL TABLE IF NOT EXISTS digest_fts USING fts5(
       id UNINDEXED,
       text,
@@ -3829,7 +3837,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 
 // src/version.ts
-var VERSION = "1.20.0";
+var VERSION = "1.20.1";
 
 // src/mcp-server.ts
 init_db();

@@ -99,6 +99,8 @@ CREATE TABLE digest_entry (
 
 `digest_fts` is an FTS5 table (`id`, `text`) over the same text, used by the `digest` tool's `query`.
 
+`digest_attempt` (`tier`, `project`, `period_start`, `model`, `attempts`) counts the model calls that stored no entry for a key. After three such calls the digest job stops asking that model for that key. The count is per model, so a new model gets new attempts.
+
 ## Topic memory
 
 The topic tables hold the topic memory documents of each project. The sync step writes them. The `topics` MCP tool only reads them.

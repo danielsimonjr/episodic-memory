@@ -646,6 +646,7 @@
       "test/backfill-gpu-reservation.test.ts",
       "test/claude-bin-deferral.test.ts",
       "test/digest-gpu-reservation.test.ts",
+      "test/digest-job.test.ts",
       "test/gpu-reservation.test.ts",
       "test/models-opt-in.test.ts",
       "test/models.test.ts",
@@ -1061,6 +1062,7 @@
       "src/db.ts",
       "src/digest-job.ts",
       "src/digest-db.ts",
+      "src/ollama-backend.ts",
       "src/reentrancy.ts"
     ],
     "test/digest-mcp.test.ts": [

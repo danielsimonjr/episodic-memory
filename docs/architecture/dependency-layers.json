@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "episodic-memory",
-    "version": "1.20.0",
+    "version": "1.20.1",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -957,7 +957,8 @@
             "file": "./summarizer.js",
             "imports": [
               "callDigestModel",
-              "digestModelLabel"
+              "digestModelLabel",
+              "promptBudgetChars"
             ]
           },
           {
@@ -982,8 +983,11 @@
           {
             "file": "./digest-db.js",
             "imports": [
+              "digestAttemptsExhausted",
+              "digestEntryExists",
               "insertDigestEntry",
               "listActiveByTier",
+              "recordDigestAttempt",
               "supersede",
               "DigestEntry",
               "DigestTier"
@@ -1025,6 +1029,9 @@
         "exports": [
           "ensureDigestSchema",
           "insertDigestEntry",
+          "digestEntryExists",
+          "recordDigestAttempt",
+          "digestAttemptsExhausted",
           "listActiveEntries",
           "listActiveByTier",
           "supersede",
@@ -1038,6 +1045,9 @@
         "functions": [
           "ensureDigestSchema",
           "insertDigestEntry",
+          "digestEntryExists",
+          "recordDigestAttempt",
+          "digestAttemptsExhausted",
           "listActiveEntries",
           "listActiveByTier",
           "supersede",
@@ -1151,7 +1161,10 @@
           {
             "file": "./digest-db.js",
             "imports": [
-              "insertDigestEntry"
+              "digestAttemptsExhausted",
+              "digestEntryExists",
+              "insertDigestEntry",
+              "recordDigestAttempt"
             ]
           },
           {

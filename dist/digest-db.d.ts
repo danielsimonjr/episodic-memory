@@ -36,6 +36,22 @@ export declare function ensureDigestSchema(db: Database): void;
  * The function returns null, and writes nothing, when an entry with the same tier, project and periodStart already exists.
  */
 export declare function insertDigestEntry(db: Database, e: NewDigestEntry): number | null;
+/** The unique key of a digest entry. */
+export type DigestKey = Pick<DigestEntry, 'tier' | 'project' | 'periodStart'>;
+/** Tell whether an entry holds the key, active or superseded. `insertDigestEntry` refuses such a key. */
+export declare function digestEntryExists(db: Database, key: DigestKey): boolean;
+/**
+ * Count one model call that stored no entry: the call failed, or no line of the answer had a valid citation.
+ *
+ * Callers do not count a deferral.
+ */
+export declare function recordDigestAttempt(db: Database, key: DigestKey, model: string): void;
+/**
+ * Tell whether the job must stop asking `model` for the key.
+ *
+ * The count is per model, so a change of the configured model gives each key new attempts.
+ */
+export declare function digestAttemptsExhausted(db: Database, key: DigestKey, model: string): boolean;
 /**
  * List the active entries of one project, newest period first.
  *

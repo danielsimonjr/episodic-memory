@@ -49,7 +49,7 @@ Opens the database and owns the schema. `initDatabase` creates the tables `excha
 
 ### `src/digest-db.ts`
 
-Creates the digest tables (`digest_entry`, `digest_fts`). Entries are never deleted. Compression sets `superseded_by` on the entries it replaces.
+Creates the digest tables (`digest_entry`, `digest_attempt`, `digest_fts`). Entries are never deleted. Compression sets `superseded_by` on the entries it replaces. `digest_attempt` counts the model calls that stored no entry, and the digest job stops after three calls of one model for one key.
 
 ### `src/learn/knowledge-store.ts` and `src/learn/learning-store.ts`
 
@@ -257,7 +257,7 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 | totalSourceFiles | 353 | repo-tools map |
 | totalClasses | 18 | repo-tools map |
 | totalInterfaces | 174 | repo-tools map |
-| totalFunctions | 488 | repo-tools map |
+| totalFunctions | 491 | repo-tools map |
 | totalConstants | 118 | repo-tools map |
 
 The tool names, the table names and the model name come from a direct reading of `src/mcp-server.ts`, `src/db.ts` and `src/embeddings.ts`. They are not `repo-tools map` metrics.

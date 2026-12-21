@@ -6,6 +6,7 @@ import path from 'path';
 import { initDatabase } from '../src/db.js';
 import { runDigest } from '../src/digest-job.js';
 import { listActiveEntries } from '../src/digest-db.js';
+import { GpuReservedError } from '../src/ollama-backend.js';
 import { SUMMARIZER_GUARD_ENV } from '../src/reentrancy.js';
 import { safeRmSync, suppressConsole } from './test-utils.js';
 
@@ -98,6 +99,30 @@ describe('runDigest', () => {
     expect(r.written).toBe(0);
     const r2 = await runDigest(db, { model: fake, now: NOW });
     expect(r2.written).toBe(1);
+  });
+
+  it('stops asking for a session after three answers that store nothing, so older sessions get their turn', async () => {
+    addExchange(db, 'e0', 's0', '2026-10-07T09:00:00.000Z', 'Older question: how does the sync job hold its lock?', 'ANSWERABLE: the lock is a file with the process id of the holder');
+    process.env.EPISODIC_MEMORY_DIGEST_MAX_SESSIONS = '1';
+    try {
+      let bad = 0;
+      const model = async (p: string) => {
+        if (p.includes('ANSWERABLE')) return 'The lock is a file [1]';
+        bad++;
+        return 'an answer with no citation';
+      };
+      for (let i = 0; i < 3; i++) expect((await runDigest(db, { model, now: NOW })).written).toBe(0);
+      expect((await runDigest(db, { model, now: NOW })).written).toBe(1);
+      expect(bad).toBe(3);
+    } finally {
+      delete process.env.EPISODIC_MEMORY_DIGEST_MAX_SESSIONS;
+    }
+  });
+
+  it('counts no attempt for a deferral', async () => {
+    const reserved = async () => { throw new GpuReservedError('held'); };
+    for (let i = 0; i < 4; i++) expect((await runDigest(db, { model: reserved, now: NOW })).deferred).toBeTruthy();
+    expect((await runDigest(db, { model: fake, now: NOW })).written).toBe(1);
   });
 
   it('skips a session that is still active (last exchange inside the quiet window)', async () => {

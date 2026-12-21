@@ -5,7 +5,7 @@ import { deferralDetail } from './deferral.js';
 import { callDigestModel, digestModelLabel, promptBudgetChars } from './summarizer.js';
 import { buildSessionPrompt } from './digest-prompts.js';
 import { parseCitedLines, redactEntryText } from './digest-validate.js';
-import { insertDigestEntry } from './digest-db.js';
+import { digestAttemptsExhausted, digestEntryExists, insertDigestEntry, recordDigestAttempt } from './digest-db.js';
 import { compressDigest } from './digest-compress.js';
 /** A session whose last exchange is newer than this is still running; summarize it next time. */
 export const QUIET_MS = 30 * 60 * 1000;
@@ -58,12 +58,14 @@ async function writeSessionEntries(db, model, now, result) {
        GROUP BY project, session_id
        ORDER BY MAX(timestamp) DESC`)
         .all();
-    const exists = db.prepare(`SELECT 1 FROM digest_entry WHERE tier = 'session' AND project = ? AND period_start = ?`);
+    const label = digestModelLabel();
     let attempted = 0;
     for (const s of sessions) {
         if (attempted >= maxSessions())
             break;
-        if (exists.get(s.project, s.start))
+        const key = { tier: 'session', project: s.project, periodStart: s.start };
+        // Without the attempt limit, sessions that never get a valid answer lead the queue on every run.
+        if (digestEntryExists(db, key) || digestAttemptsExhausted(db, key, label))
             continue;
         if (now.getTime() - new Date(s.end).getTime() < QUIET_MS) {
             result.skipped++;
@@ -98,20 +100,21 @@ async function writeSessionEntries(db, model, now, result) {
                 return;
             }
             console.error(`digest: summarizer failed for session ${s.session_id}: ${err instanceof Error ? err.message : String(err)}`);
+            recordDigestAttempt(db, key, label);
             result.failed++;
             continue;
         }
         const parsed = parseCitedLines(String(raw ?? ''), marks);
-        if (parsed.lines.length === 0)
+        if (parsed.lines.length === 0) {
+            recordDigestAttempt(db, key, label);
             continue;
+        }
         const id = insertDigestEntry(db, {
-            tier: 'session',
-            project: s.project,
-            periodStart: s.start,
+            ...key,
             periodEnd: s.end,
             text: redactEntryText(parsed.lines.join('\n')),
             sources: parsed.sources,
-            model: digestModelLabel(),
+            model: label,
             handoff: false,
         });
         if (id !== null)

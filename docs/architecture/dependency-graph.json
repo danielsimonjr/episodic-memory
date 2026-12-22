@@ -3,9 +3,9 @@
     "name": "episodic-memory",
     "schemaVersion": "2.0.0",
     "language": "typescript",
-    "totalFiles": 353,
+    "totalFiles": 355,
     "totalModules": 4,
-    "totalExports": 859
+    "totalExports": 864
   },
   "modules": {
     "src": {
@@ -1389,6 +1389,29 @@
           "localGpuReservationBlock",
           "readGpuReservation",
           "gpuReservationBlock"
+        ]
+      },
+      "src/incremental-copy.ts": {
+        "externalDependencies": [],
+        "nodeDependencies": [
+          "crypto",
+          "fs"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "isSecretRedactionEnabled",
+              "redactPatternsFingerprint",
+              "writeRedactedCopy"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "exports": [
+          "INCREMENTAL_MIN_BYTES",
+          "copyRecordPath",
+          "buildArchiveCopy"
         ]
       },
       "src/index-cli.ts": {
@@ -4396,6 +4419,7 @@
       "src/redact.ts": {
         "externalDependencies": [],
         "nodeDependencies": [
+          "crypto",
           "fs",
           "string_decoder",
           "url"
@@ -4416,11 +4440,13 @@
           "RedactPattern",
           "resetRedactPatternsCache",
           "loadRedactPatterns",
+          "redactPatternsFingerprint",
           "redactSecrets",
           "maybeRedactSecrets",
           "redactJsonValue",
           "redactJsonl",
           "resetRedactOffWarning",
+          "CopyEnd",
           "writeRedactedCopy",
           "writeSummaryText",
           "writeSummaryFailure"
@@ -5044,10 +5070,16 @@
             "typeOnly": false
           },
           {
+            "file": "src/incremental-copy.ts",
+            "imports": [
+              "buildArchiveCopy"
+            ],
+            "typeOnly": false
+          },
+          {
             "file": "src/redact.ts",
             "imports": [
               "isSecretRedactionEnabled",
-              "writeRedactedCopy",
               "writeSummaryFailure",
               "writeSummaryText"
             ],
@@ -8455,6 +8487,43 @@
           "fs"
         ],
         "internalDependencies": [],
+        "exports": []
+      },
+      "test/incremental-copy.test.ts": {
+        "externalDependencies": [
+          "vitest"
+        ],
+        "nodeDependencies": [
+          "fs",
+          "os",
+          "path"
+        ],
+        "internalDependencies": [
+          {
+            "file": "src/incremental-copy.ts",
+            "imports": [
+              "buildArchiveCopy",
+              "copyRecordPath"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "src/redact.ts",
+            "imports": [
+              "redactJsonl",
+              "resetRedactPatternsCache",
+              "REDACT_PATTERNS_FILE_ENV"
+            ],
+            "typeOnly": false
+          },
+          {
+            "file": "test/test-utils.ts",
+            "imports": [
+              "safeRmSync"
+            ],
+            "typeOnly": false
+          }
+        ],
         "exports": []
       },
       "test/incremental-indexing.test.ts": {
@@ -14165,32 +14234,32 @@
     }
   },
   "statistics": {
-    "totalTypeScriptFiles": 353,
-    "totalSourceFiles": 353,
+    "totalTypeScriptFiles": 355,
+    "totalSourceFiles": 355,
     "totalModules": 4,
-    "totalLinesOfCode": 75389,
-    "totalExports": 859,
+    "totalLinesOfCode": 75617,
+    "totalExports": 864,
     "entryRoots": 6,
     "reachableFiles": 61,
-    "dormantFiles": 60,
+    "dormantFiles": 61,
     "orphanedFiles": 15,
-    "testOnlyFiles": 45,
+    "testOnlyFiles": 46,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 1,
     "totalTypeOnlyImports": 119,
     "noImporterFileCount": 14,
-    "unusedExportsCount": 117,
+    "unusedExportsCount": 118,
     "circularDepsTruncated": false,
     "runtimeCyclicComponents": 0,
     "typeOnlyCyclicComponents": 1,
     "runtimeFilesInCycles": 0,
     "typeOnlyFilesInCycles": 2,
     "totalClasses": 18,
-    "totalInterfaces": 174,
-    "totalFunctions": 491,
+    "totalInterfaces": 175,
+    "totalFunctions": 494,
     "totalTypeGuards": 15,
     "totalEnums": 0,
-    "totalConstants": 118,
+    "totalConstants": 119,
     "totalReExports": 9
   },
   "reachability": {
@@ -14203,7 +14272,7 @@
       "test/global-setup.ts"
     ],
     "reachableCount": 61,
-    "dormantCount": 60,
+    "dormantCount": 61,
     "orphaned": [
       "cli/digest-hook.js",
       "cli/episodic-memory.js",
@@ -14233,6 +14302,7 @@
       "src/digest-prompts.ts",
       "src/doctor-learn.ts",
       "src/doctor.ts",
+      "src/incremental-copy.ts",
       "src/learn/agent-backend.ts",
       "src/learn/agent-runner.ts",
       "src/learn/bootstrap.ts",

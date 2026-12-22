@@ -13,6 +13,7 @@
  * - at search-return time (covers rows indexed before redaction was on)
  */
 import fs from 'fs';
+import { createHash } from 'crypto';
 import { fileURLToPath } from 'url';
 import { StringDecoder } from 'string_decoder';
 import { renameWithRetry } from './fs-retry.js';
@@ -40,13 +41,11 @@ export class RedactConfigError extends Error {
 }
 const NAME_RE = /^[A-Za-z0-9_-]+$/;
 const FLAGS_RE = /^[imsu]*$/;
-/** The pattern file that ships in the package root. */
-function shippedPatternsPath() {
-    return fileURLToPath(new URL('../redact-patterns.json', import.meta.url));
-}
+/** The pattern file that ships in the package root. One lookup: a transcript copy asks for it once per string. */
+const SHIPPED_PATTERNS_PATH = fileURLToPath(new URL('../redact-patterns.json', import.meta.url));
 /** The path of the pattern file: the variable, else the shipped file. */
 function patternsPath() {
-    return process.env[REDACT_PATTERNS_FILE_ENV]?.trim() || shippedPatternsPath();
+    return process.env[REDACT_PATTERNS_FILE_ENV]?.trim() || SHIPPED_PATTERNS_PATH;
 }
 /** Check the parsed content of a pattern file and compile each regex. Throws RedactConfigError. */
 function compilePatterns(file, content) {
@@ -118,6 +117,11 @@ export function loadRedactPatterns() {
     const patterns = compilePatterns(file, data);
     cache = { path: file, patterns };
     return patterns;
+}
+/** A digest of the loaded patterns. Two equal digests give the same redacted text for the same line. */
+export function redactPatternsFingerprint() {
+    const list = loadRedactPatterns().map(({ name, re }) => [name, re.source, re.flags]);
+    return createHash('sha256').update(JSON.stringify(list)).digest('hex');
 }
 /**
  * Replace each secret-shaped substring with `[REDACTED:<name>]`, where the name is the pattern name.
@@ -201,6 +205,8 @@ const COPY_CHUNK_BYTES = 1024 * 1024;
  * run (a bad pattern file, for example) leaves no copy and no temporary file.
  *
  * @param options.direct Write `target` itself, with no temporary file and no rename. Use it only when `target` is already a temporary file that the caller removes on failure.
+ * @param options.appendFrom Redact the source from this offset only and append to `target`. The offset must follow a line feed, and `target` must hold the redacted text of the lines before it. Use it only with `direct`.
+ * @returns the end of the complete lines, or null when the source has no line feed or the setting switches redaction off.
  * @throws RedactConfigError when the pattern file fails to load.
  */
 export function writeRedactedCopy(src, target, options = {}) {
@@ -210,14 +216,15 @@ export function writeRedactedCopy(src, target, options = {}) {
             console.error('EPISODIC_MEMORY_REDACT_SECRETS switches redaction off: archive copies are written as they are.');
         }
         fs.copyFileSync(src, target);
-        return;
+        return null;
     }
     loadRedactPatterns(); // fail before any file is created
     const tmp = options.direct ? target : `${target}.redact-tmp.${process.pid}`;
     const input = fs.openSync(src, 'r');
     let output = -1;
     try {
-        output = fs.openSync(tmp, 'w');
+        const start = options.appendFrom ?? 0;
+        output = fs.openSync(tmp, start > 0 ? 'a' : 'w');
         const decoder = new StringDecoder('utf8');
         const buffer = Buffer.allocUnsafe(COPY_CHUNK_BYTES);
         let pending = '';
@@ -239,10 +246,16 @@ export function writeRedactedCopy(src, target, options = {}) {
             if (batchChars >= COPY_CHUNK_BYTES)
                 flush();
         };
+        let position = start;
+        let sourceEnd = start;
         for (;;) {
-            const n = fs.readSync(input, buffer, 0, buffer.length, null);
+            const n = fs.readSync(input, buffer, 0, buffer.length, position);
             if (n === 0)
                 break;
+            const lastFeed = buffer.lastIndexOf(10, n - 1);
+            if (lastFeed !== -1)
+                sourceEnd = position + lastFeed + 1;
+            position += n;
             pending += decoder.write(buffer.subarray(0, n));
             let nl = pending.indexOf('\n');
             while (nl !== -1) {
@@ -254,10 +267,14 @@ export function writeRedactedCopy(src, target, options = {}) {
         pending += decoder.end();
         emit(pending);
         flush();
+        const copySize = fs.fstatSync(output).size;
+        // The text after the last line feed can still grow, so a later copy must redact it again.
+        const copyEnd = copySize - Buffer.byteLength(redactJsonlLine(pending), 'utf-8');
         fs.closeSync(output);
         output = -1;
         if (!options.direct)
             renameWithRetry(tmp, target);
+        return sourceEnd > 0 ? { sourceEnd, copyEnd, copySize } : null;
     }
     catch (error) {
         if (output !== -1)

@@ -624,11 +624,8 @@ function isSecretRedactionEnabled() {
   if (!raw) return true;
   return !FALSY.has(raw.trim().toLowerCase());
 }
-function shippedPatternsPath() {
-  return fileURLToPath2(new URL("../redact-patterns.json", import.meta.url));
-}
 function patternsPath() {
-  return process.env[REDACT_PATTERNS_FILE_ENV]?.trim() || shippedPatternsPath();
+  return process.env[REDACT_PATTERNS_FILE_ENV]?.trim() || SHIPPED_PATTERNS_PATH;
 }
 function compilePatterns(file2, content) {
   let data = content;
@@ -698,7 +695,7 @@ function maybeRedactSecrets(text) {
   if (!isSecretRedactionEnabled()) return text;
   return redactSecrets(text);
 }
-var FALSY, REDACT_PATTERNS_FILE_ENV, RedactConfigError, NAME_RE, FLAGS_RE, cache, COPY_CHUNK_BYTES;
+var FALSY, REDACT_PATTERNS_FILE_ENV, RedactConfigError, NAME_RE, FLAGS_RE, SHIPPED_PATTERNS_PATH, cache, COPY_CHUNK_BYTES;
 var init_redact = __esm({
   "src/redact.ts"() {
     "use strict";
@@ -713,6 +710,7 @@ var init_redact = __esm({
     };
     NAME_RE = /^[A-Za-z0-9_-]+$/;
     FLAGS_RE = /^[imsu]*$/;
+    SHIPPED_PATTERNS_PATH = fileURLToPath2(new URL("../redact-patterns.json", import.meta.url));
     cache = null;
     COPY_CHUNK_BYTES = 1024 * 1024;
   }
@@ -3837,7 +3835,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 
 // src/version.ts
-var VERSION = "1.20.1";
+var VERSION = "1.20.2";
 
 // src/mcp-server.ts
 init_db();

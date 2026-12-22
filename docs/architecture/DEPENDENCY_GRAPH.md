@@ -4,7 +4,7 @@
 
 # episodic-memory - Dependency Graph
 
-**Version**: 1.20.1
+**Version**: 1.20.2
 
 This document provides a comprehensive dependency graph of all files, components, imports, functions, and variables in the codebase.
 
@@ -30,7 +30,7 @@ This document provides a comprehensive dependency graph of all files, components
 The codebase is organized into the following modules:
 
 - **cli**: 8 files
-- **root**: 79 files
+- **root**: 80 files
 - **entry**: 1 file
 - **learn**: 33 files
 
@@ -750,6 +750,25 @@ The codebase is organized into the following modules:
 
 ---
 
+### `src/incremental-copy.ts` - The archive copy of a long transcript, built from the copy of the last run.
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `fs` | `default` |
+| `crypto` | `createHash` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./redact.js` | `isSecretRedactionEnabled, redactPatternsFingerprint, writeRedactedCopy` | Import |
+
+**Exports:**
+- Functions: `copyRecordPath`, `buildArchiveCopy`
+- Constants: `INCREMENTAL_MIN_BYTES`
+
+---
+
 ### `src/index-cli.ts` - Check the arguments before any work.
 
 **Node.js Built-in Dependencies:**
@@ -1102,6 +1121,7 @@ The codebase is organized into the following modules:
 | Module | Import |
 |--------|--------|
 | `fs` | `default` |
+| `crypto` | `createHash` |
 | `url` | `fileURLToPath` |
 | `string_decoder` | `StringDecoder` |
 
@@ -1112,13 +1132,13 @@ The codebase is organized into the following modules:
 
 **Exports:**
 - Classes: `RedactConfigError`
-- Interfaces: `RedactPattern`
+- Interfaces: `RedactPattern`, `CopyEnd`
 - Functions:
 
   ```text
-  isSecretRedactionEnabled, resetRedactPatternsCache, loadRedactPatterns, redactSecrets,
-  maybeRedactSecrets, redactJsonValue, redactJsonl, resetRedactOffWarning, writeRedactedCopy,
-  writeSummaryText, writeSummaryFailure
+  isSecretRedactionEnabled, resetRedactPatternsCache, loadRedactPatterns, redactPatternsFingerprint,
+  redactSecrets, maybeRedactSecrets, redactJsonValue, redactJsonl, resetRedactOffWarning,
+  writeRedactedCopy, writeSummaryText, writeSummaryFailure
   ```
 
 - Constants: `REDACT_PATTERNS_FILE_ENV`
@@ -1366,7 +1386,8 @@ The codebase is organized into the following modules:
 | `./ollama-backend.js` | `summarizeHostOwnsGpu, summarizerBackend` | Import |
 | `./deferral.js` | `deferralDetail` | Import |
 | `./fs-retry.js` | `renameWithRetry, isSharingViolation` | Import |
-| `./redact.js` | `isSecretRedactionEnabled, writeRedactedCopy, writeSummaryFailure, writeSummaryText` | Import |
+| `./incremental-copy.js` | `buildArchiveCopy` | Import |
+| `./redact.js` | `isSecretRedactionEnabled, writeSummaryFailure, writeSummaryText` | Import |
 | `./db.js` | `*` | Import |
 | `./derived-text.js` | `*` | Import |
 | `./embeddings.js` | `*` | Import |
@@ -2342,13 +2363,13 @@ The codebase is organized into the following modules:
 | `src/learn/cli-main` | 23 files | 1 file |
 | `src/learn/types` | 2 files | 22 files |
 | `src/db` | 8 files | 15 files |
-| `src/redact` | 1 file | 20 files |
+| `src/redact` | 1 file | 21 files |
 | `src/learn/bootstrap` | 17 files | 3 files |
 | `src/learn/leaf-learner` | 16 files | 1 file |
 | `src/learn/learner` | 16 files | 1 file |
+| `src/sync` | 15 files | 2 files |
 | `src/learn/solver` | 11 files | 5 files |
 | `src/sync-cli` | 16 files | 0 files |
-| `src/sync` | 14 files | 2 files |
 | `src/learn/learn-config` | 0 files | 15 files |
 | `src/ollama-backend` | 4 files | 10 files |
 | `src/topic-job` | 13 files | 1 file |
@@ -2423,7 +2444,7 @@ graph TD
         N15[codex-support]
         N16[constants]
         N17[content-text]
-        N18[...69 more]
+        N18[...70 more]
     end
 
     subgraph Entry
@@ -2477,14 +2498,14 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total Source Files | 353 |
+| Total Source Files | 355 |
 | Subsystems | 4 |
-| Total Lines of Code | 75389 |
-| Total Exports | 859 |
+| Total Lines of Code | 75617 |
+| Total Exports | 864 |
 | Total Re-exports | 9 |
 | Total Classes | 18 |
-| Total Interfaces | 174 |
-| Total Functions | 491 |
+| Total Interfaces | 175 |
+| Total Functions | 494 |
 | Total Type Guards | 15 |
 | Total Enums | 0 |
 | Type-only Imports | 119 |
@@ -2495,4 +2516,4 @@ graph TD
 
 ---
 
-*Version*: 1.20.1
+*Version*: 1.20.2

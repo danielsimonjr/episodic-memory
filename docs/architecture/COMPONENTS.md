@@ -15,6 +15,7 @@ These modules import nothing from the repository, or only other leaf modules. A 
 | `src/constants.ts` | The marker text that identifies summarizer conversations, and the length cap for indexed text (`truncateForIndex`). |
 | `src/content-text.ts` | Reads the message content of a transcript line. `extractContentText` returns the text of a content. `safeParseJson` returns the input when the text is not valid JSON. `parser.ts` and `show.ts` both use the module. The module imports nothing. |
 | `src/redact.ts` | Secret redaction, on by default. It loads the patterns of `redact-patterns.json`, replaces each hit with `[REDACTED:<name>]`, and writes the archive copy (`writeRedactedCopy`, a line-by-line stream), summary files (`writeSummaryText`) and summary failure records (`writeSummaryFailure`). `maybeRedactSecrets(text)` returns the text unchanged when `EPISODIC_MEMORY_REDACT_SECRETS` is off. |
+| `src/incremental-copy.ts` | Builds the archive copy of a long transcript from the copy of the last run. `buildArchiveCopy` keeps the redacted text of the lines that the last run copied and redacts only the later lines. A record beside the copy (`<name>-copy-state.json`) holds the point that the last run reached. A source under 4 MiB, a changed source start, a changed pattern list or a copy of another size gives a full copy. |
 | `src/paths.ts` | Resolves every directory and file the plugin uses: the config directory, the archive, the index, the database, the learned-knowledge files, and the exclusion list. The functions `getSuperpowersDir`, `getArchiveDir`, `getIndexDir` and `getLearnedDir` create their directory with mode `0o700`. `superpowersDirPath()`, `archiveDirPath()` and `indexDirPath()` return the path that the matching `get` function uses, and create nothing. Read-only callers use these functions. `findJsonlFiles` walks a project folder. `statIfExists` returns `null` for an entry that a walk cannot read, for example a link whose target is gone. |
 | `src/api-endpoint.ts` | Validates a custom summarizer base URL so that a bad environment value cannot send transcripts to a hostile proxy. |
 | `src/gpu-reservation.ts` | Reads the fleet GPU reservation file. `gpuReservationBlock()` says whether another agent holds the GPU. |
@@ -254,10 +255,10 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 353 | repo-tools map |
+| totalSourceFiles | 355 | repo-tools map |
 | totalClasses | 18 | repo-tools map |
-| totalInterfaces | 174 | repo-tools map |
-| totalFunctions | 491 | repo-tools map |
-| totalConstants | 118 | repo-tools map |
+| totalInterfaces | 175 | repo-tools map |
+| totalFunctions | 494 | repo-tools map |
+| totalConstants | 119 | repo-tools map |
 
 The tool names, the table names and the model name come from a direct reading of `src/mcp-server.ts`, `src/db.ts` and `src/embeddings.ts`. They are not `repo-tools map` metrics.

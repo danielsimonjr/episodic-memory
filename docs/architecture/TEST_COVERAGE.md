@@ -8,11 +8,11 @@
 
 | Metric | Count |
 |--------|-------|
-| Total Source Files | 121 |
-| Total Test Files | 213 |
-| Source Files with Tests | 98 |
+| Total Source Files | 122 |
+| Total Test Files | 214 |
+| Source Files with Tests | 99 |
 | Source Files without Tests | 23 |
-| Coverage (raw, direct-import) | **81.0%** |
+| Coverage (raw, direct-import) | **81.1%** |
 ---
 
 ## Source Files Not Imported By A Test
@@ -85,6 +85,7 @@ The following 23 source files are not directly imported by any test file:
 | `src/exclusion-marker.ts` | `sync-marker-scan.test.ts` |
 | `src/fs-retry.ts` | `sync-copy-retry.test.ts` |
 | `src/gpu-reservation.ts` | `gpu-reservation.test.ts` |
+| `src/incremental-copy.ts` | `incremental-copy.test.ts` |
 | `src/indexer.ts` | `dangling-project-link.test.ts`, `exclude-nested.test.ts`, `incremental-indexing.test.ts`, `index-archive-redaction.test.ts`, `index-honours-marker.test.ts`, `indexer-db-close.test.ts`, `learn-handlers.test.ts`, `search-metadata-filters.test.ts`, `vanished-transcript.test.ts` |
 | `learn/agent-backend.ts` | `agent-backend.test.ts`, `learn-cli.test.ts`, `solver.test.ts`, `models-opt-in.test.ts` |
 | `learn/agent-runner.ts` | `agent-backend.test.ts`, `agent-runner.test.ts` |
@@ -133,7 +134,7 @@ The following 23 source files are not directly imported by any test file:
 | `src/paths.ts` | `codex-transcripts.test.ts`, `dangling-project-link.test.ts`, `knowledge-db.test.ts`, `knowledge-store.test.ts`, `learn-cli.test.ts`, `learn-handlers.test.ts`, `learn-lock.test.ts`, `learning-store.test.ts`, `skills-tool.test.ts`, `solver.test.ts`, `paths-no-create.test.ts`, `paths.test.ts`, `vanished-transcript.test.ts` |
 | `src/priority.ts` | `priority.test.ts`, `sync-run-log.test.ts` |
 | `src/prune.ts` | `exchange-vectors.test.ts`, `prune.test.ts` |
-| `src/redact.ts` | `ingest-redaction.test.ts`, `mcp-read-redaction.test.ts`, `redact-columns.test.ts`, `redact-config.test.ts`, `redact-families.test.ts`, `redact-patterns.test.ts`, `security-speed-helpers.test.ts` |
+| `src/redact.ts` | `incremental-copy.test.ts`, `ingest-redaction.test.ts`, `mcp-read-redaction.test.ts`, `redact-columns.test.ts`, `redact-config.test.ts`, `redact-families.test.ts`, `redact-patterns.test.ts`, `security-speed-helpers.test.ts` |
 | `src/reentrancy.ts` | `backfill-cli-gpu-reservation.test.ts`, `digest-gpu-reservation.test.ts`, `digest-job.test.ts`, `digest-prompt-budget.test.ts`, `agent-runner.test.ts`, `reentrancy.test.ts`, `summarizer-api-env.test.ts`, `topic-job.test.ts`, `topic-phase.test.ts` |
 | `src/search.ts` | `cosine-similarity.test.ts`, `cross-harness-recall.test.ts`, `integration.test.ts`, `multi-concept.test.ts`, `search-embeddings-unavailable.test.ts`, `search-format-shared-lines.test.ts`, `search-interleave.test.ts`, `search-metadata-filters.test.ts`, `search-text-row-similarity.test.ts`, `search-with-summary.test.ts`, `security-speed-helpers.test.ts`, `sync-incremental-and-db.test.ts`, `text-search-multiword.test.ts`, `vector-search-filters.test.ts` |
 | `src/show.ts` | `markdown-html.test.ts`, `mcp-read-redaction.test.ts`, `show.test.ts` |
@@ -227,6 +228,7 @@ The following 23 source files are not directly imported by any test file:
 | `test/global-setup.test.ts` | 1 files |
 | `test/gpu-reservation.test.ts` | 2 files |
 | `test/hooks.test.ts` | 0 files |
+| `test/incremental-copy.test.ts` | 2 files |
 | `test/incremental-indexing.test.ts` | 2 files |
 | `test/index-archive-redaction.test.ts` | 4 files |
 | `test/index-cli-args.test.ts` | 0 files |

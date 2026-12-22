@@ -51,7 +51,7 @@ dependency, no `MEMORY_*` environment handling and no per-handle cache. Each ope
 - **TypeScript source** in `src/`, compiled to `dist/` by `tsc && esbuild`. **Both are committed.**
 - **CLI entry points** in `cli/` (Node.js wrappers — no bash).
 - **MCP server** is `dist/mcp-server.js`, launched by `cli/mcp-server-wrapper.js` from the plugin manifest.
-- **Tests** in `test/` with vitest (183 files, 2251 tests). The end-to-end suite in `test/e2e/` (`vitest.e2e.config.ts`) runs the built CLI, MCP server and hooks.
+- **Tests** in `test/` with vitest (204 files, 2259 tests). The end-to-end suite in `test/e2e/` (`vitest.e2e.config.ts`) runs the built CLI, MCP server and hooks.
 - **Generated files** in `dist/` AND `src/version.ts`. The latter is gitignored; never edit it.
 - **`bun.lock` is committed** — CI uses `bun install --frozen-lockfile` + `bun audit --audit-level=critical`. Do not commit `package-lock.json` (gitignored).
 
@@ -63,6 +63,7 @@ src/
   search.ts              # vector + text search; multi-concept aggregation
   sqlite.ts              # node:sqlite adapter with the better-sqlite3 method names; the only importer of node:sqlite
   indexer.ts             # incremental index from sources to exchange_vectors
+  incremental-copy.ts    # archive copy of a long transcript: keeps the redacted prefix, redacts the appended lines; imports redact.ts
   sync.ts / sync-cli.ts  # source→archive copy + index, with reentrancy guard
   derived-text.ts        # removes the digest lines and topic statements that cite deleted exchanges (sync, index, repair, prune); imports digest-db.ts, topic-format.ts and topic-db.ts
   exclusion-marker.ts    # the DO NOT INDEX marker scan of sync, index, verify and backfill (message text only); imports fs, constants.ts and content-text.ts
@@ -124,7 +125,7 @@ scripts/
 
 test/
   test-utils.ts          # createTestDb, safeRmSync (fork-added), suppressConsole, fixtures
-  *.test.ts              # 183 test files, 2251 tests
+  *.test.ts              # 204 test files, 2259 tests
   learn/                 # the Recursa suite; fakes for every model call
   fixtures/              # JSONL conversation fixtures
 
@@ -182,7 +183,7 @@ scheduled task. To roll back, remove the variable first. Then run `npm install -
 
 ### Current test state
 
-- **Full suite: 2251 tests in 183 files pass** in about 17 s of wall clock on Linux. Windows runs are slower.
+- **Full suite: 2259 tests in 204 files pass** in about 17 s of wall clock on Linux. Windows runs are slower.
   The suite no longer has the former `integration.test.ts` / `verify.test.ts` cold-embedding timeout flakes.
   `beforeAll` pre-warms the embedder once per worker. `vitest.config.ts` sets `hookTimeout: 30000`.
   The repair re-index test gets 60s. If you see a fresh timeout flake, suspect a new embedding-heavy hook

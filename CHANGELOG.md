@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+## [1.20.2] - 2026-12-21
+
+### Fixed
+
+- `sync`: a long transcript is no longer redacted from its first byte on every run. The archive copy keeps the redacted text of the lines that the last run copied, and only the appended lines are redacted. On a transcript of 2.46 GB the copy step took 530 s of each sync run. A changed source start, a changed pattern list or a copy of another size gives a full copy, as before. A source under 4 MiB always gets a full copy.
+- Redaction resolved the path of the shipped pattern file again for each string, which was 196 s of that run. The module now resolves the path once.
+
 ## [1.20.1] - 2026-12-21
 
 ### Fixed

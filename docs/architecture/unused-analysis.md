@@ -7,12 +7,12 @@
 ## Summary
 
 - **Files with no in-repo importer**: 14
-- **Dormant files**: 60
+- **Dormant files**: 61
   - **Orphaned (reachable from nothing)**: 15
-  - **Test-only (only a test reaches them)**: 45
-- **Potentially unused exports**: 117
+  - **Test-only (only a test reaches them)**: 46
+- **Potentially unused exports**: 118
   - **Unreferenced anywhere**: 4
-  - **Referenced in their own module**: 113
+  - **Referenced in their own module**: 114
   - **Not classified**: 0
 
 ## Caveats
@@ -58,6 +58,7 @@ Source files that only a test reaches. They ship nothing, but a test uses them.
 - `src/digest-prompts.ts`
 - `src/doctor-learn.ts`
 - `src/doctor.ts`
+- `src/incremental-copy.ts`
 - `src/learn/agent-backend.ts`
 - `src/learn/agent-runner.ts`
 - `src/learn/bootstrap.ts`
@@ -141,6 +142,7 @@ No other file imports these names, but their own module uses them.
 - `src/doctor-learn.ts`: `LearnEntryCounts`, `LearnLatestRunSummary`
 - `src/doctor.ts`: `CodexDoctorInputs`, `DoctorInputs`, `DoctorReport`, `ModelDoctorSection`, `StructuredDoctorReport`
 - `src/gpu-reservation.ts`: `GpuReservation`, `NO_RESERVATION`
+- `src/incremental-copy.ts`: `INCREMENTAL_MIN_BYTES`
 - `src/learn/agent-backend.ts`: `ollamaBaseUrl`
 - `src/learn/agent-runner.ts`: `AgentRunOptions`, `AgentRunResult`, `BuildAgentQueryOptionsArgs`, `DISALLOWED_TOOLS`, `ProcessLister`, `addressFromResultText`, `isAgentSpawnTree`, `looksKilled`
 - `src/learn/cited-ids.ts`: `DropReason`, `IdCitedLines`

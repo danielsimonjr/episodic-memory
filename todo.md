@@ -33,6 +33,8 @@ items move between sections as state changes.
 ---
 
 ## Active queue
+- [x] **Release 1.20.2: ship the incremental archive copy** (branch `perf/sync-incremental-copy`).
+- [x] **Sync: redact only the appended lines of a long transcript** (branch `perf/sync-incremental-copy`). A sync run on a 2.46 GB transcript spends 530 of 734 s in the redacted copy.
 - [x] **Release 1.20.1: ship the digest call fix** (branch `fix/digest-dead-model-calls`).
 - [x] **Digest job: stop the model calls that cannot store an entry** (branch `fix/digest-dead-model-calls`). Measured on one install: each sync run made 15 digest calls and wrote 0 entries for 10 days. Ten day groups already have their day entry, so the insert is refused after the call; five sessions get a reply with no citation and lead the queue again on each run.
 - [ ] **Digest: merge late session entries into an existing day entry.** Session entries that arrive after the day entry exists stay active and are never compressed. The merge must replace the text, the sources and the full-text row in one transaction.

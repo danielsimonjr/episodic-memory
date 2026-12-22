@@ -1,17 +1,17 @@
 {
   "metadata": {
-    "totalSourceFiles": 121,
-    "totalTestFiles": 213,
-    "testedCount": 98,
+    "totalSourceFiles": 122,
+    "totalTestFiles": 214,
+    "testedCount": 99,
     "untestedCount": 23,
-    "coveragePercent": "81.0",
+    "coveragePercent": "81.1",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 121,
-      "testedActive": 98,
+      "activeFiles": 122,
+      "testedActive": 99,
       "activeUntested": 23,
       "excludedTotal": 0,
-      "percent": "81.0",
+      "percent": "81.1",
       "breakdown": {
         "active_untested": 23
       }
@@ -74,6 +74,7 @@
     "src/exclusion-marker.ts",
     "src/fs-retry.ts",
     "src/gpu-reservation.ts",
+    "src/incremental-copy.ts",
     "src/indexer.ts",
     "src/learn/agent-backend.ts",
     "src/learn/agent-runner.ts",
@@ -352,6 +353,9 @@
     "src/fts-query.ts": [],
     "src/gpu-reservation.ts": [
       "test/gpu-reservation.test.ts"
+    ],
+    "src/incremental-copy.ts": [
+      "test/incremental-copy.test.ts"
     ],
     "src/index-cli.ts": [],
     "src/index.ts": [],
@@ -697,6 +701,7 @@
       "test/prune.test.ts"
     ],
     "src/redact.ts": [
+      "test/incremental-copy.test.ts",
       "test/ingest-redaction.test.ts",
       "test/mcp-read-redaction.test.ts",
       "test/redact-columns.test.ts",
@@ -1190,6 +1195,10 @@
       "src/ollama-backend.ts"
     ],
     "test/hooks.test.ts": [],
+    "test/incremental-copy.test.ts": [
+      "src/incremental-copy.ts",
+      "src/redact.ts"
+    ],
     "test/incremental-indexing.test.ts": [
       "src/sqlite.ts",
       "src/indexer.ts"

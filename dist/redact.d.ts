@@ -38,6 +38,8 @@ export declare function resetRedactPatternsCache(): void;
  * @throws RedactConfigError when the file cannot be read or parsed, or an entry fails the check.
  */
 export declare function loadRedactPatterns(): RedactPattern[];
+/** A digest of the loaded patterns. Two equal digests give the same redacted text for the same line. */
+export declare function redactPatternsFingerprint(): string;
 /**
  * Replace each secret-shaped substring with `[REDACTED:<name>]`, where the name is the pattern name.
  * Idempotent for already-redacted text. Pattern order decides overlaps: the first pattern wins.
@@ -59,6 +61,15 @@ export declare function redactJsonValue(value: unknown): unknown;
 export declare function redactJsonl(text: string): string;
 /** Forget that the off-switch warning was written. A test calls this. */
 export declare function resetRedactOffWarning(): void;
+/** The end of the complete lines after a copy: the text that a later copy can keep. */
+export interface CopyEnd {
+    /** The offset in the source after its last line feed. */
+    sourceEnd: number;
+    /** The offset in the copy after its last line feed. */
+    copyEnd: number;
+    /** The size of the copy. */
+    copySize: number;
+}
 /**
  * Write the archive copy of a transcript to `target`. The copy has its secrets redacted unless the setting
  * EPISODIC_MEMORY_REDACT_SECRETS switches redaction off. The source file never changes.
@@ -69,11 +80,14 @@ export declare function resetRedactOffWarning(): void;
  * run (a bad pattern file, for example) leaves no copy and no temporary file.
  *
  * @param options.direct Write `target` itself, with no temporary file and no rename. Use it only when `target` is already a temporary file that the caller removes on failure.
+ * @param options.appendFrom Redact the source from this offset only and append to `target`. The offset must follow a line feed, and `target` must hold the redacted text of the lines before it. Use it only with `direct`.
+ * @returns the end of the complete lines, or null when the source has no line feed or the setting switches redaction off.
  * @throws RedactConfigError when the pattern file fails to load.
  */
 export declare function writeRedactedCopy(src: string, target: string, options?: {
     direct?: boolean;
-}): void;
+    appendFrom?: number;
+}): CopyEnd | null;
 /** Write summary text to `target`, with secrets redacted unless the setting switches redaction off. */
 export declare function writeSummaryText(target: string, text: string): void;
 /**

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "episodic-memory",
-    "version": "1.20.1",
+    "version": "1.20.2",
     "schemaVersion": "2.0.0",
     "language": "typescript"
   },
@@ -2033,6 +2033,47 @@
           "NO_RESERVATION"
         ]
       },
+      "src/incremental-copy.ts": {
+        "description": "The archive copy of a long transcript, built from the copy of the last run.",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "fs",
+            "imports": [
+              "default"
+            ]
+          },
+          {
+            "module": "crypto",
+            "imports": [
+              "createHash"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "./redact.js",
+            "imports": [
+              "isSecretRedactionEnabled",
+              "redactPatternsFingerprint",
+              "writeRedactedCopy"
+            ]
+          }
+        ],
+        "workspaceDependencies": [],
+        "exports": [
+          "INCREMENTAL_MIN_BYTES",
+          "copyRecordPath",
+          "buildArchiveCopy"
+        ],
+        "functions": [
+          "copyRecordPath",
+          "buildArchiveCopy"
+        ],
+        "constants": [
+          "INCREMENTAL_MIN_BYTES"
+        ]
+      },
       "src/index-cli.ts": {
         "description": "Check the arguments before any work.",
         "externalDependencies": [],
@@ -3063,6 +3104,12 @@
             ]
           },
           {
+            "module": "crypto",
+            "imports": [
+              "createHash"
+            ]
+          },
+          {
             "module": "url",
             "imports": [
               "fileURLToPath"
@@ -3090,6 +3137,7 @@
           "RedactConfigError",
           "resetRedactPatternsCache",
           "loadRedactPatterns",
+          "redactPatternsFingerprint",
           "redactSecrets",
           "maybeRedactSecrets",
           "redactJsonValue",
@@ -3103,12 +3151,14 @@
           "RedactConfigError"
         ],
         "interfaces": [
-          "RedactPattern"
+          "RedactPattern",
+          "CopyEnd"
         ],
         "functions": [
           "isSecretRedactionEnabled",
           "resetRedactPatternsCache",
           "loadRedactPatterns",
+          "redactPatternsFingerprint",
           "redactSecrets",
           "maybeRedactSecrets",
           "redactJsonValue",
@@ -3839,10 +3889,15 @@
             ]
           },
           {
+            "file": "./incremental-copy.js",
+            "imports": [
+              "buildArchiveCopy"
+            ]
+          },
+          {
             "file": "./redact.js",
             "imports": [
               "isSecretRedactionEnabled",
-              "writeRedactedCopy",
               "writeSummaryFailure",
               "writeSummaryText"
             ]
@@ -7145,6 +7200,7 @@
         "src/fs-retry.ts",
         "src/fts-query.ts",
         "src/gpu-reservation.ts",
+        "src/incremental-copy.ts",
         "src/index-cli.ts",
         "src/indexer.ts",
         "src/learn-cli.ts",

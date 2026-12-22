@@ -1,25 +1,25 @@
 {
-  "totalFiles": 353,
+  "totalFiles": 355,
   "byDisposition": {
     "reachable": 57,
     "build-entry": 4,
-    "test-only": 45,
+    "test-only": 46,
     "orphan": 15,
-    "test": 225,
+    "test": 226,
     "tool": 5,
     "config": 2,
     "bench": 0,
     "example": 0
   },
   "byArea": {
-    "src": 121,
+    "src": 122,
     "tools": 5,
-    "tests": 225,
+    "tests": 226,
     "config": 2
   },
   "byPackage": {
-    "(root)": 240,
-    "episodic-memory": 113
+    "(root)": 241,
+    "episodic-memory": 114
   },
   "files": [
     {
@@ -350,6 +350,13 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 116
+    },
+    {
+      "file": "src/incremental-copy.ts",
+      "package": "episodic-memory",
+      "area": "src",
+      "disposition": "test-only",
+      "loc": 101
     },
     {
       "file": "src/index-cli.ts",
@@ -734,7 +741,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "reachable",
-      "loc": 294
+      "loc": 325
     },
     {
       "file": "src/reentrancy.ts",
@@ -825,7 +832,7 @@
       "package": "episodic-memory",
       "area": "src",
       "disposition": "test-only",
-      "loc": 647
+      "loc": 650
     },
     {
       "file": "src/topic-db.ts",
@@ -1428,6 +1435,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 41
+    },
+    {
+      "file": "test/incremental-copy.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 93
     },
     {
       "file": "test/incremental-indexing.test.ts",

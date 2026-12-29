@@ -8,7 +8,8 @@
 
 The maintainer primarily develops on Windows. Upstream's Windows support is
 "works for some users" — labeled `platform:windows` on several issues
-(#49, #78). The fork already shipped 2 platform fixes; more hide in
+(#49, #78). The fork has shipped the fixes in the table below and more since
+(D8 `codex.cmd` shims, `fs-retry.ts`, `win-command.ts`); more hide in
 corners that only emerge under real Windows usage.
 
 ## What's shipped on the fork
@@ -91,8 +92,8 @@ Today's tests run on the developer's machine — so on the user's setup,
 on Windows. That catches some bugs (the parser path-split bug DID show
 up in `parser.test.ts` until we fixed it). But:
 
-- CI runs upstream's tests on Linux only
-- The fork has no CI yet (it's a personal project)
+- CI runs the fork's suite on Linux only (`runs-on: ubuntu-latest` in `.github/workflows/`)
+- No Windows or macOS runner yet
 - Hook timeouts from cold embedder were addressed (📦 pre-warm + `hookTimeout: 30000`)
 
 **Goal:** Make Windows test reliability ≥99% so a Windows regression

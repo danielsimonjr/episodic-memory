@@ -681,6 +681,9 @@ open output.html
 
 ### Documentation
 
+The [`docs/`](docs/README.md) folder holds the documentation index: schema, Codex setup, security
+model, roadmap, open plans and specs, and [`docs/archive/`](docs/archive/) for completed plans.
+
 The `docs/architecture/` folder describes the design of the code.
 
 | Document | Content |

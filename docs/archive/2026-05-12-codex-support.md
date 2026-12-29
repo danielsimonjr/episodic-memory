@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: commits 85ed27f, cb5a3d2, 3e6ec5a, da18d8d, b516c86 — packaging, parsing, summarization, skills and display; setup documented in `docs/CODEX.md`).
+
 # Codex Support Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

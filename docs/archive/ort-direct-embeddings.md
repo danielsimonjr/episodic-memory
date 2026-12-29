@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: PR #106, released as v1.15.0 in PR #107).
+
 # Plan: embed with onnxruntime-node directly
 
 > **Status: 📦 shipped on `main`.** Implemented per this plan (`src/embedding-model.ts`, `src/embeddings.ts`; `@huggingface/transformers` removed). Evidence: `test/embedding-parity.test.ts`, `todo.md` row "Run the embedding model with onnxruntime-node directly", `dependency-minimization.md` §8a.

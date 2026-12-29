@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: Tasks 0–11 shipped as PRs #20–#31; the memoryjs store of decision 10 was replaced by a native `better-sqlite3` store in PR #34).
+
 # Recursa for episodic-memory: a self-improving knowledge repository over the conversation archive
 
 Status: approved 2026-11-05 after two rounds of independent review (adversarial design and plan

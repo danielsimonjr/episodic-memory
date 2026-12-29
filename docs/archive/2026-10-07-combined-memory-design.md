@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: approved in PR #12, implemented in PR #13, released as v1.7.0 in PR #14).
+
 # Combined memory: a cited digest beside the search index
 
 Status: approved. Implementation follows the plan beside this file.
@@ -151,4 +153,4 @@ Tests come first. Each rule in section 7 has a failing test before its code.
 2. The cap for session entries per day before compression is `EPISODIC_MEMORY_DIGEST_DAY_CAP`, default 5. The week rule uses 7 day entries.
 3. The `ollama` backend is supported in the first release through the existing backend switch.
 
-Status: approved for implementation. Task breakdown: `docs/superpowers/plans/2026-10-08-combined-memory.md`.
+Status: approved for implementation. Task breakdown: `docs/archive/2026-10-08-combined-memory.md`.

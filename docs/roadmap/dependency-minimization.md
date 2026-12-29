@@ -19,6 +19,10 @@ An estimate becomes a measurement when the acceptance test of its PR runs.
 The measurements use the plugin cache copy of version 1.8.0, Windows x64, Node 26.13.0.
 Method: the size walk of section 7. A nested package counts once.
 
+> The rows below are the 1.8.0 baseline, not the current tree. Since that measurement, PR #106
+> removed `@huggingface/transformers`, `sharp` and `onnxruntime-web`, PR #96 removed
+> `better-sqlite3` and `sqlite-vec`, and v1.12.0 removed `marked`.
+
 | Direct dependency | Import sites (src, non-test) | Closure packages | Exclusive MB | Largest parts (MB) |
 |---|---|---|---|---|
 | @huggingface/transformers 4.2.0 | 1 (`src/embeddings.ts`) | 49 (48 exclusive) | 427.6 | onnxruntime-node 220.3; onnxruntime-web 134.5; transformers 44.3; @img/sharp-win32-x64 19.8 |
@@ -484,13 +488,13 @@ Each PR regenerates `bun.lock` from its own parent commit. Each PR reverts on it
 
 | Order | PR | Section | Verdict | Expected saving (estimate) |
 |---|---|---|---|---|
-| 1 | Quick wins | 3.1 | **DONE** | 12.4 MB on a plugin host |
-| 2 | `--omit=dev` on plugin hosts | 3.2 | **DONE** | 78.4 MB on a plugin host (includes PR 1) |
-| 3 | `onnxruntime-web` stub override | 3.3a | **DONE** (removed with transformers) | 140.7 MB (measured at time of PR 3) |
-| 4 | Prune idle `onnxruntime-node` binaries | 3.3b | **DONE** | 158.1 MB on Windows x64 |
-| 5 | SDK platform package, opt-in | 3.4 | **DONE** | 269.2 MB on opt-in hosts; 0 by default |
-| 6 | Embedding option B, with parity gate | 3.5 | **DONE** | 65.5 MB (transformers tree); evidence: [ort-direct-embeddings.md](ort-direct-embeddings.md), `src/embeddings.ts`, `todo.md` |
-| 7 | better-sqlite3 to `node:sqlite` | 3.6 | **DONE** | 27.7 MB |
+| 1 | Quick wins | 3.1 | ~~**DONE**~~ (done, `ddadd02`) | 12.4 MB on a plugin host |
+| 2 | `--omit=dev` on plugin hosts | 3.2 | ~~**DONE**~~ (done, PR #52) | 78.4 MB on a plugin host (includes PR 1) |
+| 3 | `onnxruntime-web` stub override | 3.3a | ~~**DONE**~~ (done, PR #56; removed with transformers) | 140.7 MB (measured at time of PR 3) |
+| 4 | Prune idle `onnxruntime-node` binaries | 3.3b | ~~**DONE**~~ (done, PR #57) | 158.1 MB on Windows x64 |
+| 5 | SDK platform package, opt-in | 3.4 | ~~**DONE**~~ (done, PR #58) | 269.2 MB on opt-in hosts; 0 by default |
+| 6 | Embedding option B, with parity gate | 3.5 | ~~**DONE**~~ (done, PR #106) | 65.5 MB (transformers tree); evidence: [ort-direct-embeddings.md](../archive/ort-direct-embeddings.md), `src/embeddings.ts`, `todo.md` |
+| 7 | better-sqlite3 to `node:sqlite` | 3.6 | ~~**DONE**~~ (done, PR #96) | 27.7 MB |
 
 Order reasons:
 
@@ -559,7 +563,7 @@ Special cases:
 
 ## 8a. Outcome of option B
 
-[ort-direct-embeddings.md](ort-direct-embeddings.md) carries out option B. `onnxruntime-node` and `@huggingface/tokenizers` replace `@huggingface/transformers`. That change removes the `sharp` and `onnxruntime-web` overrides, the stub under `vendor/` and the transformers sentinel. The parity fixture of `test/embedding-parity.test.ts` holds the transformers vectors of single texts, so the old vectors stay valid and `EMBEDDING_VERSION` does not change. The embedding stamp changes, so the next sync embeds every row again once.
+[ort-direct-embeddings.md](../archive/ort-direct-embeddings.md) carries out option B. `onnxruntime-node` and `@huggingface/tokenizers` replace `@huggingface/transformers`. That change removes the `sharp` and `onnxruntime-web` overrides, the stub under `vendor/` and the transformers sentinel. The parity fixture of `test/embedding-parity.test.ts` holds the transformers vectors of single texts, so the old vectors stay valid and `EMBEDDING_VERSION` does not change. The embedding stamp changes, so the next sync embeds every row again once.
 
 ## 9. Ownership
 

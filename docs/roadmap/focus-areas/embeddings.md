@@ -1,8 +1,9 @@
 # Focus area: Embeddings
 
-> The embedding model is the search-quality ceiling. Today we use a
-> 2022-era 80MB model; the SOTA has moved. This is the experiment plan
-> for catching up without breaking everyone's indexes.
+> The embedding model is the search-quality ceiling. The current model
+> (`bge-small-en-v1.5`, q8, ~34 MB) is a 2022-era architecture; the SOTA
+> has moved. This is the experiment plan for catching up without
+> breaking everyone's indexes.
 
 ## Where we are
 
@@ -88,7 +89,7 @@ The `EMBEDDING_VERSION` + batch-migration scaffold is already in place
    - Progress visible via sync log / doctor
 4. Once all rows are at version 2, drop the old encoder pipeline
 
-For the user's 2,739 exchanges:
+For the user's exchange corpus (12,730 rows on the EVO index, 2026-11-14):
 - At ~50 ms/embed on CPU (MiniLM was ~30 ms, larger model ~50-80 ms)
 - Total time: ~3 min for the full reindex
 - One-time cost; afterwards normal incremental indexing

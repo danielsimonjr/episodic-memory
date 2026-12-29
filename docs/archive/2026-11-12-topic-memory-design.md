@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: tasks 1–7 shipped, released as v1.8.0 in PR #43).
+
 # Topic memory: design and plan
 
 Self-organized topic memory for episodic-memory, adapted from "Can LLM Agents Organize Their Own Memory?" (SOMEM; Fu, Qi et al., City University of Hong Kong and Tencent; code at github.com/Qi202/SoMem).

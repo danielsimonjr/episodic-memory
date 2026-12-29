@@ -4,6 +4,13 @@ Status: review, 2026-11-05. Input to decision 10 in the design spec. Verified ag
 dependency tree of this repo and the published `@danielsimonjr/memoryjs@4.5.0` package (downloaded and
 its type declarations read; nothing run).
 
+> Outcome 2026-12-28: decision 10 adopted memoryjs (2026-11-05), then was reversed 2026-11-06 — the
+> shipped store is native (`src/learn/knowledge-store.ts`, PR #34; dependency dropped in PR #35).
+> §4 gaps 2 and 3 are closed (PII redaction in PR #34; reflection dedup since PR #20, kept by
+> PR #34). §4 gaps 1, 4 and 5 stay open. The dependency table of §2 describes the 2026-11-05 tree;
+> since then `marked`, `sqlite-vec`, `better-sqlite3` and `@huggingface/transformers` left the
+> install (PRs #106, #96 and the marked removal of v1.12.0).
+
 ## 1. What was and was not reviewed before this
 
 The first two reviews (adversarial design, plan executability) checked the documents for defects and for
@@ -95,7 +102,7 @@ package:
 6. **`zod` resolution** moves to 4.6.x. The SDK's peer range allows it; `bun install` and the full suite
    must confirm.
 
-### 3.4 Recommendation
+### 3.4 Recommendation (adopted 2026-11-05, superseded 2026-11-06 by PR #34)
 
 Adopt memoryjs for the **knowledge repository** (instructions as heuristics, exploration notes as project
 context, procedure skills as procedures plus observations, reflections as reflection memory, failure
@@ -146,8 +153,8 @@ mapping.
 ## 4. Gaps found in this pass that apply either way
 
 1. Subprocess priority (`src/priority.ts`) is not applied to learner subprocesses.
-2. PII is not redacted from learned bodies; only secrets are.
-3. Reflections are not deduplicated across rounds or runs.
+2. ~~PII is not redacted from learned bodies; only secrets are.~~ (done, PR #34 — `src/learn/pii-redactor.ts`)
+3. ~~Reflections are not deduplicated across rounds or runs.~~ (done, PRs #20 and #34 — `reflectionHash` in `knowledge-store.ts`)
 4. Skill selection for a task is by a one-line index the model reads; there is no ranking by trigger or
    vector. `matchProcedure` or a `vec0` table over skill descriptions fixes this.
 5. The SDK `agents` option is the natural later path to learner-driven solving; `Agent` must stay in

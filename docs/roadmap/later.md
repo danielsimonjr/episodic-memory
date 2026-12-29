@@ -31,8 +31,9 @@ fragment. The memory's value drops with each fragmentation.
    one machine; others push/pull deltas. Most reliable, most ops burden.
 
 3. **Git-as-database.** Conversations + index as git-managed repo. The user
-   already has git muscle memory; bonus: history. Cons: scale (175 MB
-   already, growing), embedding-vector storage is binary-unfriendly.
+   already has git muscle memory; bonus: history. Cons: scale (the live
+   database has already passed 3 GB, growing), embedding-vector storage is
+   binary-unfriendly.
 
 4. **Hybrid: archive in cloud (read-only on most machines), index local.**
    The archive is append-only JSONL — cloud-sync friendly. The DB is
@@ -237,8 +238,10 @@ front of a write); a graph database; a robotics runtime; offering this
 theme upstream unless a later subset is clearly useful to
 `obra/episodic-memory`.
 
-**Foundations queued elsewhere:** the search-quality eval harness in
-`next.md` Theme 2 should exist before EE3 changes default ranking.
+**Foundations queued elsewhere:** the search-quality eval harness of
+`next.md` Theme 2 exists since 2026-11-06 (Recursa `learn tasks` / `solve` /
+`report`); the ≥50 labeled user-intent queries of Theme 2 are the remaining
+prerequisite before EE3 changes default ranking.
 
 ---
 ## Foundations that unlock the above

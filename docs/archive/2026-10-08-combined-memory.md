@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: PR #13, released as v1.7.0 in PR #14).
+
 # Combined Memory Digest Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -8,7 +10,7 @@
 
 **Tech Stack:** TypeScript ESM, Bun (install, test, typecheck, bundle), Node at runtime, `better-sqlite3`, `sqlite-vec` (unchanged), vitest.
 
-**Spec:** `docs/superpowers/specs/2026-10-07-combined-memory-design.md`
+**Spec:** `docs/archive/2026-10-07-combined-memory-design.md`
 
 ## Global Constraints
 

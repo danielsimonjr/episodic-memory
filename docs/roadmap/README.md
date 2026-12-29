@@ -28,6 +28,9 @@ docs/roadmap/
     └── experience-composition.md
 ```
 
+Completed plans and specs that moved out of `docs/roadmap/` and `docs/superpowers/` live in
+[`../archive/`](../archive/) — see [`../README.md`](../README.md) for the full index.
+
 Read `now.md` first if you want to know what's actively happening. Read
 `upstream-sync.md` to understand how this fork stays current with obra's
 work. Read [`dependency-minimization.md`](dependency-minimization.md) for the
@@ -55,7 +58,7 @@ From recent commit history, open issues, and label set:
 | **Cross-harness support** | v1.3.0 added Codex; cross-harness recall is a strong upstream theme | **Follow + contribute** |
 | **Sync correctness** | v1.4.1 fixed zero-exchange drain; #92 open on cross-project summarization | **Follow upstream + watch on Windows** |
 | **Search quality** | #74 wants summaries-always-in-search; #46 explores LEANN | **Fork experiment candidate** (see [focus-areas/search-quality.md](focus-areas/search-quality.md)) |
-| **Embedding model** | Xenova bge-small-en-v1.5 q8, ORT-direct + pinned by revision and sha256 | **📦 shipped on fork** ([ort-direct-embeddings.md](ort-direct-embeddings.md)); alternate models remain optional experiments ([focus-areas/embeddings.md](focus-areas/embeddings.md)) |
+| **Embedding model** | Xenova bge-small-en-v1.5 q8, ORT-direct + pinned by revision and sha256 | **📦 shipped on fork** ([ort-direct-embeddings.md](../archive/ort-direct-embeddings.md)); alternate models remain optional experiments ([focus-areas/embeddings.md](focus-areas/embeddings.md)) |
 | **Sync alternatives** | #44 explores AWS Bedrock | **Watch upstream; contribute if direction matches** |
 | **Observability** | #45 wants debug logs | **Fork-specific** — Windows debug story matters here |
 | **Build/packaging** | v1.4.1 wrapper improvements; #86 fixed npm install flags | **Fork drove this** — 📦 sentinel check + binding repair shipped (`src/deps-health.ts`, `cli/ensure-deps.js`; see `dependency-minimization.md`) |

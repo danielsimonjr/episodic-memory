@@ -1,6 +1,6 @@
 # now — next 1-3 months
 
-> **As of 2026-12-09.** Concrete deliverables with definition-of-done.
+> **As of 2026-12-28.** Concrete deliverables with definition-of-done.
 > Status markers per [README.md § Status conventions](README.md).
 
 Items here are either shipped on the fork (📦) or actively queued (📋).
@@ -9,10 +9,10 @@ section after the next cut.
 
 ---
 
-## Recently shipped (last 30 days, fork-only)
+## Shipped (fork-only)
 
-### 📦 Self-improving memory (Recursa) — archive-graded eval harness + learner
-**Shipped:** 2026-11-06 (Tasks 0–11, see `CHANGELOG.md` [1.7.0] and `todo.md` § Latest shipped)
+### ~~📦 Self-improving memory (Recursa) — archive-graded eval harness + learner~~ (done, PRs #19–#31)
+**Shipped:** 2026-11-06 (Tasks 0–11, see `CHANGELOG.md` [1.7.2] and `todo.md` § Latest shipped)
 
 The archive can now grade itself. `learn tasks` builds `locate` / `recall` / `when` / `multi` questions
 from deterministically sampled exchanges at three tiers, stratifies them 60/40 into `train` and a held-out
@@ -21,7 +21,7 @@ grades answers against that address deterministically; `learn report` prints pas
 before and after, calls and USD spent, kept entries, and every rejection with its gate. Everything is off
 behind `EPISODIC_MEMORY_LEARN=1`.
 
-This is the eval harness [Theme 2 of `next.md`](../next.md#theme-2-search-quality-experiments) asked for,
+This is the eval harness [Theme 2 of `next.md`](next.md#theme-2-search-quality-experiments) asked for,
 and the first half of its definition of done: it measures search quality against real archive addresses
 rather than a hand-labeled query file. What it does not yet give Theme 2 is *user intent* labels — the
 tasks ask "which conversation holds this fact", not "find the conversation where I…". Labeling ≥50 real
@@ -35,7 +35,7 @@ held-out final evaluation, `learn approve` with a diff, skill export, and a `doc
 (`learn tasks` → `solve` → `bootstrap` → `improve` → `report` → `approve`) to decide whether to turn the
 flag on by default on this machine.
 
-### 📦 Plugin install hardening for Windows clean machines
+### ~~📦 Plugin install hardening for Windows clean machines~~ (done, `443db0e`, extended through `src/deps-health.ts`)
 **Shipped:** 2026-05-18 (commit `443db0e`; extended through `src/deps-health.ts`, `cli/ensure-deps.js` through 1.17.0)
 
 The plugin's first-run install workflow couldn't recover from two
@@ -47,7 +47,7 @@ files, binding repair, install-failure markers, repair lock).
 
 Filed upstream as obra/episodic-memory#95 (upstream equivalents merged in v1.4.2).
 
-### 📦 Housekeeping audit: 4 fixes (security + Windows + stdio + tests)
+### ~~📦 Housekeeping audit: 4 fixes (security + Windows + stdio + tests)~~ (done, `6cadc20`)
 **Shipped:** 2026-05-18 (commit `6cadc20`)
 
 Single audit pass against v1.4.1 base:
@@ -58,24 +58,24 @@ Single audit pass against v1.4.1 base:
 
 Net: 6 more tests pass, 0 regressions, 0 npm vulnerabilities, 0 hardcoded secrets / SQL injection / eval / unsafe exec found in the codebase.
 
-### 📦 SessionStart sync failures should not be silent (upstream issue #94)
-**Shipped:** v1.8.x — `cli/sync-hook.js` records hook/sync failures to `sync-errors.log`; hook always exits 0.
+### ~~📦 SessionStart sync failures should not be silent (upstream issue #94)~~ (done, v1.5.2)
+**Shipped:** v1.5.2 — `cli/sync-hook.js` records hook/sync failures to `sync-errors.log`; hook always exits 0.
 
 **Evidence:** `cli/sync-hook.js`, `src/logging.ts` (`syncErrorsLogPath`), `test/sync-hook-logging.test.ts`, `CHANGELOG.md` (SessionStart hook failures logged).
 
-### 📦 `doctor` Windows / install diagnostics
-**Shipped:** v1.8.x+ — default `episodic-memory doctor` and `doctor --json`.
+### ~~📦 `doctor` Windows / install diagnostics~~ (done, v1.5.2; extended through 1.19.x)
+**Shipped:** v1.5.2 — default `episodic-memory doctor` and `doctor --json`.
 
 **Evidence:** `src/doctor.ts`, `src/doctor-cli.ts`, `test/doctor.test.ts`, `test/codex-doctor.test.ts`; reports config/archive/index paths, DB size and row counts, `EMBEDDING_VERSION` drift/stale rows, recent `sync-errors.log` lines, plugin `node_modules` sentinel health, embedding model state, Recursa learn section.
 
 **Not shipped (still Theme 1 / observability):** `doctor install` subcommand, `doctor sync` / `doctor search` / `doctor embed` targeted diagnostics.
 
-### 📦 Search-result summary visibility (upstream issue #74)
-**Shipped:** v1.8.x — summaries included in search markdown, MCP JSON, and multi-concept paths by default.
+### ~~📦 Search-result summary visibility (upstream issue #74)~~ (done, v1.5.2)
+**Shipped:** v1.5.2 — summaries included in search markdown, MCP JSON, and multi-concept paths by default.
 
-**Evidence:** `src/search.ts` (`EPISODIC_MEMORY_INCLUDE_SUMMARY`, default on), `test/search-with-summary.test.ts`, `test/e2e/env-flags.test.ts`, `CHANGELOG.md` [1.8.0] search results include conversation summaries.
+**Evidence:** `src/search.ts` (`EPISODIC_MEMORY_INCLUDE_SUMMARY`, default on), `test/search-with-summary.test.ts`, `test/e2e/env-flags.test.ts`, `CHANGELOG.md` [1.5.2] "Search results include conversation summaries by default".
 
-### 📦 Test stability: cold embedding / hook timeouts
+### ~~📦 Test stability: cold embedding / hook timeouts~~ (done, PR #47; `hookTimeout: 30000` in `vitest.config.ts`)
 **Shipped:** 2026-06-23 follow-up + ongoing (`vitest.config.ts`, `test/global-setup.ts`)
 
 `integration.test.ts` and related suites no longer flake on cold embedder load: model pre-warm in `beforeAll` / `global-setup`, `hookTimeout: 30000`, repair re-index test at 60s.
